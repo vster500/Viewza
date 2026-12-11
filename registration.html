@@ -231,6 +231,27 @@ form.addEventListener('submit', async event => {
     return;
   }
 
+  // VALIDATE REFERRAL CODE
+let referredByUid = null;
+
+if (submittedReferralCode) {
+  const referralRef = doc(
+    db,
+    "referralCodes",
+    submittedReferralCode
+  );
+
+  const referralSnap = await getDoc(referralRef);
+
+  if (!referralSnap.exists()) {
+    statusBox.textContent =
+      "This referral code is invalid. Please check it and try again.";
+    statusBox.className = "status show error";
+    return;
+  }
+
+  referredByUid = referralSnap.data().uid;
+  }
   statusBox.textContent = 'Creating your Viewza account...';
   statusBox.className = 'status show info';
 
@@ -253,6 +274,7 @@ form.addEventListener('submit', async event => {
       townArea: selectedTown,
       gender: gender,
       referralCodeEntered: submittedReferralCode || null,
+      referredByUid: referredByUid,
       role: 'viewer',
       accountStatus: 'active',
       totalDiscoveryPoints: 0,
