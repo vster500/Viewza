@@ -400,8 +400,74 @@ body {
 </nav>
 
 
-<script>
-const counties = [
+<script type="module">
+
+import { auth, db } from './firebase.js';
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  doc,
+  getDoc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+let currentUser = null;
+let firebaseProfile = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  currentUser = user;
+
+  try {
+    const profileRef = doc(db, "users", user.uid);
+    const profileSnap = await getDoc(profileRef);
+
+    if (!profileSnap.exists()) {
+      alert("Your account profile could not be found.");
+      await signOut(auth);
+      window.location.href = "login.html";
+      return;
+    }
+    
+    firebaseProfile = profileSnap.data();
+    // LOAD PERSONAL DETAILS FROM FIREBASE
+document.getElementById("firstName").value =
+  firebaseProfile.firstName || "";
+
+document.getElementById("email").value =
+  firebaseProfile.email || user.email || "";
+
+document.getElementById("phone").value =
+  firebaseProfile.phone || "";
+
+// LOAD REGISTERED LOCATION
+savedCounty = firebaseProfile.county || "";
+savedTownArea = firebaseProfile.townArea || "";
+
+countySelect.value = savedCounty;
+countySelect.dispatchEvent(new Event("change"));
+
+townAreaInput.value = savedTownArea;
+
+updateProfileSummary();
+
+document.getElementById("personalInfoSection").open = false;
+
+    console.log("Firebase profile loaded:", firebaseProfile);
+
+  } catch (error) {
+    console.error("Profile loading error:", error);
+    alert("Unable to load your account. Please check your connection.");
+  }
+});
+  const counties = [
   "Mombasa", "Kwale", "Kilifi", "Tana River",
   "Lamu", "Taita Taveta", "Garissa", "Wajir",
   "Mandera", "Marsabit", "Isiolo", "Meru",
@@ -453,20 +519,19 @@ if (savedPersonalInfo) {
     savedPersonalInfo.phone || "";
 }
 
-  // LOCATION CHANGE TRACKING
+// LOCATION CHANGE TRACKING
 let savedCounty = "";
 let savedTownArea = "";
 let lastLocationChange = null;
 
-// RESTORE SAVED LOCATION
 const savedLocationData = JSON.parse(
   localStorage.getItem("viewza_location") || "null"
 );
 
 if (savedLocationData) {
-  savedCounty = savedLocationData.county;
-  savedTownArea = savedLocationData.townArea;
-  lastLocationChange = savedLocationData.lastChange;
+  savedCounty = savedLocationData.county || "";
+  savedTownArea = savedLocationData.townArea || "";
+  lastLocationChange = savedLocationData.lastChange || null;
 
   countySelect.value = savedCounty;
   countySelect.dispatchEvent(new Event("change"));
@@ -478,24 +543,17 @@ if (savedLocationData) {
   document.getElementById("personalInfoSection").open =
     !savedPersonalInfo;
 }
-  countySelect.value = savedCounty;
-  countySelect.dispatchEvent(new Event("change"));
-
-  townAreaInput.value = savedTownArea;
-  updateProfileSummary();
-
-document.getElementById("personalInfoSection").open =
-  !savedPersonalInfo;
-  }
 
 const LOCATION_CHANGE_DAYS = 30;
 const LOCATION_CHANGE_MS =
   LOCATION_CHANGE_DAYS * 24 * 60 * 60 * 1000;
+
 const locationStatus = document.getElementById("locationStatus");
 
 function updateLocationStatus() {
   if (lastLocationChange === null) {
-    locationStatus.textContent = "Your location has not been saved yet.";
+    locationStatus.textContent =
+      "Your location has not been saved yet.";
     return;
   }
 
@@ -503,19 +561,15 @@ function updateLocationStatus() {
     lastLocationChange + LOCATION_CHANGE_MS
   );
 
-  const today = new Date();
-
-  if (today >= nextChangeDate) {
-    locationStatus.textContent = "You can change your location now.";
+  if (new Date() >= nextChangeDate) {
+    locationStatus.textContent =
+      "You can change your location now.";
   } else {
     locationStatus.textContent =
       "Next location change available: " +
       nextChangeDate.toLocaleDateString();
   }
 }
-
-const LOCATION_CHANGE_MS =
-  LOCATION_CHANGE_DAYS * 24 * 60 * 60 * 1000;
 
 updateLocationStatus();
 countySelect.addEventListener("change", function () {
@@ -734,8 +788,9 @@ document.getElementById("logoutButton").addEventListener("click", function () {
   }
 });
   
-</script>
+</>
 
   
 </body>
 </html>
+  
