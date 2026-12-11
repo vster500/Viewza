@@ -437,6 +437,10 @@ onAuthStateChanged(auth, async (user) => {
     }
     
     firebaseProfile = profileSnap.data();
+    alert(
+  "Firebase profile retrieved: " +
+  JSON.stringify(firebaseProfile)
+);
     // LOAD PERSONAL DETAILS FROM FIREBASE
 document.getElementById("firstName").value =
   firebaseProfile.firstName || "";
