@@ -292,14 +292,21 @@ footer {
 
 </div>
 
-<script>
+
+<script type="module">
+
+import { auth } from './firebase.js';
+
+import {
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const password = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 
 togglePassword.addEventListener("click", function() {
 
-  if(password.type === "password") {
+  if (password.type === "password") {
     password.type = "text";
     togglePassword.textContent = "Hide";
   } else {
@@ -309,10 +316,9 @@ togglePassword.addEventListener("click", function() {
 
 });
 
-document.getElementById("loginForm").addEventListener("submit", function(event) {
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
 
   event.preventDefault();
-  if (!this.reportValidity()) return;
 
   const email = document.getElementById("email");
   const status = document.getElementById("loginStatus");
@@ -320,16 +326,56 @@ document.getElementById("loginForm").addEventListener("submit", function(event) 
   status.className = "status";
   status.textContent = "";
 
-  if(!this.reportValidity()) return;
+  if (!this.reportValidity()) return;
 
-  status.textContent =
-    "Firebase Authentication is not connected yet. No login has been performed. Once Firebase is connected, this form will securely authenticate your account.";
-
+  status.textContent = "Signing in...";
   status.className = "status show";
+
+  try {
+
+    await signInWithEmailAndPassword(
+      auth,
+      email.value.trim().toLowerCase(),
+      password.value
+    );
+
+    status.textContent = "Login successful! Opening your Viewza account...";
+    status.className = "status show";
+
+    window.location.href = "profile.html";
+
+  } catch (error) {
+
+    console.error("Login error:", error);
+
+    let message = "Unable to sign in. Please try again.";
+
+    if (error.code === "auth/invalid-credential" ||
+        error.code === "auth/user-not-found" ||
+        error.code === "auth/wrong-password") {
+
+      message = "Incorrect email or password. Please check and try again.";
+
+    } else if (error.code === "auth/too-many-requests") {
+
+      message = "Too many attempts. Please wait before trying again.";
+
+    } else if (error.code === "auth/network-request-failed") {
+
+      message = "Network error. Check your internet connection.";
+
+    }
+
+    status.textContent = message;
+    status.className = "status show error";
+
+  }
 
 });
 
 </script>
 
+
 </body>
-</html>
+  </html>
+  
