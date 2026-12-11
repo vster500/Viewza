@@ -599,7 +599,7 @@ countySelect.addEventListener("change", function () {
   }
     }
 
-document.getElementById("saveProfile").addEventListener("click", function () {
+document.getElementById("saveProfile").addEventListener("click", async function () {
 
   const firstNameInput = document.getElementById("firstName");
   const emailInput = document.getElementById("email");
@@ -652,6 +652,29 @@ daysRemaining + " days."
     }
   }
 
+  // SAVE PROFILE CHANGES TO FIREBASE
+if (!currentUser) {
+  alert("Your account is not ready. Please try again.");
+  return;
+}
+
+try {
+  await updateDoc(doc(db, "users", currentUser.uid), {
+    firstName: firstNameInput.value.trim(),
+    county: newCounty,
+    townArea: newTown
+  });
+
+  firebaseProfile.firstName = firstNameInput.value.trim();
+  firebaseProfile.county = newCounty;
+  firebaseProfile.townArea = newTown;
+
+} catch (error) {
+  console.error("Profile update error:", error);
+  alert("Unable to save your profile to Viewza. Please try again.");
+  return;
+  }
+  
   if (lastLocationChange === null || locationHasChanged) {
   lastLocationChange = now;
   }
@@ -767,8 +790,11 @@ document.getElementById("dailyLimit").textContent =
 document.getElementById("pointsProgress").style.width =
   progressPercent + "%";
 
-document.getElementById("pointsProgressText").textContent =
-  progressPoints + " / 10 points";
+const progressText = document.getElementById("pointsProgressText");
+
+if (progressText) {
+  progressText.textContent = progressPoints + " / 10 points";
+  }
   
   const todayEarnings = Number(
   localStorage.getItem("viewza_today_earnings") || 0
@@ -777,14 +803,20 @@ document.getElementById("pointsProgressText").textContent =
 document.getElementById("todayEarnings").textContent =
   "KES " + todayEarnings;
 
-// LOGOUT CONFIRMATION
-document.getElementById("logoutButton").addEventListener("click", function () {
+// FIREBASE LOGOUT
+document.getElementById("logoutButton").addEventListener("click", async function () {
   const confirmLogout = confirm(
     "Are you sure you want to log out of Viewza?"
   );
 
-  if (confirmLogout) {
-    alert("Your logout will be completed when Firebase Authentication is connected.");
+  if (!confirmLogout) return;
+
+  try {
+    await signOut(auth);
+    window.location.href = "login.html";
+  } catch (error) {
+    console.error("Logout error:", error);
+    alert("Unable to log out. Please try again.");
   }
 });
   
