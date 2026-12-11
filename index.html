@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viewza | Discover & Earn</title>
+
+<style>
+:root {
+  --navy: #101b27;
+  --navy2: #172535;
+  --ivory: #f5f0e7;
+  --gold: #d6b66f;
+  --lime: #c8f169;
+  --muted: #aab5bf;
+  --green: #173e32;
+  --line: rgba(255,255,255,.1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #0b121b;
+  color: var(--ivory);
+  font-family: Arial, sans-serif;
+}
+
+.page {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  padding: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px 18px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--ivory);
+}
+
+.logo span { color: var(--gold); }
+
+.wallet {
+  border: 1px solid rgba(214,182,111,.35);
+  background: #192838;
+  border-radius: 30px;
+  padding: 9px 13px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: bold;
+}
+  /* DISCOVERY POINTS PANEL */
+
+.discovery-panel {
+  background: linear-gradient(135deg, #172b38, #203b42);
+  border: 1px solid rgba(200,241,105,.25);
+  border-radius: 15px;
+  padding: 15px;
+  margin: 5px 0 20px;
+}
+
+.discovery-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.discovery-top small,
+.discovery-points small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .6px;
+}
+
+.discovery-top h2 {
+  color: var(--lime);
+  font-size: 24px;
+  margin: 6px 0 0;
+}
+
+.discovery-points {
+  text-align: right;
+}
+
+.discovery-points strong {
+  display: block;
+  color: var(--gold);
+  font-size: 25px;
+  margin-bottom: 4px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 17px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.progress-track {
+  height: 7px;
+  background: #0b121b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+#pointsBar {
+  width: 0%;
+  height: 100%;
+  background: var(--lime);
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+.discovery-panel p {
+  color: #c1cbd3;
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 12px 0 0;
+  }
+
+.feed-heading {
+  margin: 5px 0 15px;
+}
+
+.feed-heading h2 {
+  font-size: 20px;
+  margin: 0 0 5px;
+}
+
+.feed-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Shared campaign card styling */
+
+.campaign-card {
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reward-pot {
+  font-size: 11px;
+  color: var(--lime);
+  font-weight: bold;
+}
+
+.sponsored {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.advertiser {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px 8px;
+}
+
+.business-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #263b4b;
+  border: 1px solid rgba(214,182,111,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.business-info { min-width: 0; }
+
+.business-info strong {
+  display: block;
+  font-size: 13px;
+}
+
+.business-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.verified {
+  color: var(--lime);
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.campaign-content {
+  padding: 10px 14px 14px;
+}
+
+.campaign-content h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 0 0 7px;
+}
+
+.campaign-content p {
+  color: #c1cbd3;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+
+.category-label {
+  display: inline-block;
+  color: var(--gold);
+  background: rgba(214,182,111,.1);
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: bold;
+  margin-bottom: 9px;
+}
+
+.card-footer {
+  border-top: 1px solid var(--line);
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* SHOWCASE CARD */
+
+.showcase-card .image-area {
+  margin: 0 14px;
+  height: 220px;
+  border-radius: 12px;
+  background: #202d39;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-placeholder {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 20px;
+}
+
+.image-earn-button {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px;
+  background: rgba(16,27,39,.94);
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.service-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 14px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.service-price strong {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.question-section {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.question-toggle {
+  width: 100%;
+  border: 0;
+  background: #1a2a39;
+  color: var(--ivory);
+  padding: 13px;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.question-toggle span:last-child {
+  color: var(--lime);
+}
+
+.question-content {
+  display: none;
+  padding: 13px;
+}
+
+.question-content.open { display: block; }
+
+.question-text {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.answer-option {
+  display: block;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin: 7px 0;
+  font-size: 11px;
+  color: var(--ivory);
+  background: #172535;
+}
+
+.answer-option input { margin-right: 7px; }
+
+.answer-button, .order-button, .business-action {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 9px;
+}
+
+.answer-button {
+  background: var(--lime);
+  color: #172516;
+}
+
+.order-button {
+  background: #174d38;
+  color: white;
+}
+
+.business-action {
+  background: #263849;
+  color: var(--ivory);
+}
+
+/* SOCIAL DISCOVERY CARD */
+
+.social-card .social-media {
+  margin: 5px 14px 0;
+  background: #05090e;
+  border-radius: 11px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.social-media iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.social-placeholder {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.platform-label {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: bold;
+  padding: 10px 14px 0;
+}
+
+.social-note {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 0 14px;
+}
+
+/* VIDEO SPOTLIGHT CARD */
+
+.spotlight-card .video-section {
+  padding: 10px 14px 0;
+}
+
+.video-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.video-reward {
+  color: var(--lime);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.spotlight-video {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  background: #05090e;
+  border-radius: 10px;
+}
+
+.video-placeholder {
+  background: #202d39;
+  border-radius: 10px;
+  padding: 45px 15px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Shared feedback */
+
+.feedback {
+  display: none;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 7px;
+  background: #263849;
+  color: var(--ivory);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.feedback.show { display: block; }
+
+.demo-notice {
+  color: #9eabb5;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 18px 8px 5px;
+}
+  /* FIXED BOTTOM NAVIGATION */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 520px;
+  height: 70px;
+  background: #101b27;
+  border-top: 1px solid rgba(255,255,255,.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 999;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  color: #aab5bf;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.nav-item .nav-icon {
+  font-size: 20px;
+}
+
+.nav-item.active {
+  color: #c8f169;
+  font-weight: bold;
+}
+
+body {
+  padding-bottom: 85px;
+  }
+  .view-task-button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #d6b66f;
+  color: #101b27;
+  font-weight: 700;
+  cursor: pointer;
+  }
+  .brand-view {
+  color: #ffffff;
+}
+
+.brand-za {
+  color: #c8f169;
+    }
+  .guest-message {
+  display: none !important;
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+
+
+<header class="main-header">
+  <div class="header-inner">
+
+    
+
+<a href="index.html" class="brand-logo">
+  <span class="brand-circle">V</span>
+  <span class="brand-name">
+    <span class="brand-view">VIEW</span><span class="brand-za">ZA</span>
+  </span>
+</a>
+
+
+    <nav class="header-actions">
+
+      <a href="login.html" class="login-btn">
+        Login
+      </a>
+
+      <a href="registration.html" class="register-btn">
+        Register
+      </a>
+
+    </nav>
+
+  </div>
+</header>
+
+<style>
+.main-header {
+  background: #101b27;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid #263747;
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: auto;
+  min-height: 62px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+
+.brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-decoration: none;
+  line-height: 1;
+}
+
+
+.brand-circle {
+  width: 43px;
+  height: 43px;
+  border-radius: 80%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: 1.5px solid #d6b66f;
+  outline: none;
+
+  color: #d6b66f;
+  font-family: Georgia, serif;
+  font-size: 45px;
+  font-weight: 400;
+  line-height: 1;
+
+  padding-bottom: 0;
+transform: translateY(2px);
+  box-shadow: 0 0 7px rgba(214, 182, 111, 0.18);
+}
+
+.brand-name {
+  color: #c8f169;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-btn,
+.register-btn {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 9px 15px;
+  border-radius: 7px;
+}
+
+.login-btn {
+  color: #ffffff;
+  border: 1px solid #71808e;
+}
+
+.register-btn {
+  background: #c8f169;
+  color: #101b27;
+}
+
+@media (max-width: 380px) {
+  .header-inner {
+    padding: 9px 11px;
+  }
+
+  .brand-logo {
+    font-size: 20px;
+  }
+
+  .login-btn,
+  .register-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+}
+</style>
+
+
+<section class="feed-heading">
+  <h2>Discover & Earn</h2>
+  <p>Explore businesses, discover products and complete campaign tasks.</p>
+</section>
+
+<main class="feed" id="campaignFeed">
+
+
+    
+
+<!-- SHOWCASE CAMPAIGN -->
+
+<article class="campaign-card showcase-card"
+         data-type="showcase"
+         data-campaign-id="showcase-handbag"
+         data-has-question="true"
+         data-advertiser-id="example-business"
+         data-reward-status="available"
+         data-reward-type="points"
+         data-points-reward="5"
+         data-cash-reward="0"
+         data-remaining-opportunities="165"
+         data-total-opportunities="200"
+         data-action-type="order"
+         data-action-url="">
+  <!-- CAMPAIGN STATUS -->
+  <div class="card-top">
+
+    <span class="reward-pot">
+      <span class="availability-label">
+        REWARD AVAILABILITY
+      </span>
+
+      <strong class="availability-value">82.5%</strong>
+    </span>
+
+    <span class="sponsored">Sponsored</span>
+
+  </div>
+
+  <!-- ADVERTISER PROFILE -->
+  <a href="advertiser.html?id=example-business"
+     class="advertiser business-action"
+     aria-label="View Example Business profile">
+
+    <div class="business-logo">EB</div>
+
+    <div class="business-info">
+      <strong>
+        Example Business
+        <span class="verified">✓ Verified</span>
+      </strong>
+
+      <small>Bungoma Town</small>
+    </div>
+
+    <span class="profile-arrow">›</span>
+
+  </a>
+
+  <!-- CAMPAIGN INFORMATION -->
+  <div class="campaign-content">
+
+    <span class="category-label">
+      FASHION & ACCESSORIES
+    </span>
+
+    <h3>Premium Leather Handbag</h3>
+
+    <p>
+      Discover a stylish everyday handbag with a practical
+      design. Explore the product images and learn more
+      about this offer.
+    </p>
+
+  </div>
+
+  <!-- PRODUCT IMAGE -->
+  <div class="image-area">
+
+    <div class="image-placeholder">
+      Add your product image at:<br>
+      images/showcase-product.jpg
+    </div>
+
+    <!-- AUTHENTICATED USERS ONLY -->
+    <div class="reward-only" hidden>
+
+      <button class="image-earn-button"
+              type="button"
+              data-task="image-view">
+        VIEW IMAGES
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- PRODUCT PRICE -->
+  <div class="service-price">
+
+    <span>PRICE</span>
+
+    <strong>Contact for price</strong>
+
+  </div>
+
+  
+  <!-- CAMPAIGN QUESTION -->
+  <div class="campaign-content">
+
+    <div class="question-section">
+
+      <button class="question-toggle"
+              type="button"
+              aria-expanded="false">
+
+        <span>ANSWER CAMPAIGN QUESTION</span>
+        <span>⌄</span>
+
+      </button>
+
+      <div class="question-content">
+
+        <div class="question-text">
+          Which platform is hosting the featured video?
+        </div>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="youtube">
+          YouTube
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="facebook">
+          Facebook
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="instagram">
+          Instagram
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="tiktok">
+          TikTok
+        </label>
+
+        <div class="reward-only" hidden>
+          <button class="answer-button"
+                  type="button">
+            SUBMIT ANSWER
+          </button>
+        </div>
+
+        <div class="feedback"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+        <!-- AUTHENTICATED USERS ONLY -->
+        <div class="reward-only" hidden>
+
+          <button class="answer-button"
+                  type="button"
+                  data-task="question">
+
+            SUBMIT ANSWER
+
+          </button>
+
+        </div>
+
+        <div class="guest-message">
+          Sign in to participate in this campaign
+          and earn eligible rewards.
+        </div>
+
+        <div class="feedback"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CAMPAIGN REWARD: AUTHENTICATED USERS ONLY -->
+  <div class="campaign-reward reward-only" hidden>
+
+    <span>CAMPAIGN REWARD</span>
+
+    <strong class="reward-amount">
+      <!-- Filled using campaign reward settings -->
+    </strong>
+
+    <small>
+      One reward per viewer for this campaign.
+    </small>
+
+  </div>
+
+  <!-- GUEST PARTICIPATION NOTICE -->
+  <div class="guest-message">
+    Sign in or register to participate in this campaign
+    and access eligible rewards.
+  </div>
+
+  <!-- ADMIN-SELECTED ACTION BUTTON -->
+  <button class="order-button campaign-action"
+          type="button"
+          data-action-type="order">
+
+    ORDER NOW
+
+  </button>
+
+  <!-- CARD FOOTER -->
+  <div class="card-footer">
+
+    <span>Viewza Showcase</span>
+
+    <span>Product campaign</span>
+
+  </div>
+
+</article>
+
+
+    <!-- SOCIAL DISCOVERY CAMPAIGN -->
+
+<article class="campaign-card social-card"
+         data-type="social"
+         data-campaign-id="social-youtube"
+         data-has-question="true"
+         data-advertiser-id="example-business"
+         data-reward-status="available"
+         data-reward-type="cash"
+         data-points-reward="0"
+         data-cash-reward="2.30"
+         data-remaining-opportunities="150"
+         data-total-opportunities="200"
+         data-action-type="order"
+         data-action-url="">
+
+  <!-- CAMPAIGN STATUS -->
+  <div class="card-top">
+
+    <span class="reward-pot">
+      <span class="availability-label">
+        REWARD AVAILABILITY
+      </span>
+
+      <strong class="availability-value">75%</strong>
+    </span>
+
+    <span class="sponsored">Sponsored</span>
+
+  </div>
+
+  <!-- ADVERTISER PROFILE -->
+  <a href="advertiser.html?id=example-business"
+     class="advertiser business-action"
+     aria-label="View Viewza Business profile">
+
+    <div class="business-logo">VB</div>
+
+    <div class="business-info">
+      <strong>
+        Viewza Business
+        <span class="verified">✓ Verified</span>
+      </strong>
+
+      <small>Bungoma Town</small>
+    </div>
+
+    <span class="profile-arrow">›</span>
+
+  </a>
+
+  <!-- CAMPAIGN INFORMATION -->
+  <div class="campaign-content">
+
+    <span class="category-label">SOCIAL DISCOVERY</span>
+
+    <h3>Discover Our Latest Video</h3>
+
+    <p>
+      Watch this business presentation and answer a
+      question about what the business offers.
+    </p>
+
+  </div>
+
+  <!-- VIDEO PLATFORM -->
+  <div class="platform-label">YOUTUBE VIDEO</div>
+
+  <!-- VIDEO CONTENT -->
+  <div class="social-media">
+
+    <div class="social-placeholder">
+      Your official YouTube or TikTok video will appear here.
+      <br><br>
+      Configure the video in the campaign settings.
+    </div>
+
+  </div>
+
+  <!-- VIDEO TASK: AUTHENTICATED USERS ONLY -->
+  <div class="reward-only" hidden>
+
+    <button class="view-task-button"
+            type="button"
+            data-task="social-view">
+
+      VIEW VIDEO
+
+    </button>
+
+  </div>
+
+  <!-- SOCIAL MEDIA DISCLAIMER -->
+  <p class="social-note">
+    Viewza rewards are for completing eligible Viewza tasks.
+    YouTube views, likes and follows are not guaranteed
+    or separately rewarded.
+  </p>
+
+  <!-- CAMPAIGN QUESTION -->
+  <div class="campaign-content">
+
+    <div class="question-section">
+
+      <button class="question-toggle"
+              type="button"
+              aria-expanded="false">
+
+        <span>ANSWER CAMPAIGN QUESTION</span>
+        <span>⌄</span>
+
+      </button>
+
+      <div class="question-content">
+
+        <div class="question-text">
+          Which platform is hosting the featured video?
+        </div>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="youtube">
+
+          YouTube
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="facebook">
+
+          Facebook
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="instagram">
+
+          Instagram
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="tiktok">
+
+          TikTok
+        </label>
+
+        <!-- AUTHENTICATED USERS ONLY -->
+        <div class="reward-only" hidden>
+
+                    <button class="answer-button" type="button">
+            SUBMIT ANSWER
+          </button>
+
+          <div class="feedback"></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+        <div class="guest-message">
+          Sign in to participate in this campaign
+          and earn eligible rewards.
+        </div>
+
+        <div class="feedback"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CAMPAIGN REWARD: AUTHENTICATED USERS ONLY -->
+  <div class="campaign-reward reward-only" hidden>
+
+    <span>CAMPAIGN REWARD</span>
+
+    <strong class="reward-amount">
+      <!-- Filled using campaign reward settings -->
+    </strong>
+
+    <small>
+      One reward per viewer for this campaign.
+    </small>
+
+  </div>
+
+  <!-- GUEST NOTICE -->
+  <div class="guest-message">
+    Sign in or register to participate in this campaign
+    and access eligible rewards.
+  </div>
+
+  <!-- ADMIN-SELECTED CAMPAIGN ACTION -->
+  <button class="order-button campaign-action"
+          type="button"
+          data-action-type="order">
+
+    ORDER NOW
+
+  </button>
+
+  <!-- CARD FOOTER -->
+  <div class="card-footer">
+
+    <span>Viewza Social Discovery</span>
+
+    <span>Social campaign</span>
+
+  </div>
+
+</article>
+
+    
+<!-- VIDEO SPOTLIGHT CAMPAIGN -->
+
+<article class="campaign-card spotlight-card"
+         data-type="spotlight"
+         data-campaign-id="spotlight-video"
+         data-has-question="true"
+         data-advertiser-id="example-business"
+         data-reward-status="available"
+         data-reward-type="cash"
+         data-points-reward="0"
+         data-cash-reward="2.30"
+         data-remaining-opportunities="120"
+         data-total-opportunities="200"
+         data-action-type="order"
+         data-action-url="">
+
+  <!-- CAMPAIGN STATUS -->
+  <div class="card-top">
+
+    <span class="reward-pot">
+      <span class="availability-label">
+        REWARD AVAILABILITY
+      </span>
+
+      <strong class="availability-value">60%</strong>
+    </span>
+
+    <span class="sponsored">Sponsored</span>
+
+  </div>
+
+  <!-- ADVERTISER PROFILE -->
+  <a href="advertiser.html?id=example-business"
+     class="advertiser business-action"
+     aria-label="View Video Spotlight Business profile">
+
+    <div class="business-logo">VS</div>
+
+    <div class="business-info">
+      <strong>
+        Video Spotlight Business
+        <span class="verified">✓ Verified</span>
+      </strong>
+
+      <small>Nairobi, Kenya</small>
+    </div>
+
+    <span class="profile-arrow">›</span>
+
+  </a>
+
+  <!-- CAMPAIGN INFORMATION -->
+  <div class="campaign-content">
+
+    <span class="category-label">VIDEO SPOTLIGHT</span>
+
+    <h3>Discover This Featured Video</h3>
+
+    <p>
+      Watch the featured business video and discover what
+      makes this offer worth exploring.
+    </p>
+
+  </div>
+
+  <!-- VIDEO SECTION -->
+  <div class="video-section">
+
+    <div class="video-heading">
+      <span>WATCH THE VIDEO</span>
+    </div>
+
+    <div class="video-placeholder">
+      Add your video at:<br>
+      videos/spotlight-video.mp4
+    </div>
+
+    <!-- AUTHENTICATED USERS ONLY -->
+    <div class="reward-only" hidden>
+
+      <button class="view-task-button"
+              type="button"
+              data-task="spotlight-view">
+
+        WATCH VIDEO
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- CAMPAIGN QUESTION -->
+  <div class="campaign-content">
+
+    <div class="question-section">
+
+      <button class="question-toggle"
+              type="button"
+              aria-expanded="false">
+
+        <span>ANSWER CAMPAIGN QUESTION</span>
+        <span>⌄</span>
+
+      </button>
+
+      <div class="question-content">
+
+        <div class="question-text">
+          What is the main purpose of the featured video?
+        </div>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="spotlight-video-answer"
+                 value="business-offer">
+
+          To introduce a business offer
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="spotlight-video-answer"
+                 value="cooking-recipe">
+
+          To teach a cooking recipe
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="spotlight-video-answer"
+                 value="music-event">
+
+          To advertise a music event
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="spotlight-video-answer"
+                 value="restaurant">
+
+          To promote a restaurant
+        </label>
+
+        <!-- AUTHENTICATED USERS ONLY -->
+        <div class="reward-only" hidden>
+
+          <button class="answer-button"
+        type="button"
+        data-task="question">
+
+  SUBMIT ANSWER
+
+</button>
+
+</div>
+
+<div class="guest-message">
+  Sign in to participate in this campaign
+  and earn eligible rewards.
+</div>
+
+<div class="feedback"></div>
+
+</div>
+
+</div>
+
+  </div>
+
+          </button>
+
+        </div>
+
+        <div class="guest-message">
+          Sign in to participate in this campaign
+          and earn eligible rewards.
+        </div>
+
+        <div class="feedback"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CAMPAIGN REWARD: AUTHENTICATED USERS ONLY -->
+  <div class="campaign-reward reward-only" hidden>
+
+    <span>CAMPAIGN REWARD</span>
+
+    <strong class="reward-amount">
+      <!-- Filled using campaign reward settings -->
+    </strong>
+
+    <small>
+      One reward per viewer for this campaign.
+    </small>
+
+  </div>
+
+  <!-- GUEST NOTICE -->
+  <div class="guest-message">
+    Sign in or register to participate in this campaign
+    and access eligible rewards.
+  </div>
+
+  <!-- ADMIN-SELECTED CAMPAIGN ACTION -->
+  <button class="order-button campaign-action"
+          type="button"
+          data-action-type="order">
+
+    ORDER NOW
+
+  </button>
+
+  <!-- CARD FOOTER -->
+  <div class="card-footer">
+
+    <span>Viewza Video Spotlight</span>
+
+    <span>Video campaign</span>
+
+  </div>
+
+</article>
+
+
+  </main>
+
+  <div class="demo-notice">
+    Prototype preview only. Rewards shown here are examples and are not credited to a wallet.
+  </div>
+
+</div>
+<script>
+    
+document.addEventListener("DOMContentLoaded", function () {
+
+  const feed = document.getElementById("campaignFeed");
+
+  if (!feed) return;
+
+  // RANDOMIZE CAMPAIGN ORDER
+  function shuffleCampaigns() {
+    const cards = Array.from(feed.children);
+
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+
+    cards.forEach(card => feed.appendChild(card));
+  }
+
+  shuffleCampaigns();
+
+
+  // SHOW OR HIDE OPTIONAL QUESTIONS
+  document.querySelectorAll(".campaign-card").forEach(card => {
+    if (card.dataset.hasQuestion !== "true") {
+      const question = card.querySelector(".question-section");
+      if (question) question.remove();
+    }
+  });
+
+
+  // EXPAND AND COLLAPSE QUESTIONS
+  document.querySelectorAll(".question-toggle").forEach(button => {
+    button.addEventListener("click", function () {
+      const content = this.nextElementSibling;
+      const isOpen = content.classList.toggle("open");
+
+      this.querySelector("span:last-child").textContent =
+        isOpen ? "− CLOSE" : "+ OPEN";
+    });
+  });
+
+
+  // DEMO CORRECT ANSWERS
+  const demoCorrectAnswers = {
+    "showcase-handbag": "leather-handbag",
+    "social-youtube": "youtube",
+    "spotlight-video": "business-offer"
+  };
+
+
+  // QUESTION SUBMISSION
+  document.querySelectorAll(".answer-button").forEach(button => {
+
+    const campaign = button.closest(".campaign-card");
+    const campaignId = campaign.dataset.campaignId;
+    const questionContent = button.closest(".question-content");
+    const feedback = questionContent.querySelector(".feedback");
+
+    const completedKey =
+      "viewza_completed_" + campaignId + "_question";
+
+    const lockKey =
+      "viewza_question_lock_" + campaignId;
+
+    button.addEventListener("click", function () {
+
+      const selected = questionContent.querySelector(
+        'input[type="radio"]:checked'
+      );
+
+      const lockUntil = Number(localStorage.getItem(lockKey));
+
+      if (lockUntil && Date.now() < lockUntil) {
+        const remaining = Math.ceil(
+          (lockUntil - Date.now()) / 60000
+        );
+
+        feedback.textContent =
+          "Question locked. Try again in approximately " +
+          remaining + " minutes.";
+
+        feedback.classList.add("show");
+        button.disabled = true;
+        button.textContent = "QUESTION LOCKED";
+        return;
+      }
+
+      if (lockUntil) {
+        localStorage.removeItem(lockKey);
+      }
+
+      if (localStorage.getItem(completedKey)) {
+        feedback.textContent =
+          "You have already completed this question.";
+
+        feedback.classList.add("show");
+        button.disabled = true;
+        button.textContent = "ANSWER SUBMITTED";
+        return;
+      }
+
+      if (!selected) {
+        feedback.textContent = "Please select an answer first.";
+        feedback.classList.add("show");
+        return;
+      }
+
+      const correctAnswer = demoCorrectAnswers[campaignId];
+
+      if (!correctAnswer) {
+        feedback.textContent =
+          "This campaign has no demo answer configured.";
+
+        feedback.classList.add("show");
+        return;
+      }
+
+      if (selected.value !== correctAnswer) {
+
+        const newLockUntil = Date.now() + (60 * 60 * 1000);
+
+        localStorage.setItem(lockKey, newLockUntil);
+
+        feedback.textContent =
+          "Incorrect answer. This question is locked for 1 hour.";
+
+        feedback.classList.add("show");
+        button.textContent = "LOCKED · 1 HOUR";
+        button.disabled = true;
+
+        return;
+      }
+
+      feedback.textContent =
+        "Demo preview: your answer has been selected. " +
+        "Live Viewza will verify answers and reward eligibility.";
+
+      feedback.classList.add("show");
+
+      localStorage.setItem(completedKey, "true");
+
+      button.textContent = "ANSWER SUBMITTED";
+      button.disabled = true;
+
+    });
+
+
+    // RESTORE COMPLETED QUESTIONS
+    if (localStorage.getItem(completedKey)) {
+      button.disabled = true;
+      button.textContent = "ANSWER SUBMITTED";
+      button.style.opacity = "0.6";
+    }
+
+
+    // RESTORE QUESTION LOCKS
+    const lockUntil = Number(localStorage.getItem(lockKey));
+
+    if (lockUntil && Date.now() < lockUntil) {
+
+      const remaining = Math.ceil(
+        (lockUntil - Date.now()) / 60000
+      );
+
+      button.disabled = true;
+      button.textContent = "QUESTION LOCKED";
+
+      questionContent
+        .querySelectorAll('input[type="radio"]')
+        .forEach(input => input.disabled = true);
+
+      feedback.textContent =
+        "Question locked. Try again in approximately " +
+        remaining + " minutes.";
+
+      feedback.classList.add("show");
+
+    } else if (lockUntil) {
+      localStorage.removeItem(lockKey);
+    }
+
+  });
+
+
+  // IMAGE AND VIDEO TASKS
+  const taskSelector =
+    '[data-task="image-view"], ' +
+    '[data-task="social-view"], ' +
+    '[data-task="spotlight-view"]';
+
+  document.querySelectorAll(taskSelector).forEach(button => {
+
+    const campaign = button.closest(".campaign-card");
+    const campaignId = campaign.dataset.campaignId;
+    const task = button.dataset.task;
+
+    const completedKey =
+      "viewza_completed_" + campaignId + "_" + task;
+
+    // RESTORE COMPLETED TASK
+    if (localStorage.getItem(completedKey)) {
+      button.textContent = "TASK COMPLETED";
+      button.disabled = true;
+      button.style.opacity = "0.6";
+    }
+
+    // DEMO TASK ACTION
+    button.addEventListener("click", function () {
+
+      if (localStorage.getItem(completedKey)) {
+        return;
+      }
+
+      const messages = {
+        "image-view": "Showcase image viewing task selected.",
+        "social-view": "Social Discovery video viewing task selected.",
+        "spotlight-view": "Video Spotlight watching task selected."
+      };
+
+      alert(
+        messages[task] +
+        "\n\nDemo completion recorded. Live Viewza will require task verification."
+      );
+
+      localStorage.setItem(completedKey, "true");
+
+      this.textContent = "TASK COMPLETED";
+      this.disabled = true;
+      this.style.opacity = "0.6";
+
+    });
+
+  });
+
+
+  // ORDER BUTTON DEMO
+  document.querySelectorAll(".campaign-action").forEach(button => {
+
+    button.addEventListener("click", function () {
+
+      const campaign = this.closest(".campaign-card");
+
+      const actionType =
+        campaign.dataset.actionType || "order";
+
+      const actionUrl =
+        campaign.dataset.actionUrl || "";
+
+      if (actionUrl) {
+        window.open(actionUrl, "_blank", "noopener,noreferrer");
+      } else {
+        alert(
+          actionType.toUpperCase() +
+          " action preview. The live version will open the advertiser's " +
+          "approved destination."
+        );
+      }
+
+    });
+
+  });
+
+});
+</script>
+
+<nav class="bottom-nav">
+
+  <a href="index.html" class="nav-item active">
+    <span class="nav-icon">⌖</span>
+    <span>Discover</span>
+  </a>
+
+  <a href="wallet.html" class="nav-item">
+    <span class="nav-icon">▣</span>
+    <span>Wallet</span>
+  </a>
+
+  <a href="profile.html" class="nav-item">
+    <span class="nav-icon">♙</span>
+    <span>Profile</span>
+  </a>
+
+  <a href="advertise.html" class="nav-item">
+    <span class="nav-icon">📢</span>
+    <span>Advertise</span>
+  </a>
+
+</nav>
+
+</body>
+</html>

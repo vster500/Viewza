@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b27">
+<title>Create your Viewza account</title>
+<style>
+:root{--navy:#101b27;--navy2:#172535;--ivory:#f5f0e7;--gold:#d6b66f;--lime:#c8f169;--muted:#8995a3;--line:#304153;--danger:#ff9b91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--ivory);font-family:Arial,Helvetica,sans-serif;line-height:1.45}
+.page{width:min(100% - 28px,560px);margin:24px auto 40px}
+.brand{display:flex;align-items:center;gap:11px;margin:0 0 20px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--lime);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:22px}
+.brand strong{font-size:20px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:12px}
+.panel{background:var(--navy2);border:1px solid var(--line);border-radius:18px;padding:22px}
+h1{font-size:25px;margin:0 0 5px} .intro{color:var(--muted);font-size:13px;margin:0 0 20px}
+.notice{border:1px solid #53613c;background:#202d28;color:#dce9c6;border-radius:11px;padding:12px;font-size:12px;margin-bottom:18px}
+.notice strong{color:var(--lime)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{margin-bottom:14px;min-width:0}.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#e8e4dc}
+input,select{width:100%;min-height:45px;border:1px solid var(--line);border-radius:9px;background:#101b27;color:var(--ivory);padding:11px 12px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d6b66f22}
+input::placeholder{color:#718092}
+small.help{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.password-wrap{display:flex;gap:7px}.password-wrap input{min-width:0}.toggle{border:1px solid var(--line);background:#26384b;color:var(--ivory);border-radius:9px;padding:0 11px;font-size:12px}
+.checkline{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:#cbd2d9;margin:8px 0 15px}
+.checkline input{width:17px;height:17px;min-height:17px;margin:1px 0 0;accent-color:var(--lime);flex:0 0 auto}
+a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline}
+.primary{width:100%;border:0;border-radius:10px;background:var(--lime);color:var(--navy);font-size:15px;font-weight:800;padding:14px;cursor:pointer;margin-top:4px}
+.primary:active{transform:translateY(1px)}
+.status{display:none;border-radius:9px;padding:11px;margin-top:13px;font-size:12px;white-space:pre-line}
+.status.show{display:block}.status.info{background:#26384b;color:#e3eaf1;border:1px solid #536579}.status.error{background:#3b2528;color:#ffd4cf;border:1px solid #80504d}
+.bottom{text-align:center;color:var(--muted);font-size:13px;margin:17px 0 0}
+.section-title{font-size:13px;color:var(--gold);font-weight:800;margin:3px 0 12px}
+.forgot{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.forgot summary{cursor:pointer;color:var(--gold);font-size:13px;font-weight:700}
+.forgot-box{padding-top:13px}.forgot-box p{color:var(--muted);font-size:12px;margin:0 0 11px}
+.secondary{border:1px solid var(--line);background:#26384b;color:var(--ivory);border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer}
+footer{text-align:center;color:#728091;font-size:11px;margin:18px 0}
+@media(max-width:420px){.panel{padding:17px}.grid{grid-template-columns:1fr;gap:0}.full{grid-column:auto}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="brand">
+    <div class="logo">V</div>
+    <div><strong>VIEWZA</strong><small>Discover. Engage. Earn.</small></div>
+  </div>
+
+  <section class="panel">
+    <h1>Create your account</h1>
+    <p class="intro">Join Viewza and discover opportunities to engage with businesses.</p>
+
+    <div class="notice"><strong>Free to join.</strong> No SMS OTP is required during initial registration. Your registered Safaricom number will be permanently linked to your account and used for M-Pesa withdrawals. Account-wide verification may be introduced later.</div>
+
+    <form id="registrationForm" novalidate>
+      <div class="section-title">Personal details</div>
+      <div class="grid">
+        <div class="field">
+          <label for="firstName">First name</label>
+          <input id="firstName" name="firstName" type="text" placeholder="Your first name" minlength="2" maxlength="40" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="100" autocomplete="email" required>
+        </div>
+        <div class="field full">
+          <label for="phone">Safaricom number</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="07XXXXXXXX or 01XXXXXXXX" pattern="^(07|01)[0-9]{8}$" maxlength="10" autocomplete="tel" required>
+          <small class="help">Enter your 10-digit Safaricom number. This number cannot be changed and will receive your M-Pesa withdrawals. No SMS OTP at registration.</small>
+        </div>
+      </div>
+
+      <div class="section-title">Secure your account</div>
+      <div class="grid">
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" placeholder="At least 8 characters" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <button class="toggle" type="button" data-toggle="password">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <div class="password-wrap">
+            <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Repeat password" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <button class="toggle" type="button" data-toggle="confirmPassword">Show</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Your location and profile</div>
+      <div class="grid">
+        <div class="field">
+          <label for="county">County</label>
+          <select id="county" name="county" required>
+            <option value="">Choose county</option>
+            <option>Mombasa</option><option>Kwale</option><option>Kilifi</option><option>Tana River</option><option>Lamu</option><option>Taita-Taveta</option><option>Garissa</option><option>Wajir</option><option>Mandera</option><option>Marsabit</option><option>Isiolo</option><option>Meru</option><option>Tharaka-Nithi</option><option>Embu</option><option>Kitui</option><option>Machakos</option><option>Makueni</option><option>Nyandarua</option><option>Nyeri</option><option>Kirinyaga</option><option>Murang'a</option><option>Kiambu</option><option>Turkana</option><option>West Pokot</option><option>Samburu</option><option>Trans Nzoia</option><option>Uasin Gishu</option><option>Elgeyo-Marakwet</option><option>Nandi</option><option>Baringo</option><option>Laikipia</option><option>Nakuru</option><option>Narok</option><option>Kajiado</option><option>Kericho</option><option>Bomet</option><option>Kakamega</option><option>Vihiga</option><option>Bungoma</option><option>Busia</option><option>Siaya</option><option>Kisumu</option><option>Homa Bay</option><option>Migori</option><option>Kisii</option><option>Nyamira</option><option>Nairobi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="townArea">Town / Area</label>
+          <input id="townArea" name="townArea" type="text" placeholder="Choose county first" list="areaSuggestions" autocomplete="address-level2" disabled required>
+          <datalist id="areaSuggestions"></datalist>
+          <small class="help" id="areaHelp">Approved areas will load from Viewza after Firebase is connected.</small>
+        </div>
+        <div class="field full">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select an option</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+          <small class="help">Used for campaign audience targeting. You can choose “Prefer not to say”.</small>
+        </div>
+        <div class="field full">
+          <label for="referralCode">Referral code <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+          <input id="referralCode" name="referralCode" type="text" placeholder="Enter a friend's referral code" maxlength="30" autocomplete="off">
+        </div>
+      </div>
+
+      <label class="checkline"><input id="termsConsent" type="checkbox" required><span>I agree to Viewza's <a href="terms.html">Terms and Conditions</a> and <a href="privacy.html">Privacy Policy</a>.</span></label>
+      <button class="primary" type="submit">Create Account</button>
+      <div id="registrationStatus" class="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <details class="forgot" id="forgotPassword">
+      <summary>Forgot your password?</summary>
+      <div class="forgot-box">
+        <p>Enter the email address registered to your Viewza account. Password reset emails will be enabled when Firebase Authentication is connected.</p>
+        <label for="resetEmail">Registered email address</label>
+        <input id="resetEmail" type="email" placeholder="you@example.com" maxlength="100">
+        <button class="secondary" id="resetButton" type="button" style="width:100%;margin-top:9px">Request password reset</button>
+        <div id="resetStatus" class="status" role="status" aria-live="polite"></div>
+      </div>
+    </details>
+    <p class="bottom">Already have an account? <a href="login.html">Sign in</a></p>
+  </section>
+  
+  <footer>Viewza · A Vistr Technologies platform</footer>
+</main>
+<script type="module">
+import { auth, db } from './firebase.js';
+
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const form = document.getElementById('registrationForm');
+const statusBox = document.getElementById('registrationStatus');
+const county = document.getElementById('county');
+const townArea = document.getElementById('townArea');
+const areaHelp = document.getElementById('areaHelp');
+  // AUTOMATIC REFERRAL CODE CAPTURE
+const referralInput = document.getElementById('referralCode');
+  
+const referralParams = new URLSearchParams(window.location.search);
+const incomingReferralCode = referralParams.get('ref');
+
+if (incomingReferralCode && !referralInput.value.trim()) {
+  referralInput.value = incomingReferralCode.trim().toUpperCase();
+  }
+
+document.querySelectorAll('[data-toggle]').forEach(button => {
+  button.addEventListener('click', () => {
+    const field = document.getElementById(button.dataset.toggle);
+    const showing = field.type === 'text';
+    field.type = showing ? 'password' : 'text';
+    button.textContent = showing ? 'Show' : 'Hide';
+  });
+});
+
+county.addEventListener('change', () => {
+  townArea.value = '';
+  townArea.disabled = !county.value;
+  townArea.placeholder = county.value ? 'Approved areas will appear here' : 'Choose county first';
+  areaHelp.textContent = county.value
+    ? 'Approved Town / Area suggestions will load from Firebase after connection. You will be able to suggest a missing area for admin approval.'
+    : 'Choose a county first. Approved areas will load after Firebase is connected.';
+});
+
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const submittedReferralCode =
+    referralInput.value.trim().toUpperCase();
+
+  statusBox.className = 'status';
+  statusBox.textContent = '';
+
+  if (!form.reportValidity()) return;
+
+  const firstName =
+    document.getElementById('firstName').value.trim();
+
+  const email =
+    document.getElementById('email').value.trim().toLowerCase();
+
+  const phone =
+    document.getElementById('phone').value.trim();
+
+  const password =
+    document.getElementById('password').value;
+
+  const confirmPassword =
+    document.getElementById('confirmPassword').value;
+
+  const selectedCounty = county.value;
+  const selectedTown = townArea.value.trim();
+
+  const gender =
+    document.getElementById('gender').value;
+
+  if (password !== confirmPassword) {
+    statusBox.textContent =
+      'Your passwords do not match. Please check and try again.';
+    statusBox.className = 'status show error';
+    document.getElementById('confirmPassword').focus();
+    return;
+  }
+
+  statusBox.textContent = 'Creating your Viewza account...';
+  statusBox.className = 'status show info';
+
+  try {
+    const userCredential =
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+    const user = userCredential.user;
+
+    await setDoc(doc(db, 'users', user.uid), {
+      uid: user.uid,
+      firstName: firstName,
+      email: email,
+      phone: phone,
+      county: selectedCounty,
+      townArea: selectedTown,
+      gender: gender,
+      referralCodeEntered: submittedReferralCode || null,
+      role: 'viewer',
+      accountStatus: 'active',
+      totalDiscoveryPoints: 0,
+      unlockedStages: 0,
+      createdAt: serverTimestamp()
+    });
+
+    statusBox.textContent =
+      'Your Viewza account has been created successfully! You can now sign in.';
+    statusBox.className = 'status show info';
+
+    form.reset();
+    townArea.disabled = true;
+
+  } catch (error) {
+    console.error('Registration error:', error);
+
+    let message = 'Registration failed. Please try again.';
+
+    if (error.code === 'auth/email-already-in-use') {
+      message = 'This email is already registered. Please sign in instead.';
+    } else if (error.code === 'auth/invalid-email') {
+      message = 'Please enter a valid email address.';
+    } else if (error.code === 'auth/weak-password') {
+      message = 'Your password is too weak. Use at least 8 characters.';
+    } else if (error.code === 'auth/network-request-failed') {
+      message = 'Network error. Check your internet connection.';
+    } else if (error.code === 'permission-denied') {
+      message = 'Your account was created, but your profile could not be saved. Please contact support.';
+    }
+
+    statusBox.textContent = message;
+    statusBox.className = 'status show error';
+  }
+});
+
+
+document.getElementById('resetButton').addEventListener('click', async () => {
+  const emailInput = document.getElementById('resetEmail');
+  const resetStatus = document.getElementById('resetStatus');
+
+  resetStatus.className = 'status';
+  resetStatus.textContent = '';
+
+  if (!emailInput.reportValidity() || !emailInput.value.trim()) {
+    emailInput.focus();
+    return;
+  }
+
+  resetStatus.textContent = 'Sending password reset email...';
+  resetStatus.className = 'status show info';
+
+  try {
+    await sendPasswordResetEmail(
+      auth,
+      emailInput.value.trim().toLowerCase()
+    );
+
+    resetStatus.textContent =
+      'If an account exists for this email, a password reset link has been sent. Check your inbox.';
+    resetStatus.className = 'status show info';
+
+  } catch (error) {
+    console.error('Password reset error:', error);
+
+    resetStatus.textContent =
+      'Unable to send the reset email. Please check your connection and try again.';
+    resetStatus.className = 'status show error';
+  }
+});
+
+</script>
+</body>
+</html>

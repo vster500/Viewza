@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b27">
+<title>Sign in | Viewza</title>
+
+<style>
+:root {
+  --navy:#101b27;
+  --navy2:#172535;
+  --ivory:#f5f0e7;
+  --gold:#d6b66f;
+  --lime:#c8f169;
+  --muted:#8995a3;
+  --line:#304153;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--navy);
+  color:var(--ivory);
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.container {
+  width:100%;
+  max-width:430px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:25px;
+}
+
+.logo {
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  background:var(--lime);
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  font-size:22px;
+  font-weight:900;
+}
+
+.brand strong {
+  font-size:21px;
+  letter-spacing:1px;
+}
+
+.brand small {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.card {
+  background:var(--navy2);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:25px 21px;
+}
+
+h1 {
+  font-size:26px;
+  margin:0 0 6px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:13px;
+  margin:0 0 25px;
+}
+
+.field {
+  margin-bottom:17px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+
+input {
+  width:100%;
+  height:47px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--navy);
+  color:var(--ivory);
+  padding:12px;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus {
+  border-color:var(--gold);
+}
+
+input::placeholder {
+  color:#718092;
+}
+
+.password-wrap {
+  display:flex;
+  gap:7px;
+}
+
+.password-wrap input {
+  min-width:0;
+  flex:1;
+}
+
+.toggle {
+  border:1px solid var(--line);
+  background:#26384b;
+  color:var(--ivory);
+  border-radius:9px;
+  padding:0 12px;
+  cursor:pointer;
+}
+
+.forgot {
+  display:block;
+  text-align:right;
+  font-size:12px;
+  margin-top:-7px;
+  margin-bottom:20px;
+}
+
+a {
+  color:var(--lime);
+  text-decoration:none;
+}
+
+a:hover {
+  text-decoration:underline;
+}
+
+.login-btn {
+  width:100%;
+  border:0;
+  border-radius:10px;
+  background:var(--lime);
+  color:var(--navy);
+  padding:14px;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.status {
+  display:none;
+  margin-top:14px;
+  padding:12px;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.5;
+  background:#26384b;
+  color:#e3eaf1;
+  border:1px solid #536579;
+}
+
+.status.show {
+  display:block;
+}
+
+.bottom {
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin-top:22px;
+}
+
+footer {
+  text-align:center;
+  color:#728091;
+  font-size:11px;
+  margin-top:20px;
+}
+
+@media(max-width:380px) {
+  .card { padding:20px 16px; }
+  h1 { font-size:23px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="brand">
+    <div class="logo">V</div>
+    <div>
+      <strong>VIEWZA</strong>
+      <small>Discover. Engage. Earn.</small>
+    </div>
+  </div>
+
+  <section class="card">
+
+    <h1>Welcome back</h1>
+
+    <p class="subtitle">
+      Sign in to continue your Viewza journey.
+    </p>
+
+    <form id="loginForm">
+
+      <div class="field">
+        <label for="email">Email address</label>
+
+        <input
+          type="email"
+          id="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          maxlength="100"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="toggle"
+            id="togglePassword"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <div class="forgot">
+        
+        <a href="registration.html#forgotPassword">
+  Forgot password?
+        </>  
+  
+      </div>
+
+      <button type="submit" class="login-btn">
+        Sign In
+      </button>
+
+      <div
+        id="loginStatus"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+    </form>
+
+    <p class="bottom">
+      Don't have an account?
+      <a href="registration.html">Create Account</a>
+    </p>
+
+  </section>
+
+  <footer>
+    Viewza · A Vistr Technologies platform
+  </footer>
+
+</div>
+
+<script>
+
+const password = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+togglePassword.addEventListener("click", function() {
+
+  if(password.type === "password") {
+    password.type = "text";
+    togglePassword.textContent = "Hide";
+  } else {
+    password.type = "password";
+    togglePassword.textContent = "Show";
+  }
+
+});
+
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+  event.preventDefault();
+  if (!this.reportValidity()) return;
+
+  const email = document.getElementById("email");
+  const status = document.getElementById("loginStatus");
+
+  status.className = "status";
+  status.textContent = "";
+
+  if(!this.reportValidity()) return;
+
+  status.textContent =
+    "Firebase Authentication is not connected yet. No login has been performed. Once Firebase is connected, this form will securely authenticate your account.";
+
+  status.className = "status show";
+
+});
+
+</script>
+
+</body>
+</html>
