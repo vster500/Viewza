@@ -1,0 +1,741 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viewza | My Profile</title>
+
+<style>
+:root {
+  --navy: #101b27;
+  --navy2: #172535;
+  --ivory: #f5f0e7;
+  --gold: #d6b66f;
+  --lime: #c8f169;
+  --muted: #8995a3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--navy);
+  font-family: Arial, sans-serif;
+}
+
+.header {
+  background: var(--navy);
+  color: white;
+  padding: 22px 18px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: #b7c1cc;
+  font-size: 13px;
+}
+
+.page {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px 16px 100px;
+}
+
+.section-title {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+.profile-card {
+  background: white;
+  border-radius: 15px;
+  padding: 18px;
+  box-shadow: 0 3px 14px rgba(16,27,39,0.06);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: var(--navy);
+  padding: 13px 5px;
+}
+
+.bottom-nav a {
+  color: #b7c1cc;
+  text-decoration: none;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bottom-nav a.active {
+  color: var(--lime);
+  font-weight: bold;
+}
+  
+.form-group {
+  margin-bottom: 17px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  color: var(--navy);
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dedbd3;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--gold);
+}
+
+#saveProfile {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--navy);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <h2>My Profile</h2>
+  <p>Manage your Viewza account and progress.</p>
+</header>
+
+<main class="page">
+
+  <section class="profile-card">
+    <details id="personalInfoSection" open>
+  <summary style="font-size:16px;font-weight:bold;cursor:pointer;margin-bottom:18px;">
+  <span>Personal Information · Tap to edit</span>
+  <span id="profileSummary" style="font-size:11px;color:#8995a3;font-weight:normal;">
+    Complete your profile
+  </span>
+  </summary>
+  
+
+<div class="form-group">
+  <label for="firstName">First Name </label>
+  <input type="text" id="firstName"
+       placeholder="Enter your first name"
+       required minlength="2" maxlength="40">
+</div>
+
+    <div class="form-group">
+  <label for="email">Email Address (Account Recovery)</label>
+  <input type="email" id="email"
+       placeholder="Enter your email address"
+       required maxlength="100">
+    </div>
+
+
+<div class="form-group">
+  <label for="county">County</label>
+  <select id="county">
+    <option value="">Select your county</option>
+  </select>
+</div>
+
+      <div class="form-group">
+  <label for="townArea">Town / Area</label>
+  <input type="text" id="townArea"
+         list="townAreaOptions"
+         placeholder="Search your town or area"
+         autocomplete="off">
+  <datalist id="townAreaOptions"></datalist>
+  <small>Type at least 2 letters to find your area.</small>
+  <p id="locationStatus" style="font-size:12px;color:#8995a3;margin-top:8px;"></p>
+      </div>
+
+<div class="form-group">
+  <label for="phone">Registered Safaricom Number</label>
+  <input type="tel" id="phone"
+       placeholder="Registered Safaricom number"
+       readonly
+       style="background:#eee;color:#66717d;">
+  <small style="color:#8995a3;">
+    Your registered number cannot be changed.
+    It is used for account verification and M-Pesa withdrawals.
+  </small>
+</div>
+
+<button type="button" id="saveProfile">Save Profile</button>
+    </details>
+
+  <div style="margin-top:25px;">
+  <h3 class="section-title">Your Viewza Progress</h3>
+
+  <div style="background:#f5f0e7;padding:16px;border-radius:12px;">
+    <p style="margin:0;color:#8995a3;font-size:12px;">
+      DISCOVERY POINTS
+    </p>
+    <h2 style="margin:6px 0;font-size:28px;" id="discoveryPoints">
+      0
+    </h2>
+    <p style="margin:0;font-size:12px;color:#8995a3;">
+      Permanent points earned through Viewza activities.
+    </p>
+  </div>
+    <div style="background:#fff;padding:16px;border-radius:12px;margin-top:10px;">
+  <p style="margin:0;color:#8995a3;font-size:12px;">
+    DAILY EARNING LIMIT
+  </p>
+  <h2 style="margin:6px 0;font-size:25px;" id="dailyLimit">
+    KES 10
+  </h2>
+  <p style="margin:0;font-size:12px;color:#8995a3;">
+    Maximum cash earnings allowed per day.
+  </p>
+    </div>
+    
+  <p style="margin:0;font-size:12px;color:#8995a3;">
+    NEXT DAILY LIMIT INCREASE
+  </p>
+
+  <div style="background:#e5e1d9;height:9px;border-radius:10px;margin-top:12px;overflow:hidden;">
+    <div id="pointsProgress"
+         style="height:100%;width:0%;background:#c8f169;border-radius:10px;">
+    </div>
+  </div>
+
+  
+<!-- DISCOVERY POINTS REDEMPTION -->
+<div style="background:#fff;padding:16px;border-radius:12px;margin-top:10px;">
+
+  <p style="margin:0;color:#8995a3;font-size:12px;">
+    DISCOVERY POINTS REDEMPTION
+  </p>
+
+  <h3 style="margin:8px 0;font-size:19px;">
+    Use Your Points
+  </h3>
+  <div style="background:#f5f0e7;padding:12px;border-radius:9px;margin:12px 0;">
+  <p style="font-size:11px;color:#8995a3;margin:0;">
+    YOUR AVAILABLE DISCOVERY POINTS
+  </p>
+  <h2 id="redeemablePoints" style="font-size:26px;margin:6px 0;">
+    0
+  </h2>
+  </div>
+
+  <p style="font-size:13px;color:#8995a3;line-height:1.6;">
+    Redeem your Discovery Points for eligible goods, vouchers and special offers, or use them toward increasing your daily cash earning limit.
+  </p>
+
+  <div style="background:#f5f0e7;padding:13px;border-radius:9px;margin-top:12px;">
+    <strong style="font-size:13px;">Goods & Vouchers</strong>
+    <p style="font-size:12px;color:#8995a3;line-height:1.6;margin:6px 0 0;">
+      Exchange points for available products, shopping vouchers and business offers. Redemption values will be displayed before confirmation.
+    </p>
+  </div>
+
+  <div style="background:#f5f0e7;padding:13px;border-radius:9px;margin-top:10px;">
+    <strong style="font-size:13px;">Increase Daily Earning Limit</strong>
+    <p style="font-size:12px;color:#8995a3;line-height:1.6;margin:6px 0 0;">
+      Every 10 Discovery Points makes you eligible for a KES 1 daily limit increase. Only one increase can unlock per day. These points are not deducted.
+    </p>
+  </div>
+
+  <p style="font-size:11px;color:#8995a3;margin:12px 0 0;line-height:1.5;">
+    Redemption options depend on available offers and applicable terms. Discovery Points cannot be withdrawn as cash.
+  </p>
+
+</div>
+
+    <div style="background:#fff;padding:16px;border-radius:12px;margin-top:10px;">
+  <p style="margin:0;font-size:12px;color:#8995a3;">
+    TODAY'S CASH EARNINGS
+  </p>
+  <h2 id="todayEarnings" style="margin:6px 0;font-size:25px;">
+    KES 0
+  </h2>
+  <p style="margin:0;font-size:12px;color:#8995a3;">
+    Cash earned today from completed campaigns.
+  </p>
+    </div>
+
+<!-- REFERRAL PROGRAMME -->
+<div style="margin-top:25px;">
+  <h3 class="section-title">Invite Friends & Earn Points</h3>
+
+  <div style="background:#fff;padding:16px;border-radius:12px;">
+    <p style="font-size:12px;color:#8995a3;margin:0;">
+      YOUR REFERRAL CODE
+    </p>
+
+    <h2 id="referralCode" style="margin:8px 0;font-size:24px;">
+      Not available
+    </h2>
+
+    <p style="margin:18px 0 6px;font-size:12px;color:#8995a3;">
+  YOUR INVITATION LINK
+</p>
+
+    <input type="text" id="referralLink" readonly
+  style="width:100%;padding:12px;border:1px solid #dedbd3;
+  border-radius:8px;font-size:12px;background:#f5f0e7;">
+
+<button type="button" id="copyReferralLink"
+  style="width:100%;padding:12px;margin-top:10px;
+  border:0;border-radius:8px;background:#c8f169;
+  color:#101b27;font-weight:bold;">
+  Copy Invitation Link
+</button>
+
+<button type="button" id="shareReferralLink"
+  style="width:100%;padding:12px;margin-top:10px;
+  border:0;border-radius:8px;background:#101b27;
+  color:white;font-weight:bold;">
+  Share Invitation Link
+</button>
+
+    <button type="button" id="copyReferralCode"
+  style="padding:10px 15px;margin-top:12px;border:0;border-radius:8px;
+  background:#101b27;color:white;font-weight:bold;">
+  Copy Referral Code
+    </button>
+
+    <div style="margin-top:20px;padding-top:15px;border-top:1px solid #eee;">
+      <p style="margin:0;color:#8995a3;font-size:12px;">
+        SUCCESSFUL REFERRALS
+      </p>
+
+      <h2 id="successfulReferrals" style="margin:6px 0;font-size:24px;">
+        0
+      </h2>
+
+      <p style="margin:0;color:#8995a3;font-size:12px;">
+        Friends who have completed all referral requirements.
+      </p>
+    </div>
+    <div style="margin-top:18px;padding-top:15px;border-top:1px solid #eee;">
+  <p style="margin:0;color:#8995a3;font-size:12px;">
+    POINTS EARNED FROM REFERRALS
+  </p>
+
+  <h2 id="referralPoints" style="margin:6px 0;font-size:24px;">
+    0
+  </h2>
+
+  <p style="margin:0;color:#8995a3;font-size:12px;">
+    2 points for each qualified referral. Included in your total Discovery Points balance.
+  </p>
+    </div>
+    <div style="margin-top:20px;padding-top:15px;border-top:1px solid #eee;">
+  <h4 style="margin:0 0 12px;font-size:14px;">
+    How Your Referrals Qualify
+  </h4>
+
+  <p style="font-size:12px;color:#8995a3;margin:0 0 10px;">
+    Your friend must complete all these requirements:
+  </p>
+
+  <ul style="padding-left:20px;margin:0;font-size:13px;line-height:1.8;color:#172535;">
+    <li>Register using your valid referral link.</li>
+    <li>Complete their profile with valid details.</li>
+    <li>Complete at least 10 minutes of verified active viewing.</li>
+    <li>Complete at least 3 eligible campaign tasks.</li>
+    <li>Participate across at least 2 different days.</li>
+    <li>Pass Viewza's anti-fraud checks.</li>
+  </ul>
+
+  <p style="font-size:12px;color:#8995a3;margin:12px 0 0;">
+    You receive 2 Discovery Points only after your friend meets all requirements.
+  </p>
+    </div>
+  </div>
+</div>  
+
+    <div style="margin-top:25px;">
+  <button type="button" id="logoutButton"
+    style="width:100%;padding:14px;border:1px solid #d8c8c3;
+    border-radius:10px;background:#fff;color:#a33b32;
+    font-size:14px;font-weight:bold;cursor:pointer;">
+    Log Out
+  </button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html">Discover</a>
+  <a href="wallet.html">Wallet</a>
+  <a href="profile.html" class="active">Profile</a>
+  <a href="advertise.html">Advertise</a>
+</nav>
+
+
+<script>
+const counties = [
+  "Mombasa", "Kwale", "Kilifi", "Tana River",
+  "Lamu", "Taita Taveta", "Garissa", "Wajir",
+  "Mandera", "Marsabit", "Isiolo", "Meru",
+  "Tharaka Nithi", "Embu", "Kitui", "Machakos",
+  "Makueni", "Nyandarua", "Nyeri", "Kirinyaga",
+  "Murang'a", "Kiambu", "Turkana", "West Pokot",
+  "Samburu", "Trans Nzoia", "Uasin Gishu",
+  "Elgeyo Marakwet", "Nandi", "Baringo",
+  "Laikipia", "Nakuru", "Narok", "Kajiado",
+  "Kericho", "Bomet", "Kakamega", "Vihiga",
+  "Bungoma", "Busia", "Siaya", "Kisumu",
+  "Homa Bay", "Migori", "Kisii", "Nyamira",
+  "Nairobi"
+];
+
+const countySelect = document.getElementById("county");
+
+counties.forEach(county => {
+  const option = document.createElement("option");
+  option.value = county;
+  option.textContent = county;
+  countySelect.appendChild(option);
+});
+  
+const townAreas = {
+  "Kilifi": [
+    "Vipingo",
+    "Majengo",
+    "Kikambala"
+  ]
+};
+
+const townAreaInput = document.getElementById("townArea");
+const townAreaOptions = document.getElementById("townAreaOptions");
+
+  // RESTORE SAVED PERSONAL INFORMATION
+const savedPersonalInfo = JSON.parse(
+  localStorage.getItem("viewza_personal_info") || "null"
+);
+
+if (savedPersonalInfo) {
+  document.getElementById("firstName").value =
+    savedPersonalInfo.firstName || "";
+
+  document.getElementById("email").value =
+    savedPersonalInfo.email || "";
+
+  document.getElementById("phone").value =
+    savedPersonalInfo.phone || "";
+}
+
+  // LOCATION CHANGE TRACKING
+let savedCounty = "";
+let savedTownArea = "";
+let lastLocationChange = null;
+
+// RESTORE SAVED LOCATION
+const savedLocationData = JSON.parse(
+  localStorage.getItem("viewza_location") || "null"
+);
+
+if (savedLocationData) {
+  savedCounty = savedLocationData.county;
+  savedTownArea = savedLocationData.townArea;
+  lastLocationChange = savedLocationData.lastChange;
+
+  countySelect.value = savedCounty;
+  countySelect.dispatchEvent(new Event("change"));
+
+  townAreaInput.value = savedTownArea;
+
+  updateProfileSummary();
+
+  document.getElementById("personalInfoSection").open =
+    !savedPersonalInfo;
+}
+  countySelect.value = savedCounty;
+  countySelect.dispatchEvent(new Event("change"));
+
+  townAreaInput.value = savedTownArea;
+  updateProfileSummary();
+
+document.getElementById("personalInfoSection").open =
+  !savedPersonalInfo;
+  }
+
+const LOCATION_CHANGE_DAYS = 30;
+const LOCATION_CHANGE_MS =
+  LOCATION_CHANGE_DAYS * 24 * 60 * 60 * 1000;
+const locationStatus = document.getElementById("locationStatus");
+
+function updateLocationStatus() {
+  if (lastLocationChange === null) {
+    locationStatus.textContent = "Your location has not been saved yet.";
+    return;
+  }
+
+  const nextChangeDate = new Date(
+    lastLocationChange + LOCATION_CHANGE_MS
+  );
+
+  const today = new Date();
+
+  if (today >= nextChangeDate) {
+    locationStatus.textContent = "You can change your location now.";
+  } else {
+    locationStatus.textContent =
+      "Next location change available: " +
+      nextChangeDate.toLocaleDateString();
+  }
+}
+
+const LOCATION_CHANGE_MS =
+  LOCATION_CHANGE_DAYS * 24 * 60 * 60 * 1000;
+
+updateLocationStatus();
+countySelect.addEventListener("change", function () {
+  townAreaInput.value = "";
+  townAreaOptions.innerHTML = "";
+
+  const areas = townAreas[this.value] || [];
+
+  areas.forEach(area => {
+    const option = document.createElement("option");
+    option.value = area;
+    townAreaOptions.appendChild(option);
+  });
+});
+
+  function updateProfileSummary() {
+  const name = document.getElementById("firstName").value.trim();
+  const county = countySelect.value;
+  const town = townAreaInput.value.trim();
+
+  const summary = document.getElementById("profileSummary");
+
+  if (name && county && town) {
+    summary.textContent = name + " · " + county + " · " + town;
+  } else {
+    summary.textContent = "Complete your profile";
+  }
+    }
+
+document.getElementById("saveProfile").addEventListener("click", function () {
+
+  const firstNameInput = document.getElementById("firstName");
+  const emailInput = document.getElementById("email");
+  const phoneInput = document.getElementById("phone");
+
+  if (!firstNameInput.reportValidity()) return;
+  if (!emailInput.reportValidity()) return;
+  if (!phoneInput.reportValidity()) return;
+
+  // SAVE PERSONAL INFORMATION INDEPENDENTLY
+localStorage.setItem("viewza_personal_info", JSON.stringify({
+  firstName: firstNameInput.value.trim(),
+  email: emailInput.value.trim(),
+  phone: phoneInput.value.trim()
+}));
+  updateProfileSummary();
+
+  const newCounty = countySelect.value;
+  const newTown = townAreaInput.value.trim();
+
+  if (!newCounty || !newTown) {
+    alert("Please select your county and town/area.");
+    return;
+  }
+
+    if (newTown.length < 2) {
+    alert("Please enter a valid town or area.");
+    return;
+  }
+
+  const now = Date.now();
+
+  const locationHasChanged =
+    savedCounty !== "" &&
+    (newCounty !== savedCounty || newTown !== savedTownArea);
+
+  if (locationHasChanged && lastLocationChange !== null) {
+    const timeRemaining =
+      LOCATION_CHANGE_MS - (now - lastLocationChange);
+
+    if (timeRemaining > 0) {
+      const daysRemaining =
+        Math.ceil(timeRemaining / (24 * 60 * 60 * 1000));
+
+      alert(
+        "Your personal information was saved. You can change your location again in " +
+daysRemaining + " days."
+      );
+      return;
+    }
+  }
+
+  if (lastLocationChange === null || locationHasChanged) {
+  lastLocationChange = now;
+  }
+
+  savedCounty = newCounty;
+savedTownArea = newTown;
+
+localStorage.setItem("viewza_location", JSON.stringify({
+  county: savedCounty,
+  townArea: savedTownArea,
+  lastChange: lastLocationChange
+}));
+  
+updateLocationStatus();
+  updateProfileSummary();
+document.getElementById("personalInfoSection").open = false;
+ alert("Profile saved successfully.");
+});
+
+  // REFERRAL CODE DISPLAY
+let referralCode = localStorage.getItem("viewza_referral_code");
+
+if (!referralCode) {
+  referralCode = "VZ" + Math.random().toString(36).substring(2, 8).toUpperCase();
+  localStorage.setItem("viewza_referral_code", referralCode);
+}
+
+document.getElementById("referralCode").textContent = referralCode;
+ 
+  // GENERATE REFERRAL INVITATION LINK
+const referralUrl = new URL("register.html", window.location.href);
+referralUrl.searchParams.set("ref", referralCode);
+
+document.getElementById("referralLink").value =
+  referralUrl.href;
+  const successfulReferrals = Number(
+  localStorage.getItem("viewza_successful_referrals") || 0
+);
+
+document.getElementById("successfulReferrals").textContent =
+  successfulReferrals;
+  const referralPoints = Number(
+  localStorage.getItem("viewza_referral_points") || 0
+);
+
+document.getElementById("referralPoints").textContent =
+  referralPoints;
+  
+  document.getElementById("copyReferralCode").addEventListener("click", async function () {
+  try {
+    await navigator.clipboard.writeText(referralCode);
+    alert("Referral code copied: " + referralCode);
+  } catch (error) {
+    prompt("Copy your referral code:", referralCode);
+  }
+});
+
+  // COPY REFERRAL INVITATION LINK
+document.getElementById("copyReferralLink").addEventListener("click", async function () {
+  const link = document.getElementById("referralLink").value;
+
+  try {
+    await navigator.clipboard.writeText(link);
+    alert("Invitation link copied successfully!");
+  } catch (error) {
+    prompt("Copy your invitation link:", link);
+  }
+});
+
+  // SHARE REFERRAL INVITATION LINK
+document.getElementById("shareReferralLink").addEventListener("click", async function () {
+  const link = document.getElementById("referralLink").value;
+
+if (navigator.share && navigator.canShare) {
+    try {
+      await navigator.share({
+        title: "Join Viewza",
+        text: "Join me on Viewza and discover opportunities to earn rewards!",
+        url: link
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        alert("Unable to share the invitation link.");
+      }
+    }
+  } else {
+    prompt("Copy your invitation link:", link);
+  }
+});
+
+  // VIEWZA PROGRESS DISPLAY
+const totalPoints = Number(
+  localStorage.getItem("viewza_discovery_points") || 0
+);
+
+const unlockedStages = Number(
+  localStorage.getItem("viewza_unlocked_stages") || 0
+);
+
+const dailyLimit = 10 + unlockedStages;
+const progressPoints = totalPoints % 10;
+const progressPercent = (progressPoints / 10) * 100;
+
+document.getElementById("discoveryPoints").textContent =
+  totalPoints;
+
+ document.getElementById("redeemablePoints").textContent =
+  totalPoints; 
+
+document.getElementById("dailyLimit").textContent =
+  "KES " + dailyLimit;
+
+document.getElementById("pointsProgress").style.width =
+  progressPercent + "%";
+
+document.getElementById("pointsProgressText").textContent =
+  progressPoints + " / 10 points";
+  
+  const todayEarnings = Number(
+  localStorage.getItem("viewza_today_earnings") || 0
+);
+
+document.getElementById("todayEarnings").textContent =
+  "KES " + todayEarnings;
+
+// LOGOUT CONFIRMATION
+document.getElementById("logoutButton").addEventListener("click", function () {
+  const confirmLogout = confirm(
+    "Are you sure you want to log out of Viewza?"
+  );
+
+  if (confirmLogout) {
+    alert("Your logout will be completed when Firebase Authentication is connected.");
+  }
+});
+  
+</script>
+
+  
+</body>
+</html>
