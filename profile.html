@@ -412,7 +412,9 @@ import {
 import {
   doc,
   getDoc,
-  updateDoc
+  updateDoc,
+  writeBatch,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 let currentUser = null;
 let firebaseProfile = null;
@@ -437,6 +439,85 @@ onAuthStateChanged(auth, async (user) => {
     }
     
     firebaseProfile = profileSnap.data();
+    // CREATE OR LOAD PERMANENT FIREBASE REFERRAL CODE
+let permanentReferralCode = firebaseProfile.referralCode || "";
+
+if (permanentReferralCode) {
+
+  const codeRef = doc(db, "referralCodes", permanentReferralCode);
+  const codeSnap = await getDoc(codeRef);
+
+  if (!codeSnap.exists()) {
+    const batch = writeBatch(db);
+
+    batch.set(codeRef, {
+      uid: user.uid,
+      createdAt: serverTimestamp()
+    });
+
+    await batch.commit();
+
+  } else if (codeSnap.data().uid !== user.uid) {
+    throw new Error("Referral code ownership mismatch.");
+  }
+
+} else {
+
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let codeCreated = false;
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+
+    const randomValues = crypto.getRandomValues(new Uint8Array(6));
+
+    const randomPart = Array.from(
+      randomValues,
+      value => alphabet[value % alphabet.length]
+    ).join("");
+
+    const newCode = "VZ" + randomPart;
+
+    const codeRef = doc(db, "referralCodes", newCode);
+    const batch = writeBatch(db);
+
+    batch.set(codeRef, {
+      uid: user.uid,
+      createdAt: serverTimestamp()
+    });
+
+    batch.update(profileRef, {
+      referralCode: newCode
+    });
+
+    try {
+      await batch.commit();
+
+      permanentReferralCode = newCode;
+      firebaseProfile.referralCode = newCode;
+      codeCreated = true;
+      break;
+
+    } catch (error) {
+      console.log("Referral code attempt failed:", error);
+    }
+  }
+
+  if (!codeCreated) {
+    throw new Error("Unable to create a permanent referral code.");
+  }
+}
+
+// UPDATE REFERRAL DISPLAY
+referralCode = permanentReferralCode;
+
+localStorage.setItem("viewza_referral_code", referralCode);
+
+document.getElementById("referralCode").textContent = referralCode;
+
+const referralUrl = new URL("registration.html", window.location.href);
+referralUrl.searchParams.set("ref", referralCode);
+
+document.getElementById("referralLink").value = referralUrl.href;
     
     // LOAD PERSONAL DETAILS FROM FIREBASE
 document.getElementById("firstName").value =
@@ -695,16 +776,6 @@ document.getElementById("personalInfoSection").open = false;
  alert("Profile saved successfully.");
 });
 
-  // REFERRAL CODE DISPLAY
-let referralCode = localStorage.getItem("viewza_referral_code");
-
-if (!referralCode) {
-  referralCode = "VZ" + Math.random().toString(36).substring(2, 8).toUpperCase();
-  localStorage.setItem("viewza_referral_code", referralCode);
-}
-
-document.getElementById("referralCode").textContent = referralCode;
- 
   // GENERATE REFERRAL INVITATION LINK
 const referralUrl = new URL("registration.html", window.location.href);
 referralUrl.searchParams.set("ref", referralCode);
