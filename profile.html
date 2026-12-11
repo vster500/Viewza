@@ -417,6 +417,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 let currentUser = null;
+let referralCode = "";
 let firebaseProfile = null;
 
 onAuthStateChanged(auth, async (user) => {
