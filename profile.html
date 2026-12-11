@@ -706,7 +706,7 @@ if (!referralCode) {
 document.getElementById("referralCode").textContent = referralCode;
  
   // GENERATE REFERRAL INVITATION LINK
-const referralUrl = new URL("register.html", window.location.href);
+const referralUrl = new URL("registration.html", window.location.href);
 referralUrl.searchParams.set("ref", referralCode);
 
 document.getElementById("referralLink").value =
