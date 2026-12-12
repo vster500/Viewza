@@ -797,25 +797,6 @@ document.getElementById("personalInfoSection").open = false;
  alert("Profile saved successfully.");
 });
 
-  // GENERATE REFERRAL INVITATION LINK
-const referralUrl = new URL("registration.html", window.location.href);
-referralUrl.searchParams.set("ref", referralCode);
-
-document.getElementById("referralLink").value =
-  referralUrl.href;
-  // LOAD REGISTERED REFERRALS FROM FIRESTORE
-const referralsQuery = query(
-  collection(db, "referrals"),
-  where("referredByUid", "==", currentUser.uid)
-);
-
-const referralsSnapshot = await getDocs(referralsQuery);
-
-document.getElementById("successfulReferrals").textContent =
-  referralsSnapshot.size;
-
-// QUALIFIED REFERRAL REWARDS NOT YET IMPLEMENTED
-document.getElementById("referralPoints").textContent = 0;
   
   document.getElementById("copyReferralCode").addEventListener("click", async function () {
   try {
