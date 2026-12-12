@@ -420,7 +420,23 @@ import {
   getDocs,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-let currentUser = null;
+// FIREBASE LOGOUT
+document.getElementById("logoutButton").addEventListener("click", async function () {
+  const confirmLogout = confirm(
+    "Are you sure you want to log out of Viewza?"
+  );
+
+  if (!confirmLogout) return;
+
+  try {
+    await signOut(auth);
+    window.location.href = "login.html";
+  } catch (error) {
+    console.error("Logout error:", error);
+    alert("Unable to log out. Please try again.");
+  }
+});
+  let currentUser = null;
 let referralCode = "";
 let firebaseProfile = null;
 
@@ -881,22 +897,6 @@ if (progressText) {
 document.getElementById("todayEarnings").textContent =
   "KES " + todayEarnings;
 
-// FIREBASE LOGOUT
-document.getElementById("logoutButton").addEventListener("click", async function () {
-  const confirmLogout = confirm(
-    "Are you sure you want to log out of Viewza?"
-  );
-
-  if (!confirmLogout) return;
-
-  try {
-    await signOut(auth);
-    window.location.href = "login.html";
-  } catch (error) {
-    console.error("Logout error:", error);
-    alert("Unable to log out. Please try again.");
-  }
-});
 
 </script>
 
