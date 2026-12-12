@@ -579,7 +579,7 @@ body {
 </a>
 
 
-    <nav class="header-actions">
+    <nav class="header-actions" id="guestHeaderActions">
 
       <a href="login.html" class="login-btn">
         Login
@@ -1108,6 +1108,228 @@ transform: translateY(2px);
     </div>
 
 
+        <div class="guesmessaget-">
+          Sign in to participate in this campaign
+          and earn eligible rewards.
+        </div>
+
+        <div class="feedback"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CAMPAIGN REWARD: AUTHENTICATED USERS ONLY -->
+  <div class="campaign-reward reward-only" hidden>
+
+    <span>CAMPAIGN REWARD</span>
+
+    <strong class="reward-amount">
+      <!-- Filled using campaign reward settings -->
+    </strong>
+
+    <small>
+      One reward per viewer for this campaign.
+    </small>
+
+  </div>
+
+  <!-- GUEST PARTICIPATION NOTICE -->
+  <div class="guest-message">
+    Sign in or register to participate in this campaign
+    and access eligible rewards.
+  </div>
+
+  <!-- ADMIN-SELECTED ACTION BUTTON -->
+  <button class="order-button campaign-action"
+          type="button"
+          data-action-type="order">
+
+    ORDER NOW
+
+  </button>
+
+  <!-- CARD FOOTER -->
+  <div class="card-footer">
+
+    <span>Viewza Showcase</span>
+
+    <span>Product campaign</span>
+
+  </div>
+
+</article>
+
+
+    <!-- SOCIAL DISCOVERY CAMPAIGN -->
+
+<article class="campaign-card social-card"
+         data-type="social"
+         data-campaign-id="social-youtube"
+         data-has-question="true"
+         data-advertiser-id="example-business"
+         data-reward-status="available"
+         data-reward-type="cash"
+         data-points-reward="0"
+         data-cash-reward="2.30"
+         data-remaining-opportunities="150"
+         data-total-opportunities="200"
+         data-action-type="order"
+         data-action-url="">
+
+  <!-- CAMPAIGN STATUS -->
+  <div class="card-top">
+
+    <span class="reward-pot">
+      <span class="availability-label">
+        REWARD AVAILABILITY
+      </span>
+
+      <strong class="availability-value">75%</strong>
+    </span>
+
+    <span class="sponsored">Sponsored</span>
+
+  </div>
+
+  <!-- ADVERTISER PROFILE -->
+  <a href="advertiser.html?id=example-business"
+     class="advertiser business-action"
+     aria-label="View Viewza Business profile">
+
+    <div class="business-logo">VB</div>
+
+    <div class="business-info">
+      <strong>
+        Viewza Business
+        <span class="verified">✓ Verified</span>
+      </strong>
+
+      <small>Bungoma Town</small>
+    </div>
+
+    <span class="profile-arrow">›</span>
+
+  </a>
+
+  <!-- CAMPAIGN INFORMATION -->
+  <div class="campaign-content">
+
+    <span class="category-label">SOCIAL DISCOVERY</span>
+
+    <h3>Discover Our Latest Video</h3>
+
+    <p>
+      Watch this business presentation and answer a
+      question about what the business offers.
+    </p>
+
+  </div>
+
+  <!-- VIDEO PLATFORM -->
+  <div class="platform-label">YOUTUBE VIDEO</div>
+
+  <!-- VIDEO CONTENT -->
+  <div class="social-media">
+
+    <div class="social-placeholder">
+      Your official YouTube or TikTok video will appear here.
+      <br><br>
+      Configure the video in the campaign settings.
+    </div>
+
+  </div>
+
+  <!-- VIDEO TASK: AUTHENTICATED USERS ONLY -->
+  <div class="reward-only" hidden>
+
+    <button class="view-task-button"
+            type="button"
+            data-task="social-view">
+
+      VIEW VIDEO
+
+    </button>
+
+  </div>
+
+<!-- SOCIAL MEDIA DISCLAIMER -->
+  <p class="social-note">
+    Viewza rewards are for completing eligible Viewza tasks.
+    YouTube views, likes and follows are not guaranteed
+    or separately rewarded.
+  </p>
+
+  <!-- CAMPAIGN QUESTION -->
+  <div class="campaign-content">
+
+    <div class="question-section">
+
+      <button class="question-toggle"
+              type="button"
+              aria-expanded="false">
+
+        <span>ANSWER CAMPAIGN QUESTION</span>
+        <span>⌄</span>
+
+      </button>
+
+      <div class="question-content">
+
+        <div class="question-text">
+          Which platform is hosting the featured video?
+        </div>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="youtube">
+
+          YouTube
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="facebook">
+
+          Facebook
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="instagram">
+
+          Instagram
+        </label>
+
+        <label class="answer-option">
+          <input type="radio"
+                 name="social-youtube-answer"
+                 value="tiktok">
+
+          TikTok
+        </label>
+
+        <!-- AUTHENTICATED USERS ONLY -->
+        <div class="reward-only" hidden>
+
+                    <button class="answer-button" type="button">
+            SUBMIT ANSWER
+          </button>
+
+          <div class="feedback"></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
         <div class="guest-message">
           Sign in to participate in this campaign
           and earn eligible rewards.
@@ -1323,7 +1545,7 @@ transform: translateY(2px);
 <div class="guest-message">
   Sign in to participate in this campaign
   and earn eligible rewards.
-</div>
+  </div>
 
 <div class="feedback"></div>
 
@@ -1399,9 +1621,18 @@ transform: translateY(2px);
   </div>
 
 </div>
-<script>
+<script type="module">
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     
 document.addEventListener("DOMContentLoaded", function () {
+    const guestHeaderActions = document.getElementById("guestHeaderActions");
+
+  onAuthStateChanged(auth, (user) => {
+    if (guestHeaderActions) {
+      guestHeaderActions.style.display = user ? "none" : "flex";
+    }
+  });
 
   const feed = document.getElementById("campaignFeed");
 
@@ -1418,7 +1649,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     cards.forEach(card => feed.appendChild(card));
   }
-
   shuffleCampaigns();
 
 
@@ -1516,9 +1746,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         feedback.classList.add("show");
         return;
-      }
-
-      if (selected.value !== correctAnswer) {
+  }
+  if (selected.value !== correctAnswer) {
 
         const newLockUntil = Date.now() + (60 * 60 * 1000);
 
@@ -1627,6 +1856,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       localStorage.setItem(completedKey, "true");
 
+  
       this.textContent = "TASK COMPLETED";
       this.disabled = true;
       this.style.opacity = "0.6";
@@ -1664,7 +1894,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
 });
-</script>
+</>
 
 <nav class="bottom-nav">
 
@@ -1692,3 +1922,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </body>
 </html>
+  
