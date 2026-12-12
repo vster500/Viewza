@@ -154,6 +154,7 @@ import {
   doc,
   setDoc,
   getDoc,
+  writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
   
@@ -262,10 +263,11 @@ if (submittedReferralCode) {
         email,
         password
       );
+const user = userCredential.user;
 
-    const user = userCredential.user;
+const batch = writeBatch(db);
 
-    await setDoc(doc(db, 'users', user.uid), {
+batch.set(doc(db, 'users', user.uid), {
       uid: user.uid,
       firstName: firstName,
       email: email,
@@ -281,6 +283,17 @@ if (submittedReferralCode) {
       unlockedStages: 0,
       createdAt: serverTimestamp()
     });
+    // SAVE PERMANENT REFERRAL RECORD
+if (referredByUid) {
+  batch.set(doc(db, "referrals", user.uid), {
+    referredByUid: referredByUid,
+    referralCode: submittedReferralCode,
+    createdAt: serverTimestamp()
+  });
+}
+
+// SAVE PROFILE AND REFERRAL RECORD TOGETHER
+await batch.commit();
 
     statusBox.textContent =
       'Your Viewza account has been created successfully! You can now sign in.';
