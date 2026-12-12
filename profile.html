@@ -790,7 +790,7 @@ document.getElementById("referralLink").value =
   // LOAD REGISTERED REFERRALS FROM FIRESTORE
 const referralsQuery = query(
   collection(db, "referrals"),
-  where("referredByUid", "==", auth.currentUser.uid)
+  where("referredByUid", "==", currentUser.uid)
 );
 
 const referralsSnapshot = await getDocs(referralsQuery);
