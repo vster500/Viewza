@@ -788,7 +788,10 @@ async function loadWallet(){
 
     transactions = txSnap.docs.map(d => {
   const data = d.data();
-
+console.log("DOCUMENT ID:", d.id);
+console.log("ALL FIRESTORE FIELDS:", Object.keys(data));
+console.log("AMOUNT VALUE:", data.amount);
+console.log("RAW DOCUMENT:", JSON.stringify(data));
   console.log("RAW FIRESTORE DOCUMENT:", data);
   console.log("RAW AMOUNT:", data.amount);
 
