@@ -824,8 +824,10 @@ pageMessage(
 renderWallet();
 
 $("cashSub").textContent =
-  "Fields: " + Object.keys(transactions[0] || {}).join(", ") +
-  " | Raw data: " + JSON.stringify(transactions[0] || {});
+  money(getCashTotals().approvedCash) +
+  " approved · " +
+  money(getCashTotals().reserved) +
+  " reserved/withdrawn";
   }catch(error){
 
     console.error("Wallet loading error:",error);
