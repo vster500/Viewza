@@ -786,8 +786,10 @@ async function loadWallet(){
       ? userSnap.data()
       : null;
 
-    transactions = txSnap.docs.map(d => {
-  const data = d.data();
+    transactions = txSnap.docs.map(d => ({
+  id: d.id,
+  ...d.data()
+}));
 
   return {
     id: d.id,
@@ -864,15 +866,9 @@ console.log("TRANSACTION DATA:", transactions);
 
     $("walletContent").classList.remove("hidden");
 
-    $("pageMessage").classList.add("hidden");
+$("pageMessage").classList.add("hidden");
 
-    renderWallet();
-
-pageMessage(
-  "FIELDS: " + transactions[0]?.fieldNames +
-  " | RAW DATA: " + transactions[0]?.rawData,
-  "bad"
-);
+renderWallet();
 
 }catch(error){
 
