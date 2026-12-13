@@ -1,167 +1,1708 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b32">
-<title>Viewza Admin Control Centre</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viewza | Admin Control Centre</title>
+
 <style>
-:root{--bg:#0b1220;--panel:#111c30;--panel2:#16243b;--line:#263650;--text:#edf2fb;--muted:#91a1bb;--gold:#e6bd68;--lime:#c9ed79;--purple:#aa91ff;--red:#ff7d88;--green:#75d6a1;--blue:#7eb9ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.sidebar{background:#0e192b;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 25px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--gold),#f4e4b7);color:#172238;display:grid;place-items:center;font-weight:900;font-size:19px}.brand b{font-size:19px;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.7px;text-transform:uppercase}.navlabel{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;padding:13px 11px 7px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;margin:2px 0;border:0;border-radius:9px;background:transparent;color:#aebbd0;text-align:left}.nav button:hover,.nav button.active{background:#1c2c45;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:18px;text-align:center;color:var(--gold)}.sidefoot{border-top:1px solid var(--line);margin-top:20px;padding:17px 9px;color:var(--muted);font-size:11px}.main{min-width:0}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0d1728;position:sticky;top:0;z-index:5}.crumb{color:var(--muted)}.crumb strong{color:var(--text)}.topright{display:flex;align-items:center;gap:12px}.adminpill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--muted);font-size:12px}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#33445f;color:var(--gold);font-weight:800}.content{padding:26px 28px 50px;max-width:1500px;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.pagehead h1{margin:0;font-size:25px;letter-spacing:-.5px}.pagehead p{margin:5px 0 0;color:var(--muted)}.btn{border:1px solid var(--line);background:#1b2a43;color:var(--text);border-radius:9px;padding:9px 13px;font-weight:650}.btn:hover{filter:brightness(1.15)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#172238}.btn.green{background:#204c3c;border-color:#326c53;color:#c9f5d8}.btn.danger{background:#482936;border-color:#75404d;color:#ffc2c7}.btn.small{padding:6px 9px;font-size:12px}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px}.stat{padding:17px}.stat .k{color:var(--muted);font-size:12px}.stat .v{font-size:25px;font-weight:800;margin:5px 0}.stat .hint{font-size:11px;color:var(--green)}.two{grid-template-columns:1.3fr 1fr}.panel{padding:18px;margin-bottom:15px;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h3{margin:0;font-size:15px}.muted{color:var(--muted)}.smalltext{font-size:12px;color:var(--muted)}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #24334a;vertical-align:middle}th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8091ac;font-weight:700}td{font-size:12px}tr:last-child td{border-bottom:0}.tag{display:inline-block;padding:4px 8px;border-radius:30px;background:#263650;color:#cbd7ea;font-size:10px;white-space:nowrap}.tag.live{background:#173b32;color:#9be5bd}.tag.draft{background:#3a334a;color:#d0c0ff}.tag.paused{background:#493a25;color:#f1d08b}.tag.bad{background:#472a35;color:#ffb4bd}.tag.cat{background:#28364d;color:#e5d1a0}.bar{height:7px;background:#263650;border-radius:20px;overflow:hidden;min-width:90px}.bar i{height:100%;display:block;background:linear-gradient(90deg,var(--gold),var(--lime));border-radius:20px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:11px;color:#aebbd0;font-weight:650}.field input,.field select,.field textarea,.toolbar input,.toolbar select{background:#0d1728;color:var(--text);border:1px solid #31425d;border-radius:8px;padding:10px 11px;min-width:0;width:100%;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.field textarea{min-height:75px;resize:vertical}.toolbar input,.toolbar select{width:auto;min-width:150px;padding:8px 10px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.span2{grid-column:1/-1}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #35445c;border-radius:10px}.hidden{display:none!important}.notice{padding:11px 13px;border-radius:9px;background:#302a1e;border:1px solid #645333;color:#e9d29b;font-size:12px;margin-bottom:14px}.goodnotice{background:#17332d;border-color:#2b6551;color:#a8e5c4}.modalback{position:fixed;inset:0;background:#030813c9;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}.modalback.show{display:flex}.modal{background:#111d31;border:1px solid #3a4a64;border-radius:15px;width:min(850px,100%);max-height:92vh;overflow:auto;padding:21px;box-shadow:0 25px 80px #0009}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modalhead h2{font-size:19px;margin:0}.close{border:0;background:transparent;color:#aebbd0;font-size:24px}.checkrow{display:flex;gap:12px;flex-wrap:wrap}.checkrow label{display:flex;align-items:center;gap:6px;font-size:12px;color:#c4cee0}.modalfoot{display:flex;justify-content:flex-end;gap:9px;border-top:1px solid var(--line);padding-top:15px;margin-top:10px}.metricline{display:flex;justify-content:space-between;margin:8px 0;font-size:12px}.mini-cards{grid-template-columns:repeat(3,1fr)}.mini{background:#0d1728;border:1px solid #263650;padding:13px;border-radius:10px}.mini b{font-size:18px;display:block}.mini span{font-size:11px;color:var(--muted)}.mobilemenu{display:none}.toast{position:fixed;bottom:18px;right:18px;background:#203a32;border:1px solid #39745c;color:#c6f3d8;padding:11px 16px;border-radius:9px;z-index:40;display:none}.toast.show{display:block}.progress{height:9px;background:#263650;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold)}.risk{color:#f4c77d}.footnote{font-size:11px;color:#8292aa;margin-top:12px;line-height:1.6}
-@media(max-width:950px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:15;left:-260px;width:245px;transition:left .2s}.sidebar.open{left:0}.mobilemenu{display:inline-block}.topbar{padding:0 15px}.content{padding:20px 15px 40px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
-@media(max-width:560px){.pagehead{align-items:flex-start;flex-direction:column}.pagehead h1{font-size:22px}.stats{gap:9px}.stat{padding:13px}.stat .v{font-size:21px}.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}.topbar{height:58px}.adminpill{display:none}.mini-cards{grid-template-columns:1fr 1fr}}
+:root{
+  --navy:#10182c;
+  --navy2:#18243d;
+  --panel:#1d2b46;
+  --gold:#e6bd68;
+  --lime:#c8f169;
+  --purple:#9b83e8;
+  --text:#f2f4f8;
+  --muted:#9ba8bd;
+  --border:rgba(255,255,255,.09);
+  --red:#f07878;
+  --green:#75d6a0;
+  --bg:#0b1221;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+button,input,select,textarea{
+  font:inherit;
+}
+
+button{cursor:pointer}
+
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar{
+  width:245px;
+  flex-shrink:0;
+  background:var(--navy);
+  border-right:1px solid var(--border);
+  padding:20px 13px;
+  position:fixed;
+  inset:0 auto 0 0;
+  overflow-y:auto;
+  z-index:20;
+}
+
+.brand{
+  padding:8px 12px 23px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:17px;
+}
+
+.brand-name{
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:var(--gold);
+}
+
+.brand small{
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+  font-size:11px;
+}
+
+.nav-label{
+  color:#71809a;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1.5px;
+  padding:13px 12px 7px;
+}
+
+.nav-btn{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:100%;
+  padding:12px;
+  margin:3px 0;
+  color:#bdc8da;
+  background:transparent;
+  border:0;
+  border-radius:9px;
+  text-align:left;
+  font-size:13px;
+}
+
+.nav-btn:hover{
+  background:rgba(255,255,255,.06);
+  color:white;
+}
+
+.nav-btn.active{
+  background:rgba(230,189,104,.13);
+  color:var(--gold);
+  border-left:3px solid var(--gold);
+}
+
+.nav-icon{
+  width:19px;
+  text-align:center;
+  font-size:16px;
+}
+
+.main{
+  margin-left:245px;
+  width:calc(100% - 245px);
+  min-width:0;
+}
+
+.topbar{
+  min-height:70px;
+  padding:15px 25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  background:var(--navy);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.topbar h2{
+  margin:0;
+  font-size:18px;
+}
+
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.admin-status{
+  color:var(--green);
+  font-size:11px;
+  padding:7px 10px;
+  border:1px solid rgba(117,214,160,.25);
+  border-radius:20px;
+}
+
+.menu-toggle{
+  display:none;
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:23px;
+}
+
+.content{
+  padding:24px;
+  max-width:1500px;
+  margin:auto;
+}
+
+.page{
+  display:none;
+}
+
+.page.active{
+  display:block;
+}
+
+.page-heading{
+  margin-bottom:20px;
+}
+
+.page-heading h1{
+  margin:0 0 7px;
+  font-size:23px;
+}
+
+.page-heading p{
+  color:var(--muted);
+  margin:0;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:20px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:17px;
+  min-width:0;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat-value{
+  font-size:25px;
+  font-weight:800;
+  margin:10px 0 5px;
+  color:var(--gold);
+}
+
+.stat-note{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.section-title{
+  font-size:15px;
+  font-weight:bold;
+  margin:0 0 15px;
+}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.toolbar-left,.toolbar-right{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+}
+
+.btn{
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.btn-gold{
+  background:var(--gold);
+  color:#1b2030;
+}
+
+.btn-lime{
+  background:var(--lime);
+  color:#172018;
+}
+
+.btn-purple{
+  background:var(--purple);
+  color:#171328;
+}
+
+.btn-dark{
+  background:#293955;
+  color:white;
+  border:1px solid var(--border);
+}
+
+.btn-danger{
+  background:rgba(240,120,120,.15);
+  color:var(--red);
+  border:1px solid rgba(240,120,120,.25);
+}
+
+.btn:hover{filter:brightness(1.08)}
+
+.input,.select,.textarea{
+  width:100%;
+  background:#111d32;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:11px;
+  outline:none;
+  font-size:12px;
+}
+
+.input:focus,.select:focus,.textarea:focus{
+  border-color:var(--gold);
+}
+
+.textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+.table-wrap{
+  overflow-x:auto;
+  width:100%;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+
+th,td{
+  padding:13px 12px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+th{
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+}
+
+td{color:#e0e6ef}
+
+.empty-state{
+  padding:35px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.badge{
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:bold;
+  background:rgba(255,255,255,.08);
+}
+
+.badge-green{color:var(--green);background:rgba(117,214,160,.12)}
+.badge-gold{color:var(--gold);background:rgba(230,189,104,.12)}
+.badge-red{color:var(--red);background:rgba(240,120,120,.12)}
+.badge-purple{color:var(--purple);background:rgba(155,131,232,.12)}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+
+.field label{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.field{min-width:0}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  z-index:100;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal.show{display:flex}
+
+.modal-box{
+  background:var(--navy2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  width:100%;
+  max-width:650px;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:20px;
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.modal-header h2{
+  margin:0;
+  font-size:17px;
+}
+
+.close-btn{
+  background:transparent;
+  border:0;
+  color:white;
+  font-size:24px;
+}
+
+.notice{
+  padding:12px;
+  border-radius:9px;
+  background:rgba(230,189,104,.09);
+  border:1px solid rgba(230,189,104,.2);
+  color:var(--gold);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.mobile-overlay{display:none}
+
+@media(max-width:950px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:700px){
+  .sidebar{
+    transform:translateX(-100%);
+    transition:.25s;
+  }
+
+  .sidebar.open{transform:translateX(0)}
+
+  .main{
+    margin-left:0;
+    width:100%;
+  }
+
+  .menu-toggle{display:block}
+
+  .topbar{padding:13px 15px}
+
+  .content{padding:16px}
+
+  .topbar h2{font-size:15px}
+
+  .admin-status{font-size:10px}
+
+  .form-grid{grid-template-columns:1fr}
+
+  .mobile-overlay.show{
+    display:block;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.6);
+    z-index:15;
+  }
+}
+
+@media(max-width:390px){
+  .grid{gap:9px}
+  .card{padding:12px}
+  .stat-value{font-size:21px}
+}
 </style>
 </head>
-<body>
+
+<div class="mobile-overlay" id="mobileOverlay"
+     onclick="toggleMenu()"></div>
+
 <div class="app">
+
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="logo">V</div><div><b>viewza</b><small>Admin control centre</small></div></div>
-  <nav class="nav" id="nav">
-    <div class="navlabel">Workspace</div>
-    <button class="active" data-page="overview"><span class="ico">◫</span>Overview</button>
-    <button data-page="campaigns"><span class="ico">▣</span>Campaigns</button>
-    <button data-page="advertisers"><span class="ico">▤</span>Advertisers</button>
-    <button data-page="insights"><span class="ico">▥</span>Insights</button>
-    <button data-page="pots"><span class="ico">◉</span>Reward Pots</button>
-    <div class="navlabel">Community</div>
-    <button data-page="members"><span class="ico">♙</span>Members</button>
-    <button data-page="fraud"><span class="ico">⚑</span>Fraud Review</button>
-    <button data-page="wallet"><span class="ico">▱</span>Wallet & Withdrawals</button>
-    <button data-page="points"><span class="ico">✦</span>Discovery Points</button>
-    <button data-page="referrals"><span class="ico">♧</span>Referrals</button>
-    <div class="navlabel">Platform</div>
-    <button data-page="locations"><span class="ico">⌖</span>Locations</button>
-    <button data-page="logs"><span class="ico">≡</span>Activity Logs</button>
-    <button data-page="settings"><span class="ico">⚙</span>Settings</button>
-  </nav>
-  <div class="sidefoot">VIEWZA · VISTR TECHNOLOGIES<br>Admin workspace · v1.0</div>
+
+  <div class="brand">
+    <div class="brand-name">VIEWZA</div>
+    <small>Vistr Technologies · Admin Control Centre</small>
+  </div>
+
+  <div class="nav-label">CONTROL CENTRE</div>
+
+  <button class="nav-btn active" data-page="overview" onclick="showPage('overview',this)">
+    <span class="nav-icon">▦</span> Overview
+  </button>
+
+  <button class="nav-btn" data-page="campaigns" onclick="showPage('campaigns',this)">
+    <span class="nav-icon">◈</span> Campaigns
+  </button>
+
+  <button class="nav-btn" data-page="advertisers" onclick="showPage('advertisers',this)">
+    <span class="nav-icon">▣</span> Advertisers
+  </button>
+
+  <button class="nav-btn" data-page="insights" onclick="showPage('insights',this)">
+    <span class="nav-icon">◉</span> Insights
+  </button>
+
+  <button class="nav-btn" data-page="pots" onclick="showPage('pots',this)">
+    <span class="nav-icon">◷</span> Reward Pots
+  </button>
+
+  <div class="nav-label">MEMBERS & REWARDS</div>
+
+  <button class="nav-btn" data-page="members" onclick="showPage('members',this)">
+    <span class="nav-icon">♙</span> Members
+  </button>
+
+  <button class="nav-btn" data-page="fraud" onclick="showPage('fraud',this)">
+    <span class="nav-icon">⚑</span> Fraud Review
+  </button>
+
+  <button class="nav-btn" data-page="wallet" onclick="showPage('wallet',this)">
+    <span class="nav-icon">▤</span> Wallet & Withdrawals
+  </button>
+
+  <button class="nav-btn" data-page="points" onclick="showPage('points',this)">
+    <span class="nav-icon">✧</span> Discovery Points
+  </button>
+
+  <button class="nav-btn" data-page="referrals" onclick="showPage('referrals',this)">
+    <span class="nav-icon">♧</span> Referrals
+  </button>
+
+  <div class="nav-label">PLATFORM MANAGEMENT</div>
+
+  <button class="nav-btn" data-page="locations" onclick="showPage('locations',this)">
+    <span class="nav-icon">⌖</span> Locations
+  </button>
+
+  <button class="nav-btn" data-page="logs" onclick="showPage('logs',this)">
+    <span class="nav-icon">≡</span> Activity Logs
+  </button>
+
+  <button class="nav-btn" data-page="settings" onclick="showPage('settings',this)">
+    <span class="nav-icon">⚙</span> Settings
+  </button>
+
 </aside>
+
 <main class="main">
-<header class="topbar"><div><button class="btn small mobilemenu" id="menuBtn">☰</button> <span class="crumb">Viewza / <strong id="crumb">Overview</strong></span></div><div class="topright"><span class="adminpill">● Admin workspace</span><div class="avatar">A</div></div></header>
-<div class="content" id="content"></div>
+
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2 id="topTitle">Overview</h2>
+  </div>
+
+  <div class="topbar-right">
+    <span class="admin-status" id="connectionStatus">
+      Checking connection...
+    </span>
+  </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="page-overview">
+  <div class="page-heading">
+    <h1>Platform Overview</h1>
+    <p>Monitor Viewza activity, campaigns, members and rewards.</p>
+  </div>
+  <div class="grid" id="overviewStats"></div>
+  <div class="card">
+    <h3 class="section-title">Recent Platform Activity</h3>
+    <div id="overviewActivity" class="empty-state">
+      Loading platform activity...
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-campaigns">
+  <div class="page-heading">
+    <h1>Campaign Management</h1>
+    <p>Create, edit, publish and manage Viewza campaigns.</p>
+  </div>
+  <div id="campaignContent"></div>
+</section>
+
+<section class="page" id="page-advertisers">
+  <div class="page-heading">
+    <h1>Advertisers</h1>
+    <p>Review business submissions and manage advertiser accounts.</p>
+  </div>
+  <div id="advertiserContent"></div>
+</section>
+
+<section class="page" id="page-insights">
+  <div class="page-heading">
+    <h1>Campaign Insights</h1>
+    <p>Monitor campaign performance and audience engagement.</p>
+  </div>
+  <div id="insightsContent"></div>
+</section>
+
+<section class="page" id="page-pots">
+  <div class="page-heading">
+    <h1>Reward Pots</h1>
+    <p>Monitor reward consumption, refill pots and campaign balances.</p>
+  </div>
+  <div id="potsContent"></div>
+</section>
+
+<section class="page" id="page-members">
+  <div class="page-heading">
+    <h1>Member Management</h1>
+    <p>Review member profiles and account status.</p>
+  </div>
+  <div id="membersContent"></div>
+</section>
+
+<section class="page" id="page-fraud">
+  <div class="page-heading">
+    <h1>Fraud Review Centre</h1>
+    <p>Review evidence, record decisions and preserve appeal history.</p>
+  </div>
+  <div id="fraudContent"></div>
+</section>
+
+<section class="page" id="page-wallet">
+  <div class="page-heading">
+    <h1>Wallet & Withdrawals</h1>
+    <p>Review withdrawal requests and record verified M-Pesa payments.</p>
+  </div>
+  <div id="walletContent"></div>
+</section>
+
+<section class="page" id="page-points">
+  <div class="page-heading">
+    <h1>Discovery Points</h1>
+    <p>Manage points balances and review points transactions.</p>
+  </div>
+  <div id="pointsContent"></div>
+</section>
+
+<section class="page" id="page-referrals">
+  <div class="page-heading">
+    <h1>Referral Management</h1>
+    <p>Monitor referral activity and qualification records.</p>
+  </div>
+  <div id="referralsContent"></div>
+</section>
+
+<section class="page" id="page-locations">
+  <div class="page-heading">
+    <h1>Locations</h1>
+    <p>Manage approved counties, towns and targeting locations.</p>
+  </div>
+  <div id="locationsContent"></div>
+</section>
+
+<section class="page" id="page-logs">
+  <div class="page-heading">
+    <h1>Activity Logs</h1>
+    <p>Review administrative actions and platform events.</p>
+  </div>
+  <div id="logsContent"></div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="page-heading">
+    <h1>Platform Settings</h1>
+    <p>Manage platform-wide configuration and operating limits.</p>
+  </div>
+  <div id="settingsContent"></div>
+</section>
+
+</div>
 </main>
 </div>
-<div class="modalback" id="campaignModal"><div class="modal">
-  <div class="modalhead"><div><h2 id="modalTitle">Create campaign</h2><div class="smalltext">Configure the campaign before saving or publishing.</div></div><button class="close" id="closeModal">×</button></div>
-  <form id="campaignForm">
-  <input type="hidden" id="editId">
-  <div class="notice">Category is mandatory. It describes the subject of the campaign; format describes what the viewer does.</div>
-  <div class="formgrid">
-    <div class="field"><label for="cName">Campaign name *</label><input id="cName" required maxlength="90" placeholder="e.g. Learn basic computer skills"></div>
-    <div class="field"><label for="cAdvertiser">Advertiser *</label><select id="cAdvertiser" required></select></div>
-    <div class="field"><label for="cCategory">Campaign category *</label><select id="cCategory" required><option value="">Select category</option><option>Business</option><option>Education</option><option>Music</option><option>Content</option><option>Public Notice</option></select></div>
-    <div class="field"><label for="cFormat">Campaign format *</label><select id="cFormat" required><option value="">Select format</option><option>Showcase</option><option>Social Discovery</option><option>Video Spotlight</option></select></div>
-    <div class="field span2"><label for="cDescription">Description *</label><textarea id="cDescription" required placeholder="What should viewers know about this campaign?"></textarea></div>
-    <div class="field"><label for="cRewardType">Reward type *</label><select id="cRewardType" required><option value="Cash">Cash (KES)</option><option value="Discovery Points">Discovery Points</option></select></div>
-    <div class="field"><label for="cReward">Reward per eligible task *</label><input id="cReward" type="number" min="1" step="1" required value="2"></div>
-    <div class="field"><label for="cBudget">Funded budget (KES) *</label><input id="cBudget" type="number" min="1" step="1" required placeholder="1000"></div>
-    <div class="field"><label for="cCap">Maximum completions</label><input id="cCap" type="number" min="1" step="1" placeholder="Optional"></div>
-    <div class="field"><label for="cDaily">Daily cash release limit (KES)</label><input id="cDaily" type="number" min="0" step="1" value="0"></div>
-    <div class="field"><label for="cStart">Start date</label><input id="cStart" type="date"></div>
-    <div class="field"><label for="cEnd">End date</label><input id="cEnd" type="date"></div>
-    <div class="field"><label for="cLocationMode">Target location *</label><select id="cLocationMode" required><option value="All Kenya">All Kenya</option><option value="counties">Selected counties</option><option value="areas">Specific towns / areas</option></select></div>
-    <div class="field"><label for="cGender">Gender targeting</label><select id="cGender"><option>Everyone</option><option>Female</option><option>Male</option></select></div>
-    <div class="field span2 hidden" id="countyBox"><label>Choose counties</label><div class="checkrow" id="countyChecks"></div></div>
-    <div class="field span2 hidden" id="areasBox"><label for="cAreas">Towns / areas (comma separated)</label><input id="cAreas" placeholder="e.g. Vipingo, Kilifi, Mtwapa"></div>
-    <div class="field"><label for="cStatus">Save as</label><select id="cStatus"><option>Draft</option><option>Live</option></select></div>
-    <div class="field"><label for="cLink">External video / social link</label><input id="cLink" type="url" placeholder="https://..."></div>
-    <div class="field span2"><label for="cQuestion">Optional task question</label><textarea id="cQuestion" placeholder="Question shown after viewing the campaign"></textarea></div>
-    <div class="field"><label for="cA">Answer A</label><input id="cA"></div><div class="field"><label for="cB">Answer B</label><input id="cB"></div>
-    <div class="field"><label for="cC">Answer C</label><input id="cC"></div><div class="field"><label for="cD">Answer D</label><input id="cD"></div>
-    <div class="field"><label for="cCorrect">Correct answer</label><select id="cCorrect"><option value="">Not set</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
-    <div class="field"><label for="cAction">Optional advertiser button</label><select id="cAction"><option value="">No button</option><option>Order Now</option><option>Book Now</option><option>Learn More</option></select></div>
-    <div class="field span2"><label for="cActionLink">Button destination (URL or WhatsApp link)</label><input id="cActionLink" placeholder="https://wa.me/254..."></div>
-    <div class="field span2"><label for="cImage">Showcase image URL (optional)</label><input id="cImage" type="url" placeholder="https://..."></div>
-  </div>
-  <div class="modalfoot"><button type="button" class="btn" id="cancelModal">Cancel</button><button type="submit" class="btn gold">Save campaign</button></div>
-  </form>
-</div></div>
-<div class="toast" id="toast"></div>
-<script>
-const counties=['Mombasa','Kwale','Kilifi','Tana River','Lamu','Taita-Taveta','Garissa','Wajir','Mandera','Marsabit','Isiolo','Meru','Tharaka-Nithi','Embu','Kitui','Machakos','Makueni','Nyandarua','Nyeri','Kirinyaga','Murang’a','Kiambu','Turkana','West Pokot','Samburu','Trans Nzoia','Uasin Gishu','Elgeyo-Marakwet','Nandi','Baringo','Laikipia','Nakuru','Narok','Kajiado','Kericho','Bomet','Kakamega','Vihiga','Bungoma','Busia','Siaya','Kisumu','Homa Bay','Migori','Kisii','Nyamira','Nairobi'];
-const KEY='viewzaAdminWorkspaceV1';
-const initial={
- campaigns:[
- {id:'VZ-C001',name:'Coastline Digital Skills',advertiser:'Coastline Electronics',category:'Education',format:'Video Spotlight',description:'Introductory digital skills campaign.',rewardType:'Cash',reward:2,budget:1000,released:286,completions:143,cap:500,daily:100,location:'Kilifi, Mombasa',gender:'Everyone',status:'Live',start:'2026-12-01',end:'2026-12-31',question:'Which skill was introduced?',potRefills:1},
- {id:'VZ-C002',name:'New Store Showcase',advertiser:'Coastline Electronics',category:'Business',format:'Showcase',description:'Discover products available at the store.',rewardType:'Discovery Points',reward:5,budget:500,released:80,completions:16,cap:100,location:'All Kenya',gender:'Everyone',status:'Draft',start:'',end:'',potRefills:0},
- {id:'VZ-C003',name:'Local Music Spotlight',advertiser:'Viewza Media',category:'Music',format:'Social Discovery',description:'Discover a new local music release.',rewardType:'Cash',reward:2,budget:600,released:600,completions:300,cap:300,location:'Mombasa',gender:'Everyone',status:'Paused',start:'2026-12-01',end:'2026-12-20',potRefills:0}
- ],
- advertisers:[{name:'Coastline Electronics',email:'coast@example.test',phone:'0700000000',location:'Kilifi',status:'Approved',campaigns:2},{name:'Viewza Media',email:'media@viewza.test',phone:'0700000001',location:'Mombasa',status:'Approved',campaigns:1},{name:'Sample Learning Hub',email:'learn@example.test',phone:'0700000002',location:'Nairobi',status:'Pending',campaigns:0}],
- members:[{id:'VZ-100',name:'Mary W.',phone:'0712345678',location:'Kilifi · Vipingo',gender:'Female',points:28,stages:2,state:'Active',referral:'VZ-MARY28'},{id:'VZ-101',name:'John K.',phone:'0700000000',location:'Mombasa · Mtwapa',gender:'Male',points:12,stages:1,state:'Active',referral:'VZ-JOHN12'},{id:'VZ-102',name:'Guest account',phone:'—',location:'Unknown',gender:'—',points:0,stages:0,state:'Review',referral:'—'}],
- fraud:[{id:'FR-001',member:'VZ-102',reason:'Unusual repeated task pattern',evidence:'Repeated completion attempts; requires human review.',status:'Pending',decision:''}],
- withdrawals:[{id:'WD-001',member:'VZ-100',phone:'0712345678',amount:20,status:'Pending',reference:'',admin:'',date:'2026-12-12'}],
- referrals:[{code:'VZ-MARY28',referrer:'VZ-100',referred:'VZ-104',progress:'In progress',qualified:false,points:0},{code:'VZ-JOHN12',referrer:'VZ-101',referred:'VZ-105',progress:'Qualified',qualified:true,points:2}],
- locations:[{county:'Kilifi',town:'Vipingo',status:'Approved'},{county:'Kilifi',town:'Mtwapa',status:'Approved'},{county:'Bungoma',town:'Bungoma Town',status:'Approved'},{county:'Nairobi',town:'Roysambu',status:'Suggested'}],
- logs:[{date:'2026-12-13 07:10',admin:'Admin',action:'Opened admin workspace'},{date:'2026-12-12 18:40',admin:'Admin',action:'Reviewed withdrawal WD-001'}],
- settings:{minimumWithdrawal:10,activityPointCap:20,referralReward:2,defaultDailyLimit:10}
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  setDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  serverTimestamp,
+  increment
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC5CYXo3KnD22ZHBBZ53TwSdjC6U9MEYzM",
+  authDomain: "viewza-1bcf0.firebaseapp.com",
+  projectId: "viewza-1bcf0",
+  storageBucket: "viewza-1bcf0.firebasestorage.app",
+  messagingSenderId: "1035718275312",
+  appId: "1:1035718275312:web:fb93951d90e1d4d08c9235"
 };
-let db=load(),currentPage='overview';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch(e){return structuredClone(initial)}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
-function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function money(n){return 'KES '+Number(n||0).toLocaleString('en-KE')}
-function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
-function log(action){db.logs.unshift({date:new Date().toLocaleString(),admin:'Admin',action});persist()}
-function statusTag(s){let cls=s==='Live'||s==='Approved'||s==='Active'||s==='Sent'||s==='Qualified'?'live':s==='Draft'||s==='Pending'||s==='Review'||s==='Suggested'?'draft':s==='Paused'?'paused':'bad';return `<span class="tag ${cls}">${esc(s)}</span>`}
-function head(title,sub,action=''){return `<div class="pagehead"><div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`}
-function stat(label,value,hint=''){return `<div class="stat"><div class="k">${label}</div><div class="v">${value}</div><div class="hint">${hint}</div></div>`}
-function table(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}"><div class="empty">No records to display.</div></td></tr>`}</tbody></table></div>`}
-function campaignRows(list=db.campaigns){return list.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="smalltext">${esc(c.id)} · ${esc(c.advertiser)}</div></td><td><span class="tag cat">${esc(c.category||'Uncategorised')}</span></td><td>${esc(c.format)}</td><td>${esc(c.rewardType)} · ${c.reward}</td><td>${money(c.budget)}</td><td><div class="bar"><i style="width:${Math.min(100,c.budget?c.released/c.budget*100:0)}%"></i></div><div class="smalltext">${Math.round(c.budget?c.released/c.budget*100:0)}% used</div></td><td>${statusTag(c.status)}</td><td><button class="btn small" onclick="editCampaign('${c.id}')">Edit</button> <button class="btn small" onclick="toggleCampaign('${c.id}')">${c.status==='Live'?'Pause':'Resume'}</button> <button class="btn small" onclick="duplicateCampaign('${c.id}')">Copy</button></td></tr>`).join('')}
-function render(){
- document.getElementById('crumb').textContent=currentPage[0].toUpperCase()+currentPage.slice(1);
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
- const c=document.getElementById('content');
- const pages={overview:overviewPage,campaigns:campaignPage,advertisers:advertiserPage,insights:insightsPage,pots:potsPage,members:membersPage,fraud:fraudPage,wallet:walletPage,points:pointsPage,referrals:referralsPage,locations:locationsPage,logs:logsPage,settings:settingsPage};
- c.innerHTML=(pages[currentPage]||overviewPage)();
+
+const ADMIN_UID = "6vwwSeg3rNMJuMrAejmkaYBYSq92";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentAdmin = null;
+let adminReady = false;
+
+const $ = id => document.getElementById(id);
+
+function setConnectionStatus(message,color){
+  const el = $("connectionStatus");
+  if(!el) return;
+
+  el.textContent = message;
+  el.style.color = color || "#75d6a0";
 }
-function overviewPage(){
- let live=db.campaigns.filter(x=>x.status==='Live').length,spent=db.campaigns.reduce((a,x)=>a+x.released,0),funded=db.campaigns.reduce((a,x)=>a+x.budget,0);
- return head('Overview','A live snapshot of campaigns, rewards and community activity.')+`<div class="grid stats">${stat('Total campaigns',db.campaigns.length,'Across all statuses')}${stat('Live campaigns',live,'Currently available')}${stat('Total funded',money(funded),'Campaign allocations')}${stat('Rewards released',money(spent),'Recorded in workspace')}</div>
- <div class="grid two"><section class="panel"><div class="panelhead"><h3>Recent campaigns</h3><button class="btn small" onclick="go('campaigns')">View all</button></div>${table(['Campaign','Category','Format','Pot usage','Status'],db.campaigns.slice(0,5).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="tag cat">${esc(x.category)}</span></td><td>${esc(x.format)}</td><td>${Math.round(x.budget?x.released/x.budget*100:0)}%</td><td>${statusTag(x.status)}</td></tr>`).join(''))}</section>
- <section class="panel"><div class="panelhead"><h3>Reward pot health</h3><span class="smalltext">Across campaigns</span></div>${db.campaigns.map(x=>`<div class="metricline"><b>${esc(x.name)}</b><span>${Math.round(x.budget?x.released/x.budget*100:0)}%</span></div><div class="progress"><span style="width:${Math.min(100,x.budget?x.released/x.budget*100:0)}%"></span></div>`).join('')||'<div class="empty">No campaigns yet.</div>'}<p class="footnote">Usage is shown as a proportion of the funded budget. Refill events should be recorded separately in the production reward ledger.</p></section></div>
- <div class="grid two"><section class="panel"><div class="panelhead"><h3>Community snapshot</h3><button class="btn small" onclick="go('members')">Members</button></div><div class="grid mini-cards">${`<div class="mini"><b>${db.members.length}</b><span>Sample member records</span></div><div class="mini"><b>${db.fraud.filter(x=>x.status==='Pending').length}</b><span>Fraud reviews pending</span></div><div class="mini"><b>${db.withdrawals.filter(x=>x.status==='Pending').length}</b><span>Withdrawals pending</span></div>`}</div></section><section class="panel"><div class="panelhead"><h3>Recent admin activity</h3><button class="btn small" onclick="go('logs')">View logs</button></div>${db.logs.slice(0,4).map(l=>`<div class="metricline"><span>${esc(l.action)}</span><span class="smalltext">${esc(l.date)}</span></div>`).join('')}</section></div>`;
+
+function showAccessMessage(message){
+  document.body.innerHTML = `
+    <div style="
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      background:#0b1221;
+      color:white;
+      font-family:Arial;
+      text-align:center;
+    ">
+      <div style="
+        max-width:400px;
+        background:#18243d;
+        border:1px solid rgba(255,255,255,.1);
+        padding:28px;
+        border-radius:14px;
+      ">
+        <h2 style="color:#e6bd68">VIEWZA ADMIN</h2>
+        <p>${message}</p>
+        <button onclick="location.href='index.html'"
+          style="
+            padding:11px 18px;
+            border:0;
+            border-radius:8px;
+            background:#e6bd68;
+            font-weight:bold;
+          ">
+          Return to Viewza
+        </button>
+      </div>
+    </div>
+  `;
 }
-function campaignPage(){return head('Campaigns','Create and manage admin-published campaigns. Category is required for every campaign.',`<button class="btn gold" onclick="openCampaign()">＋ Create campaign</button>`)+`<div class="panel"><div class="toolbar"><input id="campSearch" placeholder="Search campaigns..." oninput="filterCampaigns()"><select id="campCat" onchange="filterCampaigns()"><option value="">All categories</option>${['Business','Education','Music','Content','Public Notice'].map(x=>`<option>${x}</option>`).join('')}</select><select id="campStatus" onchange="filterCampaigns()"><option value="">All statuses</option><option>Live</option><option>Draft</option><option>Paused</option><option>Expired</option></select></div><div id="campaignTable">${table(['Campaign / advertiser','Category','Format','Reward','Funded','Pot usage','Status','Actions'],campaignRows())}</div></div><div class="notice">Important: a campaign's category (Business, Education, Music, Content or Public Notice) is separate from its format (Showcase, Social Discovery or Video Spotlight).</div>`}
-function filterCampaigns(){let q=(document.getElementById('campSearch')?.value||'').toLowerCase(),cat=document.getElementById('campCat')?.value||'',s=document.getElementById('campStatus')?.value||'';let list=db.campaigns.filter(x=>(x.name+' '+x.advertiser).toLowerCase().includes(q)&&(!cat||x.category===cat)&&(!s||x.status===s));document.getElementById('campaignTable').innerHTML=table(['Campaign / advertiser','Category','Format','Reward','Funded','Pot usage','Status','Actions'],campaignRows(list))}
-function advertiserPage(){return head('Advertisers','Review business submissions and maintain advertiser records.',`<button class="btn gold" onclick="addAdvertiser()">＋ Add advertiser</button>`)+`<div class="panel">${table(['Business','Contact','Location','Campaigns','Status','Action'],db.advertisers.map((a,i)=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.email)}<div class="smalltext">${esc(a.phone)}</div></td><td>${esc(a.location)}</td><td>${a.campaigns}</td><td>${statusTag(a.status)}</td><td><button class="btn small" onclick="approveAdvertiser(${i})">${a.status==='Approved'?'Set pending':'Approve'}</button></td></tr>`).join(''))}</div>`}
-function insightsPage(){let total=db.campaigns.reduce((a,x)=>a+x.completions,0),fund=db.campaigns.reduce((a,x)=>a+x.budget,0),rel=db.campaigns.reduce((a,x)=>a+x.released,0);return head('Insights','Campaign performance overview. Detailed viewer analytics require production event data.')+`<div class="grid stats">${stat('Recorded completions',total,'Sample dashboard data')}${stat('Funded budget',money(fund),'All campaigns')}${stat('Released rewards',money(rel),'All campaigns')}${stat('Remaining allocation',money(Math.max(0,fund-rel)),'Before any further release')}</div><div class="panel"><div class="panelhead"><h3>Performance by campaign</h3></div>${table(['Campaign','Category','Completions','Reward spend','Budget','Status'],db.campaigns.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${x.completions}</td><td>${money(x.released)}</td><td>${money(x.budget)}</td><td>${statusTag(x.status)}</td></tr>`).join(''))}</div>`}
-function potsPage(){return head('Reward Pots','Track allocations, released rewards and remaining campaign budget.')+`<div class="panel">${table(['Campaign','Funded','Released','Remaining','Usage','Refills','Status'],db.campaigns.map(x=>{let rem=Math.max(0,x.budget-x.released),pct=x.budget?Math.min(100,x.released/x.budget*100):0;return `<tr><td><b>${esc(x.name)}</b><div class="smalltext">${esc(x.id)}</div></td><td>${money(x.budget)}</td><td>${money(x.released)}</td><td>${money(rem)}</td><td><div class="bar"><i style="width:${pct}%"></i></div>${pct.toFixed(0)}%</td><td>${x.potRefills||0}</td><td>${statusTag(x.status)} <button class="btn small" onclick="refillPot('${x.id}')">Record refill</button></td></tr>`}).join(''))}</div><div class="notice">A refill must be recorded as a new funding event in a secure ledger in production. This preview only increments the campaign's sample funded total.</div>`}
-function membersPage(){return head('Members','View member profiles and account states. Personal account data should be accessed only when needed.')+`<div class="panel"><div class="toolbar"><input id="memberSearch" placeholder="Search member ID or name..." oninput="filterMembers()"></div><div id="memberTable">${memberRows(db.members)}</div></div>`}
-function memberRows(arr){return table(['Member','Phone','Location','Gender','Discovery Points','Stages','State','Action'],arr.map((m,i)=>`<tr><td><b>${esc(m.name)}</b><div class="smalltext">${esc(m.id)}</div></td><td>${esc(m.phone)}</td><td>${esc(m.location)}</td><td>${esc(m.gender)}</td><td>${m.points}</td><td>${m.stages}</td><td>${statusTag(m.state)}</td><td><button class="btn small" onclick="toggleMember(${db.members.indexOf(m)})">Toggle state</button></td></tr>`).join(''))}
-function filterMembers(){let q=document.getElementById('memberSearch').value.toLowerCase();document.getElementById('memberTable').innerHTML=memberRows(db.members.filter(m=>(m.name+' '+m.id).toLowerCase().includes(q)))}
-function fraudPage(){return head('Fraud review','Investigate flags using evidence, a recorded reason and a human decision. A flag is not proof of wrongdoing.')+`<div class="panel">${table(['Case','Member','Reason','Evidence','Status','Decision'],db.fraud.map((f,i)=>`<tr><td>${esc(f.id)}</td><td>${esc(f.member)}</td><td>${esc(f.reason)}</td><td>${esc(f.evidence)}</td><td>${statusTag(f.status)}</td><td><button class="btn small" onclick="reviewFraud(${i})">Review</button></td></tr>`).join(''))}</div>`}
-function walletPage(){return head('Wallet & withdrawals','Review withdrawal requests and record manual M-Pesa payment references.')+`<div class="notice">Minimum withdrawal policy: ${money(db.settings.minimumWithdrawal)}. Payment execution and wallet balance changes must be performed by trusted server-side admin logic.</div><div class="panel">${table(['Request','Member','Safaricom number','Amount','Status','M-Pesa reference','Action'],db.withdrawals.map((w,i)=>`<tr><td>${esc(w.id)}</td><td>${esc(w.member)}</td><td>${esc(w.phone)}</td><td>${money(w.amount)}</td><td>${statusTag(w.status)}</td><td>${esc(w.reference||'—')}</td><td><button class="btn small" onclick="processWithdrawal(${i})">Update</button></td></tr>`).join(''))}</div>`}
-function pointsPage(){return head('Discovery Points','Unified points policy and member progression controls.')+`<div class="grid stats">${stat('Activity point cap',db.settings.activityPointCap+' DP','Daily activity ceiling')}${stat('Referral reward',db.settings.referralReward+' DP','Credited after qualification')}${stat('Default daily cash limit',money(db.settings.defaultDailyLimit),'Starting limit')}${stat('Members in sample',db.members.length,'Dashboard sample')}</div><div class="panel"><h3>Points policy</h3><p class="muted">Campaign rewards and referral rewards contribute to one Discovery Points balance. Referral points are credited only after qualification. Progression points are not deducted when a daily cash-limit stage is unlocked.</p><p class="smalltext">The internal anti-abuse and progression eligibility calculations should remain server-side and should not be exposed in the viewer interface.</p></div>`}
-function referralsPage(){return head('Referrals','Track qualification and unified Discovery Points referral rewards.')+`<div class="panel">${table(['Referral code','Referrer','Referred member','Progress','Qualification','Reward'],db.referrals.map((r,i)=>`<tr><td>${esc(r.code)}</td><td>${esc(r.referrer)}</td><td>${esc(r.referred)}</td><td>${esc(r.progress)}</td><td>${statusTag(r.qualified?'Qualified':'Pending')}</td><td>${r.points} DP</td></tr>`).join(''))}</div>`}
-function locationsPage(){return head('Locations','Manage approved counties and towns used in campaign targeting.',`<button class="btn gold" onclick="addLocation()">＋ Add location</button>`)+`<div class="panel">${table(['County','Town / area','Status','Action'],db.locations.map((l,i)=>`<tr><td>${esc(l.county)}</td><td>${esc(l.town)}</td><td>${statusTag(l.status)}</td><td><button class="btn small" onclick="toggleLocation(${i})">${l.status==='Approved'?'Unapprove':'Approve'}</button></td></tr>`).join(''))}</div>`}
-function logsPage(){return head('Activity logs','Review administrative actions and export a local CSV copy.',`<button class="btn" onclick="exportLogs()">Export CSV</button>`)+`<div class="panel">${table(['Date','Admin','Action'],db.logs.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.admin)}</td><td>${esc(l.action)}</td></tr>`).join(''))}</div>`}
-function settingsPage(){return head('Platform settings','Review the policy values used in this dashboard preview.')+`<div class="panel"><form id="settingsForm"><div class="formgrid"><div class="field"><label>Minimum withdrawal (KES)</label><input id="sMin" type="number" min="10" value="${db.settings.minimumWithdrawal}"></div><div class="field"><label>Daily activity point cap (DP)</label><input id="sCap" type="number" min="0" value="${db.settings.activityPointCap}"></div><div class="field"><label>Referral reward (DP)</label><input id="sRef" type="number" min="0" value="${db.settings.referralReward}"></div><div class="field"><label>Default daily cash limit (KES)</label><input id="sDaily" type="number" min="10" value="${db.settings.defaultDailyLimit}"></div></div><button class="btn gold">Save settings</button></form></div><div class="panel"><h3>Admin security requirements</h3><ul class="muted"><li>Require Firebase Authentication and verify the admin role on every privileged operation.</li><li>Use Firestore Security Rules and trusted server-side functions for rewards, wallet changes, withdrawal approvals and campaign publication.</li><li>Never rely on a hidden button or a client-side UID check as the only authorization control.</li><li>Keep immutable reward records with deterministic IDs to enforce one reward per viewer per campaign task.</li></ul></div>`}
-function go(p){currentPage=p;render();document.getElementById('sidebar').classList.remove('open')}
-document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
-document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
-function buildCountyChecks(selected=[]){document.getElementById('countyChecks').innerHTML=counties.map(c=>`<label><input type="checkbox" value="${esc(c)}" ${selected.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}
-document.getElementById('cLocationMode').onchange=e=>{document.getElementById('countyBox').classList.toggle('hidden',e.target.value!=='counties');document.getElementById('areasBox').classList.toggle('hidden',e.target.value!=='areas')};
-function fillAdvertisers(value=''){document.getElementById('cAdvertiser').innerHTML='<option value="">Select advertiser</option>'+db.advertisers.filter(a=>a.status==='Approved').map(a=>`<option ${a.name===value?'selected':''}>${esc(a.name)}</option>`).join('')}
-function openCampaign(id=''){let form=document.getElementById('campaignForm');form.reset();document.getElementById('editId').value=id;let c=db.campaigns.find(x=>x.id===id);document.getElementById('modalTitle').textContent=c?'Edit campaign':'Create campaign';fillAdvertisers(c?.advertiser||'');buildCountyChecks(c?.location&&c.location!=='All Kenya'?c.location.split(', '):[]);if(c){let map={cName:'name',cCategory:'category',cFormat:'format',cDescription:'description',cRewardType:'rewardType',cReward:'reward',cBudget:'budget',cCap:'cap',cDaily:'daily',cStart:'start',cEnd:'end',cGender:'gender',cStatus:'status',cLink:'link',cQuestion:'question',cA:'a',cB:'b',cC:'c',cD:'d',cCorrect:'correct',cAction:'action',cActionLink:'actionLink',cImage:'image'};Object.entries(map).forEach(([el,k])=>{if(c[k]!==undefined&&c[k]!==null)document.getElementById(el).value=c[k]});let mode=c.location==='All Kenya'?'All Kenya':c.areas?'areas':'counties';document.getElementById('cLocationMode').value=mode;document.getElementById('cAreas').value=c.areas||'';document.getElementById('cLocationMode').dispatchEvent(new Event('change'))}else{document.getElementById('cLocationMode').value='All Kenya';document.getElementById('cLocationMode').dispatchEvent(new Event('change'))}document.getElementById('campaignModal').classList.add('show')}
-function closeCampaign(){document.getElementById('campaignModal').classList.remove('show')}
-document.getElementById('closeModal').onclick=closeCampaign;document.getElementById('cancelModal').onclick=closeCampaign;
-document.getElementById('campaignForm').onsubmit=e=>{e.preventDefault();let mode=document.getElementById('cLocationMode').value,loc=mode==='All Kenya'?'All Kenya':mode==='areas'?document.getElementById('cAreas').value.trim():[...document.querySelectorAll('#countyChecks input:checked')].map(x=>x.value).join(', ');if(!loc){toast('Select at least one county or enter a town / area.');return}let id=document.getElementById('editId').value;let old=db.campaigns.find(x=>x.id===id);let item={...(old||{}),id:id||'VZ-C'+String(Date.now()).slice(-6),name:val('cName'),advertiser:val('cAdvertiser'),category:val('cCategory'),format:val('cFormat'),description:val('cDescription'),rewardType:val('cRewardType'),reward:+val('cReward'),budget:+val('cBudget'),released:old?.released||0,completions:old?.completions||0,cap:val('cCap')?+val('cCap'):null,daily:+val('cDaily'),start:val('cStart'),end:val('cEnd'),location:loc,areas:mode==='areas'?val('cAreas'):'',gender:val('cGender'),status:val('cStatus'),link:val('cLink'),question:val('cQuestion'),a:val('cA'),b:val('cB'),c:val('cC'),d:val('cD'),correct:val('cCorrect'),action:val('cAction'),actionLink:val('cActionLink'),image:val('cImage'),potRefills:old?.potRefills||0};if(old)Object.assign(old,item);else db.campaigns.unshift(item);persist();log((old?'Updated':'Created')+' campaign '+item.id);closeCampaign();go('campaigns');toast('Campaign saved in this browser preview.')};
-function val(id){return document.getElementById(id).value}
-function editCampaign(id){openCampaign(id)}
-function toggleCampaign(id){let c=db.campaigns.find(x=>x.id===id);c.status=c.status==='Live'?'Paused':'Live';persist();log('Changed campaign status: '+id+' → '+c.status);render();toast('Campaign status updated.')}
-function duplicateCampaign(id){let c=db.campaigns.find(x=>x.id===id);let n={...c,id:'VZ-C'+String(Date.now()).slice(-6),name:c.name+' (Copy)',status:'Draft',released:0,completions:0,potRefills:0};db.campaigns.unshift(n);persist();log('Duplicated campaign '+id);render();toast('Draft copy created.')}
-function refillPot(id){let c=db.campaigns.find(x=>x.id===id),v=prompt('Enter additional funded amount in KES:');if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<=0){toast('Enter a valid positive amount.');return}c.budget+=n;c.potRefills=(c.potRefills||0)+1;persist();log('Recorded sample pot refill '+money(n)+' for '+id);render();toast('Sample refill recorded.')}
-function approveAdvertiser(i){let a=db.advertisers[i];a.status=a.status==='Approved'?'Pending':'Approved';persist();log('Changed advertiser status: '+a.name+' → '+a.status);render()}
-function addAdvertiser(){let name=prompt('Business / advertiser name:');if(!name)return;let email=prompt('Contact email:')||'',location=prompt('Business location:')||'';db.advertisers.push({name,email,phone:'',location,status:'Pending',campaigns:0});persist();log('Added advertiser '+name);render()}
-function toggleMember(i){let m=db.members[i];m.state=m.state==='Active'?'Suspended':'Active';persist();log('Changed member state '+m.id+' → '+m.state);render()}
-function reviewFraud(i){let f=db.fraud[i],reason=prompt('Review reason / evidence notes:',f.evidence||'');if(reason===null)return;let decision=prompt('Decision: clear / restrict / escalate','clear');if(!decision)return;f.evidence=reason;f.decision=decision;f.status=decision.toLowerCase()==='clear'?'Cleared':decision.toLowerCase()==='restrict'?'Restricted':'Escalated';persist();log('Fraud case '+f.id+' reviewed: '+f.status);render()}
-function processWithdrawal(i){let w=db.withdrawals[i];let ref=prompt('Enter M-Pesa transaction reference (leave blank if not yet sent):',w.reference||'');if(ref===null)return;if(ref.trim()){w.reference=ref.trim();w.status='Sent';w.admin='Admin'}else{let s=prompt('Set status: Pending / Approved / Rejected','Approved');if(!s)return;w.status=s;w.admin='Admin'}persist();log('Updated withdrawal '+w.id+' → '+w.status);render()}
-function addLocation(){let county=prompt('County:');if(!county)return;let town=prompt('Town / area:');if(!town)return;db.locations.push({county,town,status:'Suggested'});persist();log('Added suggested location '+town);render()}
-function toggleLocation(i){let l=db.locations[i];l.status=l.status==='Approved'?'Suggested':'Approved';persist();log('Changed location '+l.town+' → '+l.status);render()}
-function exportLogs(){let csv='Date,Admin,Action\n'+db.logs.map(l=>[l.date,l.admin,l.action].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='viewza-admin-logs.csv';a.click();URL.revokeObjectURL(a.href)}
-document.getElementById('settingsForm')?.addEventListener('submit',e=>e.preventDefault());
-document.addEventListener('submit',e=>{if(e.target.id==='settingsForm'){e.preventDefault();db.settings={minimumWithdrawal:+val('sMin'),activityPointCap:+val('sCap'),referralReward:+val('sRef'),defaultDailyLimit:+val('sDaily')};persist();log('Updated platform policy settings');toast('Settings saved in this browser preview.')}});
-render();
+
+
+// ========================================
+// VIEWZA ADMIN DASHBOARD CORE
+// ========================================
+
+const adminCollections = {
+  users: "users",
+  campaigns: "campaigns",
+  advertisers: "advertisers",
+  withdrawals: "withdrawalRequests",
+  wallets: "wallets",
+  transactions: "walletTransactions",
+  referrals: "referrals",
+  fraud: "fraudReports",
+  logs: "activityLogs",
+  locations: "locations",
+  settings: "systemSettings"
+};
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function money(value){
+  return "KES " + Number(value || 0).toLocaleString("en-KE",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function showPage(page,button){
+  document.querySelectorAll(".page").forEach(el=>{
+    el.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(el=>{
+    el.classList.remove("active");
+  });
+
+  const target = $("page-" + page);
+
+  if(target) target.classList.add("active");
+
+  if(button){
+    button.classList.add("active");
+  }else{
+    const nav = document.querySelector(
+      `.nav-btn[data-page="${page}"]`
+    );
+    if(nav) nav.classList.add("active");
+  }
+
+  const titles = {
+    overview:"Overview",
+    campaigns:"Campaigns",
+    advertisers:"Advertisers",
+    insights:"Insights",
+    pots:"Reward Pots",
+    members:"Members",
+    fraud:"Fraud Review",
+    wallet:"Wallet & Withdrawals",
+    points:"Discovery Points",
+    referrals:"Referrals",
+    locations:"Locations",
+    logs:"Activity Logs",
+    settings:"Settings"
+  };
+
+  $("topTitle").textContent = titles[page] || "Viewza Admin";
+
+  if(window.innerWidth <= 700){
+    $("sidebar").classList.remove("open");
+    $("mobileOverlay").classList.remove("show");
+  }
+}
+
+function toggleMenu(){
+  $("sidebar").classList.toggle("open");
+  $("mobileOverlay").classList.toggle("show");
+}
+
+window.showPage = showPage;
+window.toggleMenu = toggleMenu;
+
+async function getCollectionRecords(name){
+  try{
+    const snapshot = await getDocs(
+      collection(db,name)
+    );
+
+    return snapshot.docs.map(item=>({
+      id:item.id,
+      ...item.data()
+    }));
+
+  }catch(error){
+    console.error("Could not load collection:",name,error);
+    return [];
+  }
+}
+
+function statCard(label,value,note){
+  return `
+    <div class="card">
+      <div class="stat-label">${escapeHTML(label)}</div>
+      <div class="stat-value">${escapeHTML(value)}</div>
+      <div class="stat-note">${escapeHTML(note)}</div>
+    </div>
+  `;
+}
+
+function renderOverview(stats){
+  $("overviewStats").innerHTML = [
+    statCard("Total Members",stats.members,"Registered accounts"),
+    statCard("Active Campaigns",stats.campaigns,"Currently active"),
+    statCard("Advertisers",stats.advertisers,"Approved businesses"),
+    statCard("Pending Withdrawals",stats.withdrawals,"Awaiting admin review")
+  ].join("");
+
+  $("overviewActivity").textContent =
+    "Dashboard connected. Activity records will appear here when loaded.";
+}
+
+async function initializeAdminDashboard(){
+
+  if(!currentAdmin || !adminReady) return;
+
+  setConnectionStatus("Loading live data...","#e6bd68");
+
+  // Add logout control
+  const topbarRight = document.querySelector(".topbar-right");
+
+  if(topbarRight && !$("adminLogout")){
+    const logout = document.createElement("button");
+    logout.id = "adminLogout";
+    logout.className = "btn btn-dark";
+    logout.textContent = "Logout";
+
+    logout.onclick = async ()=>{
+      await signOut(auth);
+    };
+
+    topbarRight.appendChild(logout);
+  }
+
+  // Load actual Firestore collections
+  const [
+    members,
+    campaigns,
+    advertisers,
+    withdrawals
+  ] = await Promise.all([
+    getCollectionRecords(adminCollections.users),
+    getCollectionRecords(adminCollections.campaigns),
+    getCollectionRecords(adminCollections.advertisers),
+    getCollectionRecords(adminCollections.withdrawals)
+  ]);
+
+  const activeCampaigns = campaigns.filter(c=>
+    ["active","live","published"].includes(
+      String(c.status || "").toLowerCase()
+    )
+  );
+
+  const approvedAdvertisers = advertisers.filter(a=>
+    String(a.status || "").toLowerCase() === "approved"
+  );
+
+  const pendingWithdrawals = withdrawals.filter(w=>
+    String(w.status || "").toLowerCase() === "pending"
+  );
+
+  renderOverview({
+    members:members.length,
+    campaigns:activeCampaigns.length,
+    advertisers:approvedAdvertisers.length,
+    withdrawals:pendingWithdrawals.length
+  });
+
+  // Keep records available for the next dashboard sections
+  window.viewzaAdminData = {
+    members,
+    campaigns,
+    advertisers,
+    withdrawals
+  };
+
+  setConnectionStatus("Firebase connected","#75d6a0");
+
+  console.log("Viewza dashboard data loaded",{
+    members:members.length,
+    campaigns:campaigns.length,
+    advertisers:advertisers.length,
+    withdrawals:withdrawals.length
+  });
+}
+
+  
+// ========================================
+// LIVE CAMPAIGNS, ADVERTISERS AND MEMBERS
+// ========================================
+
+function renderTable(headers,rows){
+  if(!rows.length){
+    return `<div class="empty-state">No records found.</div>`;
+  }
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${rows.map(row=>`
+            <tr>${row.map(cell=>`<td>${cell}</td>`).join("")}</tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function statusBadge(status){
+  const value = String(status || "Unknown");
+  const normalized = value.toLowerCase();
+
+  let cls = "badge";
+  if(["active","approved","live","published","sent","paid"].includes(normalized)){
+    cls += " badge-green";
+  }else if(["pending","review","processing"].includes(normalized)){
+    cls += " badge-gold";
+  }else if(["rejected","suspended","blocked","failed"].includes(normalized)){
+    cls += " badge-red";
+  }else{
+    cls += " badge-purple";
+  }
+
+  return `<span class="${cls}">${escapeHTML(value)}</span>`;
+}
+
+function renderCampaigns(records){
+  const html = records.map(c=>[
+    escapeHTML(c.name || c.title || "Untitled campaign"),
+    escapeHTML(c.category || "—"),
+    escapeHTML(c.format || c.type || "—"),
+    escapeHTML(c.location || c.targetLocation || "—"),
+    statusBadge(c.status)
+  ]);
+
+  $("campaignContent").innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="badge badge-purple">${records.length} campaigns</span>
+      </div>
+      <div class="toolbar-right">
+        <input class="input" id="campaignSearch"
+          placeholder="Search campaigns..." style="width:190px">
+      </div>
+    </div>
+    <div class="card">
+      ${renderTable(
+        ["Campaign","Category","Format","Target location","Status"],
+        html
+      )}
+    </div>
+  `;
+
+  $("campaignSearch").addEventListener("input",e=>{
+    const term = e.target.value.toLowerCase();
+
+    const filtered = records.filter(c=>
+      [
+        c.name,c.title,c.category,c.format,c.type,c.location,
+        c.targetLocation,c.status
+      ].join(" ").toLowerCase().includes(term)
+    );
+
+    $("campaignContent").querySelector(".card").innerHTML =
+      renderTable(
+        ["Campaign","Category","Format","Target location","Status"],
+        filtered.map(c=>[
+          escapeHTML(c.name || c.title || "Untitled campaign"),
+          escapeHTML(c.category || "—"),
+          escapeHTML(c.format || c.type || "—"),
+          escapeHTML(c.location || c.targetLocation || "—"),
+          statusBadge(c.status)
+        ])
+      );
+  });
+}
+
+function renderAdvertisers(records){
+  const rows = records.map(a=>[
+    escapeHTML(a.businessName || a.name || a.companyName || "Unnamed business"),
+    escapeHTML(a.category || "—"),
+    escapeHTML(a.email || "—"),
+    escapeHTML(a.location || a.county || "—"),
+    statusBadge(a.status)
+  ]);
+
+  $("advertiserContent").innerHTML = `
+    <div class="toolbar">
+      <span class="badge badge-purple">${records.length} advertiser records</span>
+    </div>
+    <div class="card">
+      ${renderTable(
+        ["Business","Category","Email","Location","Status"],
+        rows
+      )}
+    </div>
+  `;
+}
+
+function renderMembers(records){
+  renderWithdrawals(withdrawals);
+  const [fraudRecords, referralRecords] = await Promise.all([
+  getCollectionRecords(adminCollections.fraud),
+  getCollectionRecords(adminCollections.referrals)
+]);
+
+window.viewzaAdminData.fraud = fraudRecords;
+window.viewzaAdminData.referrals = referralRecords;
+
+renderFraud(fraudRecords);
+renderReferrals(referralRecords);
+  const [locationRecords, logRecords] = await Promise.all([
+  getCollectionRecords(adminCollections.locations),
+  getCollectionRecords(adminCollections.logs)
+]);
+
+window.viewzaAdminData.locations = locationRecords;
+window.viewzaAdminData.logs = logRecords;
+
+renderLocations(locationRecords);
+renderActivityLogs(logRecords);
+  const [walletRecords, campaignActivities] = await Promise.all([
+  getCollectionRecords('wallets'),
+  getCollectionRecords('campaignActivity')
+]);
+
+window.viewzaAdminData.wallets = walletRecords;
+window.viewzaAdminData.campaignActivity = campaignActivities;
+
+renderDiscoveryPoints(walletRecords);
+renderInsights(campaignActivities, campaigns);
+  renderRewardPots(campaigns);
+  const rows = records.map(m=>{
+    const fullName = [
+      m.firstName,
+      m.lastName
+    ].filter(Boolean).join(" ") || m.name || "Unnamed member";
+
+    return [
+      escapeHTML(fullName),
+      escapeHTML(m.phone || "—"),
+      escapeHTML(
+        [m.county,m.townArea].filter(Boolean).join(" · ") || "—"
+      ),
+      escapeHTML(m.gender || "—"),
+      escapeHTML(m.totalDiscoveryPoints ?? 0),
+      statusBadge(m.accountStatus || m.status || "Unknown")
+    ];
+  });
+
+  $("membersContent").innerHTML = `
+    <div class="toolbar">
+      <span class="badge badge-purple">${records.length} registered members</span>
+      <input class="input" id="memberSearch"
+        placeholder="Search members..." style="width:190px">
+    </div>
+    <div class="card" id="membersTable">
+      ${renderTable(
+        ["Member","Phone","Location","Gender","Points","Account status"],
+        rows
+      )}
+    </div>
+  `;
+
+  $("memberSearch").addEventListener("input",e=>{
+    const term = e.target.value.toLowerCase();
+
+    const filtered = records.filter(m=>
+      [
+        m.firstName,m.lastName,m.name,m.phone,m.county,
+        m.townArea,m.gender,m.accountStatus
+      ].join(" ").toLowerCase().includes(term)
+    );
+
+    $("membersTable").innerHTML = renderTable(
+      ["Member","Phone","Location","Gender","Points","Account status"],
+      filtered.map(m=>[
+        escapeHTML(
+          [m.firstName,m.lastName].filter(Boolean).join(" ") ||
+          m.name || "Unnamed member"
+        ),
+        escapeHTML(m.phone || "—"),
+        escapeHTML([m.county,m.townArea].filter(Boolean).join(" · ") || "—"),
+        escapeHTML(m.gender || "—"),
+        escapeHTML(m.totalDiscoveryPoints ?? 0),
+        statusBadge(m.accountStatus || m.status || "Unknown")
+      ])
+    );
+  });
+}
+
+  
+// ========================================
+// WALLET & WITHDRAWAL MANAGEMENT
+// ========================================
+
+function formatDate(value){
+  if(!value) return "—";
+
+  try{
+    const date = value.toDate
+      ? value.toDate()
+      : new Date(value);
+
+    if(isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-KE",{
+      dateStyle:"medium",
+      timeStyle:"short"
+    });
+  }catch(error){
+    return "—";
+  }
+}
+
+function renderWithdrawals(records){
+
+  const pending = records.filter(w=>
+    String(w.status || "").toLowerCase() === "pending"
+  );
+
+  const totalPending = pending.reduce(
+    (sum,w)=>sum + Number(w.amount || 0),0
+  );
+
+  const rows = records
+    .slice()
+    .sort((a,b)=>{
+      const da = a.requestedAt?.toDate
+        ? a.requestedAt.toDate().getTime() : 0;
+      const db = b.requestedAt?.toDate
+        ? b.requestedAt.toDate().getTime() : 0;
+      return db-da;
+    })
+    .map(w=>[
+      escapeHTML(w.userId || "—"),
+      escapeHTML(money(w.amount)),
+      escapeHTML(w.phoneNumber || "—"),
+      statusBadge(w.status),
+      escapeHTML(formatDate(w.requestedAt)),
+      escapeHTML(w.mpesaReference || w.paymentReference || "—")
+    ]);
+
+  $("walletContent").innerHTML = `
+    <div class="grid">
+      ${statCard("Total Requests",records.length,"All withdrawal records")}
+      ${statCard("Pending Requests",pending.length,"Awaiting review")}
+      ${statCard("Pending Amount",money(totalPending),"KES awaiting review")}
+      ${statCard("Paid Requests",records.filter(w=>
+        ["sent","paid","completed"].includes(
+          String(w.status || "").toLowerCase()
+        )
+      ).length,"Recorded as paid")}
+    </div>
+
+    <div class="toolbar">
+      <div>
+        <span class="badge badge-gold">
+          ${pending.length} awaiting review
+        </span>
+      </div>
+
+      <button class="btn btn-dark" id="refreshWithdrawals">
+        Refresh requests
+      </button>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Withdrawal Requests</h3>
+
+      ${renderTable(
+        [
+          "Member UID",
+          "Amount",
+          "M-Pesa Number",
+          "Status",
+          "Requested",
+          "Payment Reference"
+        ],
+        rows
+      )}
+    </div>
+
+    <div class="notice" style="margin-top:15px">
+      Payment safety: approving a request does not send money.
+      Only mark a withdrawal as paid after the M-Pesa payment
+      has actually been completed and its transaction reference
+      has been verified.
+    </div>
+  `;
+
+  $("refreshWithdrawals").onclick = refreshWithdrawalRecords;
+}
+
+async function refreshWithdrawalRecords(){
+
+  if(!currentAdmin || !adminReady) return;
+
+  $("walletContent").innerHTML =
+    `<div class="empty-state">Refreshing withdrawal requests...</div>`;
+
+  const records = await getCollectionRecords(
+    adminCollections.withdrawals
+  );
+
+  window.viewzaAdminData.withdrawals = records;
+
+  renderWithdrawals(records);
+}
+
+ 
+// ========================================
+// FRAUD REVIEW MANAGEMENT
+// ========================================
+
+function renderFraud(records){
+
+  const rows = records.map(f=>[
+    escapeHTML(f.userId || "—"),
+    escapeHTML(f.reason || f.description || "No reason supplied"),
+    statusBadge(f.status || "Pending"),
+    escapeHTML(formatDate(f.createdAt || f.reportedAt)),
+    escapeHTML(f.decision || "Not reviewed")
+  ]);
+
+  $("fraudContent").innerHTML = `
+    <div class="toolbar">
+      <span class="badge badge-purple">
+        ${records.length} fraud reports
+      </span>
+      <span class="badge badge-gold">
+        ${records.filter(f=>
+          ["pending","review"].includes(
+            String(f.status || "").toLowerCase()
+          )
+        ).length} awaiting review
+      </span>
+    </div>
+
+    <div class="card">
+      ${renderTable(
+        ["Member UID","Reason / Evidence","Status","Reported","Decision"],
+        rows
+      )}
+    </div>
+
+    <div class="notice" style="margin-top:14px">
+      Flags are not proof of misconduct. Review available evidence
+      before making a decision. Preserve the reason and appeal history.
+    </div>
+  `;
+}
+
+// ========================================
+// REFERRAL MANAGEMENT
+// ========================================
+
+function renderReferrals(records){
+
+  const qualified = records.filter(r=>
+    r.qualified === true ||
+    String(r.status || "").toLowerCase() === "qualified"
+  );
+
+  const rows = records.map(r=>[
+    escapeHTML(r.referrerUid || r.referrerId || "—"),
+    escapeHTML(r.referredUid || r.referredUserId || "—"),
+    statusBadge(r.status || (r.qualified ? "Qualified" : "Pending")),
+    escapeHTML(r.pointsAwarded ?? 0),
+    escapeHTML(formatDate(r.createdAt))
+  ]);
+
+  $("referralsContent").innerHTML = `
+    <div class="grid">
+      ${statCard("Total Referrals",records.length,"Recorded referral entries")}
+      ${statCard("Qualified",qualified.length,"Met qualification requirements")}
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Referral Records</h3>
+      ${renderTable(
+        [
+          "Referrer UID",
+          "Referred Member UID",
+          "Status",
+          "Points Awarded",
+          "Created"
+        ],
+        rows
+      )}
+    </div>
+  `;
+}
+ 
+// ========================================
+// LOCATIONS AND ACTIVITY LOGS
+// ========================================
+
+function renderLocations(records){
+  const target = $('locationsContent');
+  if(!target) return;
+
+  const rows = records.map(r => [
+    escapeHTML(r.county || r.location || '—'),
+    escapeHTML(r.area || r.town || r.subCounty || '—'),
+    escapeHTML(r.type || r.category || '—'),
+    statusBadge(
+      r.approved === true ? 'Approved' : (r.status || 'Pending')
+    ),
+    escapeHTML(formatDate(r.createdAt))
+  ]);
+
+  target.innerHTML = `
+    <div class="section-heading">
+      <h3>Registered Locations</h3>
+      <p>Counties, towns and areas available for campaign targeting.</p>
+    </div>
+    ${renderTable(
+      ['County / Location','Area / Town','Type','Status','Date Added'],
+      rows
+    )}
+  `;
+}
+
+function renderActivityLogs(records){
+  const target = $('logsContent');
+  if(!target) return;
+
+  const sorted = [...records].sort((a,b)=>{
+    const dateA = a.createdAt?.toMillis
+      ? a.createdAt.toMillis()
+      : 0;
+    const dateB = b.createdAt?.toMillis
+      ? b.createdAt.toMillis()
+      : 0;
+    return dateB - dateA;
+  });
+
+  const rows = sorted.map(r => [
+    escapeHTML(r.action || r.type || 'Activity'),
+    escapeHTML(r.description || r.details || '—'),
+    escapeHTML(r.actor || r.adminEmail || r.userId || 'System'),
+    escapeHTML(formatDate(r.createdAt))
+  ]);
+
+  target.innerHTML = `
+    <div class="section-heading">
+      <h3>Administrative Activity</h3>
+      <p>Records of actions and events within Viewza.</p>
+    </div>
+    ${renderTable(
+      ['Action','Details','Performed By','Date'],
+      rows
+    )}
+  `;
+}
+
+ // ========================================
+// DISCOVERY POINTS
+// ========================================
+
+function renderDiscoveryPoints(records){
+
+  const target = $('pointsContent');
+  if(!target) return;
+
+  const totalPoints = records.reduce((sum,r)=>{
+    return sum + Number(r.discoveryPoints || r.totalDiscoveryPoints || 0);
+  },0);
+
+  const membersWithPoints = records.filter(r=>
+    Number(r.discoveryPoints || r.totalDiscoveryPoints || 0) > 0
+  ).length;
+
+  const rows = records.map(r=>[
+    escapeHTML(r.firstName || r.name || r.userId || 'Member'),
+    escapeHTML(r.userId || r.uid || '—'),
+    Number(r.discoveryPoints || r.totalDiscoveryPoints || 0).toLocaleString(),
+    escapeHTML(r.walletStatus || r.accountStatus || 'Active')
+  ]);
+
+  target.innerHTML = `
+    <div class="section-heading">
+      <h3>Discovery Points</h3>
+      <p>Monitor member point balances.</p>
+    </div>
+
+    <div class="stats-grid">
+      ${statCard('Total Points',totalPoints.toLocaleString())}
+      ${statCard('Members With Points',membersWithPoints)}
+      ${statCard('Wallet Records',records.length)}
+    </div>
+
+    ${renderTable(
+      ['Member','User ID','Points Balance','Status'],
+      rows
+    )}
+  `;
+}
+
+
+// ========================================
+// CAMPAIGN INSIGHTS
+// ========================================
+
+function renderInsights(activities,campaigns){
+
+  const target = $('insightsContent');
+  if(!target) return;
+
+  const totalActivities = activities.length;
+
+  const views = activities.filter(r=>
+    ['view','viewed','campaign_view'].includes(
+      String(r.action || r.type || r.event || '').toLowerCase()
+    )
+  ).length;
+
+  const completions = activities.filter(r=>
+    ['complete','completed','task_completed','rewarded'].includes(
+      String(r.action || r.type || r.event || '').toLowerCase()
+    )
+  ).length;
+
+  const campaignCounts = {};
+
+  activities.forEach(r=>{
+    const id = r.campaignId || r.campaignID || 'unknown';
+    campaignCounts[id] = (campaignCounts[id] || 0) + 1;
+  });
+
+  const rows = campaigns.map(c=>{
+    const id = c.id || c.campaignId || '';
+    return [
+      escapeHTML(c.title || c.name || 'Untitled Campaign'),
+      escapeHTML(c.advertiserName || c.advertiser || '—'),
+      (campaignCounts[id] || 0).toLocaleString(),
+      escapeHTML(c.status || '—')
+    ];
+  });
+
+  target.innerHTML = `
+    <div class="section-heading">
+      <h3>Campaign Insights</h3>
+      <p>Activity recorded across Viewza campaigns.</p>
+    </div>
+
+    <div class="stats-grid">
+      ${statCard('Total Activities',totalActivities)}
+      ${statCard('Recorded Views',views)}
+      ${statCard('Recorded Completions',completions)}
+    </div>
+
+    ${renderTable(
+      ['Campaign','Advertiser','Recorded Activities','Status'],
+      rows
+    )}
+  `;
+} 
+
+  // ========================================
+// REWARD POTS
+// ========================================
+
+function renderRewardPots(records){
+
+  const target = $('rewardPotsContent');
+  if(!target) return;
+
+  const total = records.length;
+
+  const active = records.filter(r=>
+    String(r.status || '').trim().toLowerCase() === 'active'
+  ).length;
+
+  const averageUsage = total
+    ? records.reduce((sum,r)=>{
+        const budget = Number(r.budget || 0);
+        const spent = Number(r.spent || 0);
+        return sum + (budget > 0
+          ? Math.min(100,(spent / budget) * 100)
+          : 0);
+      },0) / total
+    : 0;
+
+  const rows = records.map(r=>{
+
+    const budget = Number(r.budget || 0);
+    const spent = Number(r.spent || 0);
+
+    const percentage = budget > 0
+      ? Math.min(100,Math.max(0,(spent / budget) * 100))
+      : 0;
+
+    const rewardType = String(r.rewardType || 'cash').toLowerCase();
+
+    const reward = rewardType === 'points'
+      ? `${Number(r.rewardAmount || 0)} DP`
+      : money(Number(r.rewardAmount || 0));
+
+    return [
+      escapeHTML(r.title || 'Untitled Campaign'),
+      money(budget),
+      `
+        <div style="min-width:110px">
+          <strong>${percentage.toFixed(1)}%</strong>
+          <div style="height:7px;background:#263b35;border-radius:10px;margin-top:6px;overflow:hidden">
+            <div style="height:100%;width:${percentage}%;background:#c8f169;border-radius:10px"></div>
+          </div>
+        </div>
+      `,
+      escapeHTML(reward),
+      escapeHTML(String(r.dailyLimit || 0)),
+      escapeHTML(String(r.completionCap || 0)),
+      statusBadge(String(r.status || 'Unknown').trim())
+    ];
+  });
+
+  target.innerHTML = `
+    <div class="section-heading">
+      <h3>Reward Pots</h3>
+      <p>Monitor campaign budget consumption and reward limits.</p>
+    </div>
+
+    <div class="stats-grid">
+      ${statCard('Total Campaign Pots',total)}
+      ${statCard('Active Pots',active)}
+      ${statCard('Average Consumption',averageUsage.toFixed(1)+'%')}
+    </div>
+
+    ${renderTable(
+      [
+        'Campaign',
+        'Allocated Budget',
+        'Pot Consumed',
+        'Reward / Completion',
+        'Daily Limit',
+        'Completion Cap',
+        'Status'
+      ],
+      rows
+    )}
+
+    <p class="notice">
+      Consumption is calculated from the campaign's spent and budget
+      fields. Remaining cash is not displayed.
+    </p>
+  `;
+}
+  
+onAuthStateChanged(auth, async user => {
+
+  if(!user){
+    currentAdmin = null;
+    adminReady = false;
+
+    showAccessMessage(
+      "Please sign in with the authorized administrator account."
+    );
+
+    return;
+  }
+
+  if(user.uid !== ADMIN_UID){
+    currentAdmin = null;
+    adminReady = false;
+
+    await signOut(auth);
+
+    showAccessMessage(
+      "Access denied. This account is not authorized to access the admin centre."
+    );
+
+    return;
+  }
+
+  currentAdmin = user;
+  adminReady = true;
+
+  setConnectionStatus("Admin authenticated","#75d6a0");
+
+  console.log("Viewza admin authenticated:",user.uid);
+
+  if(typeof initializeAdminDashboard === "function"){
+    await initializeAdminDashboard();
+  }
+
+});
+
+window.viewzaAdmin = {
+  auth,
+  db,
+  ADMIN_UID,
+  get currentAdmin(){
+    return currentAdmin;
+  },
+  get adminReady(){
+    return adminReady;
+  }
+};
+
+window.viewzaFirestore = {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  setDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  serverTimestamp,
+  increment
+};
+
 </script>
+
 </body>
 </html>
+
