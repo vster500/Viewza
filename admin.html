@@ -383,6 +383,8 @@ correctAnswer:document.getElementById('cCorrectAnswer').value,
 
   
 const app = initializeApp(firebaseConfig);
+ document.querySelector(".status").textContent =
+  "Firebase script loaded";
 const db = getFirestore(app);
 const auth = getAuth(app);
 
