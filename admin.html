@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b27">
+<title>Viewza Admin | Control Centre</title>
+<style>
+:root{--navy:#101b27;--navy2:#172635;--navy3:#203447;--gold:#d6b66f;--gold2:#f0d99e;--ivory:#f5f0e7;--paper:#fffdf8;--muted:#89949d;--ink:#202a32;--line:#e9e4da;--green:#4c806b;--red:#c66c63;--amber:#d49b4e;--shadow:0 14px 40px rgba(16,27,39,.08)}
+*{box-sizing:border-box}body{margin:0;background:#f3f1ec;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.sidebar{background:var(--navy);color:#fff;padding:23px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto;z-index:25}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.brand-mark{width:39px;height:39px;border:1px solid #d6b66f99;border-radius:13px;display:grid;place-items:center;color:var(--gold);font:24px Georgia}.brand-name{font-size:20px;font-weight:750}.brand-name span{color:var(--gold)}.brand small{display:block;color:#9ca8b3;font-size:10px;letter-spacing:2px;margin-top:2px}.nav-label{font-size:10px;letter-spacing:1.7px;color:#738291;padding:0 12px;margin:7px 0}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;color:#b9c2ca;text-align:left;padding:10px 12px;border-radius:10px;display:flex;align-items:center;gap:11px;font-size:12px}.nav button:hover{background:#1c2d3d;color:white}.nav button.active{background:linear-gradient(100deg,#d6b66f33,#d6b66f12);color:var(--gold2);box-shadow:inset 3px 0 var(--gold)}.nav-icon{width:19px;text-align:center;font-size:15px}.side-bottom{margin-top:auto;border-top:1px solid #2a3947;padding:15px 8px 0;color:#9aa7b1;font-size:10px;line-height:1.6}.admin-chip{display:flex;align-items:center;gap:10px;margin:0 7px;padding:11px;background:#1b2a38;border-radius:13px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#172330;font-weight:800;font-size:12px;flex-shrink:0}.admin-chip strong{display:block;color:white;font-size:12px}.admin-chip small{font-size:10px;color:#9eabb5}.main{min-width:0}.topbar{height:72px;background:#fffdf8ed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.top-left{display:flex;align-items:center;gap:13px}.eyebrow{font-size:10px;color:#9a8b70;letter-spacing:1.6px;text-transform:uppercase}.topbar h1{font-size:17px;margin:3px 0 0;color:var(--navy)}.top-actions{display:flex;align-items:center;gap:12px}.status{font-size:10px;color:#507b65;background:#eaf3eb;padding:7px 10px;border-radius:20px}.icon-btn{width:35px;height:35px;border:1px solid var(--line);background:white;border-radius:10px;color:#53616d}.content{padding:27px 30px 50px;max-width:1550px;margin:auto}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}.page-head h2{font-size:24px;color:var(--navy);margin:0 0 6px;letter-spacing:-.6px}.page-head p{margin:0;color:#7c858c;font-size:12px}.btn{border:0;border-radius:9px;padding:10px 14px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn-gold{background:var(--gold);color:#172330}.btn-gold:hover{background:var(--gold2)}.btn-dark{background:var(--navy);color:white}.btn-outline{border:1px solid #dcd5c8;background:transparent;color:var(--navy)}.btn-danger{background:#f7e9e7;color:#a34f48}.btn-small{padding:7px 9px;font-size:10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:17px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:0 3px 12px #141e2806}.stat-top{display:flex;justify-content:space-between;align-items:center;color:#7d878d;font-size:10px}.stat-icon{width:29px;height:29px;border-radius:9px;background:#f4ecdc;color:#9d7b3e;display:grid;place-items:center}.stat-value{font-size:23px;color:var(--navy);font-weight:750;margin:9px 0 3px;letter-spacing:-.7px}.stat-note{font-size:9px;color:#8c969b}.positive{color:#53856b}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #141e2806;overflow:hidden;margin-bottom:15px}.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel-head h3{margin:0;color:var(--navy);font-size:13px}.panel-head p{margin:4px 0 0;font-size:10px;color:#899197}.panel-body{padding:17px 18px}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:15px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#92999d;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:11px 13px;border-bottom:1px solid var(--line)}td{padding:12px 13px;font-size:10px;border-bottom:1px solid #f0ece5;color:#4d5961}tr:last-child td{border-bottom:0}.campaign-name{font-weight:700;color:#243341;font-size:10px}.sub{display:block;color:#9aa0a2;font-size:9px;margin-top:3px}.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700}.pill-live,.pill-approved,.pill-paid,.pill-qualified{background:#e8f2e9;color:#4b8060}.pill-paused,.pill-pending,.pill-review{background:#f6eee0;color:#a67b38}.pill-draft,.pill-neutral{background:#edf0f2;color:#687680}.pill-danger,.pill-rejected{background:#f8e9e7;color:#a34f48}.activity{display:grid;gap:15px}.activity-item{display:flex;gap:11px;align-items:flex-start}.activity-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:4px;box-shadow:0 0 0 4px #f7f0e2;flex-shrink:0}.activity-item strong{display:block;font-size:10px;color:#34424d}.activity-item small{font-size:9px;color:#92999d;display:block;margin-top:4px}.pot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;color:#7e898e;margin:12px 0 7px}.bar{height:7px;border-radius:10px;background:#ece8df;overflow:hidden}.bar span{height:100%;display:block;background:linear-gradient(90deg,#c8a45e,#e5cf9a);border-radius:10px}.section{display:none}.section.active{display:block}.hidden{display:none!important}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search,.filter-select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fffdf8;font-size:10px;color:#5e6971;outline:none}.search{min-width:205px}.empty{padding:35px 18px;text-align:center;color:#8c969b;font-size:11px}.mobile-menu{display:none}.note{background:#f5f0e6;border:1px solid #e9dfca;border-radius:9px;padding:10px 12px;color:#746344;font-size:10px;line-height:1.55}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mini-card{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fffefa}.mini-card small{display:block;color:#8b9398;font-size:9px;margin-bottom:5px}.mini-card strong{font-size:16px;color:var(--navy)}.field{display:grid;gap:5px;margin-bottom:11px}.field label{font-size:10px;color:#5e6870;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #e4ded3;background:white;border-radius:8px;padding:10px 11px;font-size:10px;color:#293640;outline:none}.field textarea{min-height:65px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#c5a461;box-shadow:0 0 0 3px #d6b66f22}.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.check-grid label{font-size:10px;color:#53616d;display:flex;align-items:center;gap:6px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}.modal-backdrop{position:fixed;inset:0;background:#0811199e;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}.modal-backdrop.open{display:flex}.modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fffdf8;border-radius:16px;box-shadow:0 25px 90px #0005}.modal-head{padding:17px 20px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}.modal-head h3{margin:0;font-size:15px}.modal-head p{margin:4px 0 0;color:#aeb8c0;font-size:9px}.close{border:0;background:#26394a;color:white;border-radius:8px;width:30px;height:30px;font-size:18px}.form-body{padding:19px}.form-section{margin-bottom:19px}.form-section h4{font-size:10px;color:#9a7c47;letter-spacing:1.1px;text-transform:uppercase;margin:0 0 11px;padding-bottom:8px;border-bottom:1px solid var(--line)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.type-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.type-option{border:1px solid #e5ded2;background:white;border-radius:10px;padding:10px;text-align:left;color:#36434c}.type-option.selected{border-color:var(--gold);background:#faf4e7;box-shadow:inset 0 0 0 1px var(--gold)}.type-option b{display:block;font-size:10px;margin:5px 0 3px}.type-option small{font-size:9px;color:#8b9398;line-height:1.4;display:block}.type-option .emoji{font-size:17px}.modal-foot{padding:13px 19px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;bottom:0;background:#fffdf8}.toast{position:fixed;right:18px;bottom:18px;background:var(--navy);color:white;padding:12px 15px;border-radius:10px;font-size:10px;box-shadow:var(--shadow);z-index:50;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateY(0)}.muted{color:#899197}.right{text-align:right}
+@media(max-width:1050px){.app{grid-template-columns:215px 1fr}.content{padding:23px 20px}.topbar{padding:0 20px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{display:block}.sidebar{position:fixed;left:-270px;top:0;width:250px;transition:left .25s;box-shadow:15px 0 50px #0003}.sidebar.open{left:0}.mobile-menu{display:inline-grid;place-items:center}.topbar{height:63px;padding:0 13px}.topbar h1{font-size:14px}.status{display:none}.content{padding:19px 12px 88px}.page-head{align-items:flex-start;flex-direction:column;margin-bottom:16px}.page-head h2{font-size:21px}.page-head .btn{width:100%}.stats{gap:8px}.stat{padding:12px}.stat-value{font-size:20px}.dashboard-grid,.two-col{grid-template-columns:1fr}.panel-head{padding:13px}.panel-body{padding:13px}.grid2{grid-template-columns:1fr}.type-options{grid-template-columns:1fr}.type-option{display:flex;gap:9px;align-items:center}.type-option b{margin:0 0 3px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fffdf8;border-top:1px solid var(--line);justify-content:space-around;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}.mobile-nav button{border:0;background:none;color:#75818a;font-size:8px;display:grid;justify-items:center;gap:2px}.mobile-nav button.active{color:#9b7a3e}.mobile-nav span{font-size:16px}.search{min-width:100%;width:100%}.filters{width:100%}.filters .filter-select{flex:1}.modal-backdrop{padding:0;align-items:flex-end}.modal{max-height:94vh;border-radius:16px 16px 0 0}.form-body{padding:15px}.modal-head{padding:15px}.check-grid{grid-template-columns:repeat(2,1fr)}.three-col{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">V</div><div><div class="brand-name">view<span>za</span></div><small>ADMIN CONTROL CENTRE</small></div></div>
+ <div>
+  <div class="nav-label">WORKSPACE</div><nav class="nav">
+   <button class="active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+   <button data-page="campaigns"><span class="nav-icon">▣</span>Campaigns</button>
+   <button data-page="advertisers"><span class="nav-icon">◉</span>Advertisers</button>
+   <button data-page="insights"><span class="nav-icon">▥</span>Insights & reports</button>
+  </nav>
+  <div class="nav-label" style="margin-top:19px">MANAGEMENT</div><nav class="nav">
+   <button data-page="rewards"><span class="nav-icon">♧</span>Reward Pots</button><button data-page="members"><span class="nav-icon">♙</span>Viewers & members</button><button data-page="fraud"><span class="nav-icon">⚑</span>Fraud monitoring</button><button data-page="wallet"><span class="nav-icon">▤</span>Wallet & withdrawals</button><button data-page="points"><span class="nav-icon">✦</span>Points & limits</button><button data-page="referrals"><span class="nav-icon">⇄</span>Referrals</button><button data-page="locations"><span class="nav-icon">⌖</span>Locations</button><button data-page="logs"><span class="nav-icon">☷</span>Admin logs</button><button data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+  </nav>
+ </div>
+ <div class="admin-chip"><div class="avatar">AD</div><div><strong>Viewza Admin</strong><small>Primary administrator</small></div></div>
+ <div class="side-bottom">VIEWZA V1 · PROTOTYPE MODE<br>Local sample data · Not connected to Firebase</div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="icon-btn mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">Vistr Technologies / Viewza</div><h1 id="topTitle">Control centre</h1></div></div><div class="top-actions"><span class="status">● Prototype environment</span><button class="icon-btn" title="Notifications" onclick="toast('Notifications are not connected yet.')">♧</button><div class="avatar">AD</div></div></header>
+<div class="content">
+<section class="section active" id="page-overview">
+ <div class="page-head"><div><h2>Good day, Admin.</h2><p>Here's what's happening across your Viewza platform.</p></div><button class="btn btn-gold" onclick="openCampaignModal()">＋ Create campaign</button></div>
+ <div class="stats" id="overviewStats"></div>
+ <div class="dashboard-grid"><div class="panel"><div class="panel-head"><div><h3>Recent campaigns</h3><p>Monitor campaigns in your workspace</p></div><button class="btn btn-outline" onclick="navigate('campaigns')">View all</button></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Type</th><th>Status</th><th>Audience</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+ <div class="panel"><div class="panel-head"><div><h3>Platform activity</h3><p>Local prototype activity</p></div><span class="muted" style="font-size:9px">DEMO</span></div><div class="panel-body"><div class="activity" id="activityRows"></div></div></div></div>
+ <div class="panel" style="margin-top:15px"><div class="panel-head"><div><h3>Reward pot health</h3><p>Illustrative remaining allocation</p></div><button class="btn btn-outline" onclick="navigate('rewards')">Manage pots</button></div><div class="panel-body" id="potHealth"></div></div>
+ <div class="note">Prototype only: data is stored in this browser where possible. No Firebase authentication, verified task events, real financial ledger, or M-Pesa payments are connected.</div>
+</section>
+<section class="section" id="page-campaigns">
+ <div class="page-head"><div><h2>Campaign Management</h2><p>Create, target, review, publish and manage campaigns.</p></div><button class="btn btn-gold" onclick="openCampaignModal()">＋ Create campaign</button></div>
+ <div class="panel"><div class="panel-head"><div class="filters"><input class="search" id="campaignSearch" placeholder="Search campaign or advertiser..." oninput="renderCampaigns()"><select class="filter-select" id="campaignFilter" onchange="renderCampaigns()"><option value="all">All statuses</option><option>Live</option><option>Paused</option><option>Draft</option><option>Expired</option></select></div><span class="pill pill-neutral">Admin-managed V1</span></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Advertiser</th><th>Type</th><th>Audience</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead><tbody id="campaignRows"></tbody></table></div></div>
+ <div class="note">Campaign audience eligibility and one-time task rewards must be enforced by trusted backend code, not by this browser interface.</div>
+</section>
+<section class="section" id="page-advertisers">
+ <div class="page-head"><div><h2>Advertisers</h2><p>Manage business identities, profiles and campaign relationships.</p></div><button class="btn btn-gold" onclick="openRecordModal('advertiser')">＋ Add advertiser</button></div>
+ <div class="panel"><div class="panel-head"><h3>Advertiser directory</h3><input class="search" placeholder="Search advertisers..." oninput="filterTable('advertiserTable',this.value)"></div><div class="table-wrap"><table id="advertiserTable"><thead><tr><th>Business</th><th>Category</th><th>Location</th><th>Campaigns</th><th>Status</th><th>Action</th></tr></thead><tbody id="advertiserRows"></tbody></table></div></div>
+</section>
+<section class="section" id="page-insights">
+ <div class="page-head"><div><h2>Insights & Reports</h2><p>Understand campaign reach, task completion and audience response.</p></div><div class="filters"><select class="filter-select" id="reportRange" onchange="renderInsights()"><option value="30">Last 30 days</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="all">All time</option></select><button class="btn btn-outline" onclick="exportTable('campaignRows','viewza-campaign-report.csv')">⇩ Export campaigns</button></div></div>
+ <div class="stats" id="insightStats"></div>
+ <div class="two-col"><div class="panel"><div class="panel-head"><h3>Campaign performance</h3></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Task cap</th><th>Reward budget</th><th>Status</th></tr></thead><tbody id="insightCampaignRows"></tbody></table></div></div><div class="panel"><div class="panel-head"><h3>Reporting notes</h3></div><div class="panel-body"><p style="font-size:10px;line-height:1.7;color:#68747c">All figures shown here are illustrative sample data. Live reports should use server-verified impressions, qualified task completions, unique viewers, funded reward allocation and approved advertiser attribution.</p><div class="note">External social-platform views, likes and follows are not guaranteed or counted as Viewza task completions.</div></div></div></div>
+</section>
+<section class="section" id="page-rewards">
+ <div class="page-head"><div><h2>Reward Pots</h2><p>Monitor campaign funding, allocated rewards and remaining task capacity.</p></div><button class="btn btn-gold" onclick="openRecordModal('topup')">＋ Record top-up</button></div>
+ <div class="stats" id="rewardStats"></div>
+ <div class="panel"><div class="panel-head"><h3>Campaign reward allocations</h3><span class="pill pill-neutral">Preview ledger</span></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Funded</th><th>Allocated</th><th>Remaining</th><th>Daily limit</th><th>Status</th><th>Action</th></tr></thead><tbody id="rewardRows"></tbody></table></div></div>
+ <div class="note">A top-up entry here is only a local note. It does not verify a deposit or increase a real campaign balance. Live funds require payment reconciliation and a backend ledger.</div>
+</section>
+<section class="section" id="page-members">
+ <div class="page-head"><div><h2>Viewers & Members</h2><p>Review viewer profiles, account activity and eligibility details.</p></div><button class="btn btn-outline" onclick="toast('Viewer export is available after live data integration.')">⇩ Export viewers</button></div>
+ <div class="panel"><div class="panel-head"><div class="filters"><input class="search" placeholder="Search name, phone or referral code..." oninput="filterTable('memberTable',this.value)"><select class="filter-select" id="memberFilter" onchange="renderMembers()"><option value="all">Al
+</div>
+</div>
+
+   
+<div class="field"><label>Initial status</label><select id="cStatus"><option>Draft</option><option>Live</option><option>Paused</option></select></div><div class="note">Only publish after reviewing advertiser identity, campaign content, funding and audience settings. Ordering is optional and must never be a condition for earning a task reward.</div></div>
+ </div><div class="modal-foot"><button type="button" class="btn btn-outline" onclick="closeModal('campaignModal')">Cancel</button><button type="submit" class="btn btn-gold">Save campaign</button></div></form></div></div>
+<div class="modal-backdrop" id="recordModal"><div class="modal"><div class="modal-head"><div><h3 id="recordTitle">Add record</h3><p id="recordSubtitle">Preview-only administrative action.</p></div><button class="close" type="button" onclick="closeModal('recordModal')">×</button></div><form id="recordForm"><div class="form-body" id="recordFields"></div><div class="modal-foot"><button type="button" class="btn btn-outline" onclick="closeModal('recordModal')">Cancel</button><button type="submit" class="btn btn-gold">Save preview record</button></div></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const counties=['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado','Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos','Makueni','Mandera','Marsabit','Meru','Migori','Mombasa','Murang’a','Nairobi','Nakuru','Nandi','Narok','Nyamira','Nyandarua','Nyeri','Samburu','Siaya','Taita-Taveta','Tana River','Tharaka-Nithi','Trans Nzoia','Turkana','Uasin Gishu','Vihiga','Wajir','West Pokot'];
+const seed={
+campaigns:[
+{id:1,name:'Glow Beauty Summer Collection',advertiser:'Glow Beauty',type:'Showcase',status:'Live',budget:3000,reward:2,cap:1000,daily:150,location:'Kilifi, Mombasa',gender:'Female',duration:'Dec 01 – Dec 20',start:'2026-12-01',end:'2026-12-20',areas:'',description:'Beauty products and offers.',completed:426},
+{id:2,name:'Urban Steps New Arrivals',advertiser:'Urban Steps',type:'Social Discovery',status:'Live',budget:2500,reward:2,cap:800,daily:120,location:'All Kenya',gender:'all',duration:'Dec 03 – Dec 30',start:'2026-12-03',end:'2026-12-30',areas:'',description:'New footwear arrivals.',completed:312},
+{id:3,name:'FreshBite Lunch Menu',advertiser:'FreshBite Restaurant',type:'Video Spotlight',status:'Paused',budget:1800,reward:2,cap:500,daily:100,location:'Nairobi',gender:'all',duration:'Dec 02 – Dec 15',start:'2026-12-02',end:'2026-12-15',areas:'',description:'Lunch menu discovery.',completed:188},
+{id:4,name:'Coastline Smart TV Offer',advertiser:'Coastline Electronics',type:'Showcase',status:'Live',budget:4000,reward:2,cap:1500,daily:200,location:'All Kenya',gender:'all',duration:'Dec 05 – Jan 05',start:'2026-12-05',end:'2027-01-05',areas:'',description:'Smart TV promotion.',completed:605},
+{id:5,name:'Vipingo Weekend Market',advertiser:'Glow Beauty',type:'Social Discovery',status:'Draft',budget:1000,reward:2,cap:300,daily:80,location:'Kilifi · Vipingo',gender:'all',areas:'Vipingo',duration:'Not scheduled',start:'',end:'',description:'Weekend market discovery.',completed:0}
+],
+advertisers:[
+{id:1,name:'Glow Beauty',category:'Beauty & Personal Care',location:'Kilifi',campaigns:2,status:'Approved',email:'hello@glowbeauty.example'},
+{id:2,name:'Urban Steps',category:'Fashion & Footwear',location:'Nairobi',campaigns:1,status:'Approved',email:'urban@example.test'},
+{id:3,name:'FreshBite Restaurant',category:'Food & Hospitality',location:'Mombasa',campaigns:1,status:'Approved',email:'fresh@example.test'},
+{id:4,name:'Coastline Electronics',category:'Electronics',location:'Nairobi',campaigns:1,status:'Approved',email:'coast@example.test'}
+],
+members:[
+{id:'VZ-100',name:'Mary W.',phone:'0712345678',location:'Kilifi · Vipingo',gender:'Female',points:28,stages:2,lastUnlock:'Yesterday',state:'Active',referral:'VZ-MARY28'},
+{id:'VZ-101',name:'John K.',phone:'0723456789',location:'Nairobi · Kasarani',gender:'Male',points:14,stages:1,lastUnlock:'Today',state:'Active',referral:'VZ-JOHN14'},
+{id:'VZ-102',name:'Amina S.',phone:'0711122233',location:'Mombasa · Nyali',gender:'Female',points:8,stages:0,lastUnlock:'—',state:'Under review',referral:'VZ-AMINA8'},
+{id:'VZ-103',name:'Peter M.',phone:'0700111222',location:'Kiambu · Thika',gender:'Prefer not to say',points:40,stages:3,lastUnlock:'Yesterday',state:'Active',referral:'VZ-PETER40'}
+],
+withdrawals:[
+{id:'WD-001',name:'Mary W.',phone:'0712345678',amount:20,requested:'Today 10:15',status:'Pending',reference:''},
+{id:'WD-002',name:'John K.',phone:'0723456789',amount:50,requested:'Today 09:42',status:'Pending',reference:''},
+{id:'WD-003',name:'Peter M.',phone:'0700111222',amount:30,requested:'Yesterday',status:'Under review',reference:''}
+],
+fraud:[
+{id:1,account:'0711122233 · Viewer A',reason:'Unusual referral pattern',evidence:'Evidence pending',state:'Open'},
+{id:2,account:'0700111222 · Viewer B',reason:'Repeated task attempts',evidence:'Activity log attached',state:'Under review'},
+{id:3,account:'Referral code VZ-88XX',reason:'Possible referral ring',evidence:'Needs manual review',state:'Open'}
+],
+referrals:[
+['Mary W.','Invitee A','12 min','4','2','Qualified','2'],
+['John K.','Invitee B','06 min','2','1','Incomplete','0'],
+['Amina S.','Invitee C','15 min','3','2','Qualified','2']
+],
+locations:[
+['Kilifi','Vipingo','Town / Area'],['Kilifi','Kikambala','Town / Area'],['Kilifi','Mtwapa','Town / Area'],['Mombasa','Nyali','Neighbourhood'],['Nairobi','Kasarani','Neighbourhood'],['Kiambu','Thika','Town'],['Bungoma','Bungoma Town','Town']
+],
+suggestions:[['Example trading centre','Kilifi','Sample viewer']],
+logs:[]
+};
+function loadData(){try{const saved=localStorage.getItem('viewza_admin_prototype_v2');if(saved){const parsed=JSON.parse(saved);return {...seed,...parsed}}}catch(e){console.warn('Could not load saved prototype data',e)}return structuredClone(seed)}
+let data=loadData(),activeSchema='',toastTimer;
+function saveData(){try{localStorage.setItem('viewza_admin_prototype_v2',JSON.stringify(data))}catch(e){toast('Browser storage is full; changes may not persist.')}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return 'KES '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:0,maximumFractionDigits:2})}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700)}
+const titles={overview:'Control centre',campaigns:'Campaign management',advertisers:'Advertiser management',insights:'Insights & reports',rewards:'Reward pots',members:'Viewers & members',fraud:'Fraud monitoring',wallet:'Wallet & withdrawals',points:'Discovery Points & earning limits',referrals:'Referral management',locations:'Location management',logs:'Admin security & logs',settings:'Platform settings'};
+function logAction(action,target,result='Preview recorded'){data.logs.unshift({time:new Date().toLocaleString(),admin:'Viewza Admin',action,target,result});data.logs=data.logs.slice(0,100);saveData();renderLogs()}
+function navigate(page){if(!titles[page])return;document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+page)?.classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('topTitle').textContent=titles[page];document.getElementById('sidebar').classList.remove('open');}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+function statusPill(s){const cls=({Live:'pill-live',Approved:'pill-approved',Paid:'pill-paid',Qualified:'pill-qualified',Paused:'pill-paused',Pending:'pill-pending','Under review':'pill-review',Draft:'pill-draft',Rejected:'pill-rejected',Suspended:'pill-danger',Expired:'pill-neutral',Open:'pill-pending',Resolved:'pill-approved',Incomplete:'pill-neutral'})[s]||'pill-neutral';return `<span class="pill ${cls}">${esc(s)}</span>`}
+function renderOverview(){const live=data.campaigns.filter(c=>c.status==='Live').length,allocated=data.campaigns.reduce((a,c)=>a+c.budget,0);document.getElementById('overviewStats').innerHTML=[['Active campaigns',live,'Live campaigns'],['Total advertisers',data.advertisers.length,'Sample businesses'],['Viewer task completions',data.campaigns.reduce((a,c)=>a+(c.completed||0),0).toLocaleString(),'Illustrative total'],['Rewards funded',money(allocated),'Sample campaign budgets']].map((x,i)=>`<div class="stat"><div class="stat-top">${x[0]} <span class="stat-icon">${['▣','◉','✓','♧'][i]}</span></div><div class="stat-value">${x[1]}</div><div class="stat-note">${x[2]}</div></div>`).join('');document.getElementById('recentRows').innerHTML=data.campaigns.slice(0,5).map(c=>`<tr><td><span class="campaign-name">${esc(c.name)}</span><span class="sub">${esc(c.advertiser)}</span></td><td>${esc(c.type)}</td><td>${statusPill(c.status)}</td><td>${esc(c.location)}</td></tr>`).join('')||emptyRow(4);document.getElementById('activityRows').innerHTML=(data.logs.slice(0,4).map(x=>`<div class="activity-item"><span class="activity-dot"></span><div><strong>${esc(x.action)}</strong><small>${esc(x.target)} · ${esc(x.time)}</small></div></div>`).join(''))||'<div class="muted" style="font-size:10px">No locally recorded actions yet.</div>';renderPotHealth()}
+function emptyRow(n){return `<tr><td colspan="${n}" class="empty">No records available.</td></tr>`}
+function renderCampaigns(){const q=(document.getElementById('campaignSearch')?.value||'').toLowerCase(),f=document.getElementById('campaignFilter')?.value||'all';const rows=data.campaigns.filter(c=>(f==='all'||c.status===f)&&(`${c.name} ${c.advertiser}`.toLowerCase().includes(q)));document.getElementById('campaignRows').innerHTML=rows.map(c=>`<tr><td><span class="campaign-name">${esc(c.name)}</span><span class="sub">#VZ-${c.id}</span></td><td>${esc(c.advertiser)}</td><td>${esc(c.type)}</td><td>${esc(c.location)}<span class="sub">${c.gender==='all'?'All genders':esc(c.gender)}</span></td><td>${esc(c.duration||'—')}</td><td>${statusPill(c.status)}</td><td><button class="btn btn-small btn-outline" onclick="toggleCampaign(${c.id})">${c.status==='Live'?'Pause':'Activate'}</button> <button class="btn btn-small btn-outline" onclick="editCampaign(${c.id})">Edit</button></td></tr>`).join('')||emptyRow(7);renderOverviewStatsOnly()}
+function renderOverviewStatsOnly(){const live=data.campaigns.filter(c=>c.status==='Live').length;const el=document.getElementById('overviewStats');if(el?.children[0])el.children[0].querySelector('.stat-value').textContent=live}
+function renderAdvertisers(){document.getElementById('advertiserRows').innerHTML=data.advertisers.map(a=>`<tr><td><b>${esc(a.name)}</b><span class="sub">${esc(a.email||'')}</span></td><td>${esc(a.category)}</td><td>${esc(a.location)}</td><td>${data.campaigns.filter(c=>c.advertiser===a.name).length}</td><td>${statusPill(a.status)}</td><td><button class="btn btn-small btn-outline" onclick="toggleAdvertiser(${a.id})">${a.status==='Approved'?'Suspend':'Approve'}</button></td></tr>`).join('')||emptyRow(6)}
+function renderMembers(){const f=document.getElementById('memberFilter')?.value||'all';document.getElementById('memberRows').innerHTML=data.members.filter(m=>f==='all'||m.state===f).map(m=>`<tr><td><b>${esc(m.name)}</b><span class="sub">${esc(m.id)} · ${esc(m.referral)}</span></td><td>${esc(m.phone)}</td><td>${esc(m.location)}</td><td>${esc(m.gender)}</td><td>${m.points}</td><td>${money(10+m.stages)}</td><td>${statusPill(m.state)}</td><td><button class="btn btn-small btn-outline" onclick="toggleMember('${esc(m.id)}')">${m.state==='Suspended'?'Restore':'Review / suspend'}</button></td></tr>`).join('')||emptyRow(8)}
+function renderFraud(){document.getElementById('fraudRows').innerHTML=data.fraud.map(f=>`<tr><td><b>${esc(f.account)}</b></td><td>${esc(f.reason)}</td><td>${esc(f.evidence)}</td><td>${statusPill(f.state)}</td><td><button class="btn btn-small btn-outline" onclick="resolveFlag(${f.id})">Resolve</button> <button class="btn btn-small btn-danger" onclick="reviewFlag(${f.id})">Review</button></td></tr>`).join('')||emptyRow(5);document.getElementById('fraudStats').innerHTML=[['Open reviews',data.fraud.filter(f=>f.state==='Open').length],['Under review',data.fraud.filter(f=>f.state==='Under review').length],['Resolved',data.fraud.filter(f=>f.state==='Resolved').length],['Total flags',data.fraud.length]].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value">${x[1]}</div><div class="stat-note">Local sample records</div></div>`).join('')}
+function renderWallet(){document.getElementById('withdrawRows').innerHTML=data.withdrawals.map(w=>`<tr><td>${esc(w.name)}<span class="sub">${esc(w.id)}</span></td><td>${esc(w.phone)}</td><td><b>${money(w.amount)}</b></td><td>${esc(w.requested)}</td><td>${statusPill(w.status)}</td><td><button class="btn btn-small btn-outline" onclick="paymentAction('${w.id}')">Review</button></td></tr>`).join('')||emptyRow(6);const pending=data.withdrawals.filter(w=>['Pending','Under review'].includes(w.status)).reduce((a,w)=>a+w.amount,0),paid=data.withdrawals.filter(w=>w.status==='Paid').reduce((a,w)=>a+w.amount,0);document.getElementById('walletStats').innerHTML=[['Pending requests',money(pending)],['Paid in sample ledger',money(paid)],['Minimum withdrawal','KES 10'],['Payment method','Safaricom M-Pesa']].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value" style="font-size:19px">${x[1]}</div><div class="stat-note">Prototype reference</div></div>`).join('')}
+function renderPoints(){document.getElementById('pointsRows').innerHTML=data.members.map(m=>`<tr><td>${esc(m.name)}<span class="sub">${esc(m.id)}</span></td><td>${m.points}</td><td>${m.stages}</td><td>${money(10+m.stages)}</td><td>${esc(m.lastUnlock)}</td><td><button class="btn btn-small btn-outline" onclick="adjustMemberPoints('${esc(m.id)}')">Adjust</button></td></tr>`).join('')||emptyRow(6);document.getElementById('pointsStats').innerHTML=[['Points in sample accounts',data.members.reduce((a,m)=>a+m.points,0)],['Starting daily limit','KES 10'],['Stage threshold','10 points'],['Unlock rule','1 stage / day']].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value" style="font-size:19px">${x[1]}</div><div class="stat-note">Policy / sample data</div></div>`).join('')}
+function renderReferrals(){document.getElementById('referralRows').innerHTML=data.referrals.map(r=>`<tr>${r.map((v,i)=>`<td>${i===5?statusPill(v):esc(v)}</td>`).join('')}</tr>`).join('')||emptyRow(7);const qualified=data.referrals.filter(r=>r[5]==='Qualified').length;document.getElementById('referralStats').innerHTML=[['Total referrals',data.referrals.length],['Qualified',qualified],['Points awarded',qualified*2],['Under review',data.referrals.filter(r=>r[5]==='Under review').length]].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value">${x[1]}</div><div class="stat-note">Illustrative sample</div></div>`).join('')}
+function renderLocations(){document.getElementById('locationRows').innerHTML=data.locations.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${statusPill('Approved')}</td><td><button class="btn btn-small btn-danger" onclick="removeLocation(${i})">Remove</button></td></tr>`).join('')||emptyRow(5);document.getElementById('suggestedRows').innerHTML=data.suggestions.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><button class="btn btn-small btn-outline" onclick="approveSuggestion(${i})">Approve</button> <button class="btn btn-small btn-danger" onclick="rejectSuggestion(${i})">Reject</button></td></tr>`).join('')||emptyRow(4)}
+function renderPotHealth(){const el=document.getElementById('potHealth');if(!el)return;el.innerHTML=data.campaigns.slice(0,5).map(c=>{const spent=Math.min(c.budget,(c.completed||0)*c.reward),remaining=Math.max(0,c.budget-spent),pct=c.budget?Math.min(100,spent/c.budget*100):0;return `<div class="pot-row"><span>${esc(c.name)}</span><strong>${money(remaining)} remaining / ${money(c.budget)}</strong></div><div class="bar"><span style="width:${pct}%"></span></div>`}).join('')||'<div class="empty">No campaigns.</div>'}
+function renderRewards(){const funded=data.campaigns.reduce((a,c)=>a+c.budget,0),spent=data.campaigns.reduce((a,c)=>a+Math.min(c.budget,(c.completed||0)*c.reward),0);document.getElementById('rewardStats').innerHTML=[['Total funded budgets',money(funded)],['Illustrative earned rewards',money(spent)],['Estimated remaining',money(funded-spent)],['Active pots',data.campaigns.filter(c=>c.status==='Live').length]].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value" style="font-size:19px">${x[1]}</div><div class="stat-note">Sample calculations only</div></div>`).join('');document.getElementById('rewardRows').innerHTML=data.campaigns.map(c=>{const spent=Math.min(c.budget,(c.completed||0)*c.reward);return `<tr><td>${esc(c.name)}</td><td>${money(c.budget)}</td><td>${money(spent)}</td><td>${money(c.budget-spent)}</td><td>${money(c.daily)}</td><td>${statusPill(c.status)}</td><td><button class="btn btn-small btn-outline" onclick="editCampaign(${c.id})">Manage</button></td></tr>`}).join('')||emptyRow(7);renderPotHealth()}
+function renderInsights(){const completed=data.campaigns.reduce((a,c)=>a+(c.completed||0),0),cap=data.campaigns.reduce((a,c)=>a+c.cap,0),budget=data.campaigns.reduce((a,c)=>a+c.budget,0);document.getElementById('insightStats').innerHTML=[['Campaigns',data.campaigns.length],['Task completions',completed.toLocaleString()],['Task capacity',cap.toLocaleString()],['Funded budget',money(budget)]].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value" style="font-size:19px">${x[1]}</div><div class="stat-note">Illustrative sample data</div></div>`).join('');document.getElementById('insightCampaignRows').innerHTML=data.campaigns.map(c=>`<tr><td>${esc(c.name)}</td><td>${Number(c.cap).toLocaleString()}</td><td>${money(c.budget)}</td><td>${statusPill(c.status)}</td></tr>`).join('')||emptyRow(4)}
+function renderLogs(){const logs=data.logs||[];document.getElementById('logRows').innerHTML=logs.map(l=>`<tr><td>${esc(l.time)}</td><td>${esc(l.admin)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${esc(l.result)}</td></tr>`).join('')||emptyRow(5);document.getElementById('logStats').innerHTML=[['Admin accounts','01'],['Actions recorded',logs.length],['Security alerts','—'],['Audit source','Browser only']].map(x=>`<div class="stat"><div class="stat-top">${x[0]}</div><div class="stat-value" style="font-size:19px">${x[1]}</div><div class="stat-note">Prototype environment</div></div>`).join('')}
+function renderAll(){renderOverview();renderCampaigns();renderAdvertisers();renderMembers();renderFraud();renderWallet();renderPoints();renderReferrals();renderLocations();renderRewards();renderInsights();renderLogs()}
+function filterTable(id,q){const t=document.getElementById(id);if(!t)return;const s=q.toLowerCase();t.querySelectorAll('tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(s)?'':'none')}
+function toggleCampaign(id){const c=data.campaigns.find(x=>x.id===id);if(!c)return;c.status=c.status==='Live'?'Paused':'Live';saveData();renderAll();logAction('Campaign status changed',c.name);toast('Campaign status updated in this browser preview.')}
+function toggleAdvertiser(id){const a=data.advertisers.find(x=>x.id===id);if(!a)return;a.status=a.status==='Approved'?'Suspended':'Approved';saveData();renderAdvertisers();logAction('Advertiser status changed',a.name);toast('Advertiser status changed in local preview.')}
+function toggleMember(id){const m=data.members.find(x=>x.id===id);if(!m)return;const action=prompt(`Account ${m.name}. Type suspend, restore, or cancel:`);if(!action||action.toLowerCase()==='cancel')return;if(action.toLowerCase()==='suspend')m.state='Suspended';else if(action.toLowerCase()==='restore')m.state='Active';else return toast('No valid action entered.');saveData();renderMembers();renderPoints();logAction('Viewer account status changed',m.id);toast('Local preview updated. No real account was restricted.')}
+function paymentAction(id){const w=data.withdrawals.find(x=>x.id===id);if(!w)return;const action=prompt(`Withdrawal ${id}: type approve, reject, review, or paid:`);if(!action)return;const a=action.toLowerCase();if(a==='approve')w.status='Approved';else if(a==='reject')w.status='Rejected';else if(a==='review')w.status='Under review';else if(a==='paid'){const ref=prompt('Enter M-Pesa transaction reference (required for preview):');if(!ref||!ref.trim())return toast('A transaction reference is required.');w.reference=ref.trim().toUpperCase();w.status='Paid'}else return toast('Action not recognised.');saveData();renderWallet();logAction('Withdrawal '+w.status,w.id+(w.reference?' · '+w.reference:''));toast('Preview status recorded only. No payment was sent.')}
+function resolveFlag(id){const f=data.fraud.find(x=>x.id===id);if(!f)return;f.state='Resolved';saveData();renderFraud();logAction('Fraud flag resolved',f.account);toast('Flag marked resolved in local preview.')}
+function reviewFlag(id){const f=data.fraud.find(x=>x.id===id);if(!f)return;f.state='Under review';const note=prompt('Add investigation note:');if(note)f.evidence=note;saveData();renderFraud();logAction('Fraud flag reviewed',f.account);toast('Review note saved locally.')}
+function adjustMemberPoints(id){const m=data.members.find(x=>x.id===id);if(!m)return;const amount=Number(prompt('Enter Discovery Points to add (whole number):'));if(!Number.isInteger(amount)||amount<=0)return toast('Enter a positive whole number.');const reason=prompt('Reason for points adjustment:');if(!reason?.trim())return toast('A reason is required.');m.points+=amount;saveData();renderPoints();renderMembers();logAction('Discovery Points awarded',`${m.id}: +${amount} points · ${reason.trim()}`);toast('Points updated in local preview only.')}
+function approveSuggestion(i){const s=data.suggestions.splice(i,1)[0];if(!s)return;data.locations.push([s[1],s[0],'Town / Area']);saveData();renderLocations();logAction('Location suggestion approved',s[0]);toast('Location added to local approved list.')}
+function rejectSuggestion(i){const s=data.suggestions.splice(i,1)[0];if(!s)return;saveData();renderLocations();logAction('Location suggestion rejected',s[0]);toast('Suggestion removed from local queue.')}
+function removeLocation(i){if(!confirm('Remove this location from the local approved list?'))return;const r=data.locations.splice(i,1)[0];saveData();renderLocations();logAction('Approved location removed',r.join(' · '))}
+function openCampaignModal(){document.getElementById('campaignForm').reset();
+                             document.getElementById('showcaseImagePreviews').innerHTML = '';
+                             document.getElementById('campaignModalTitle').textContent='Create campaign';document.getElementById('campaignModal').dataset.edit='';document.getElementById('cStatus').value='Draft';document.querySelector('input[name="campaignType"][value="Showcase"]').checked=true;document.querySelectorAll('#countyChecks input').forEach(x=>x.checked=false);updateTypeStyles();updateTargetFields();document.getElementById('campaignModal').classList.add('open')}
+function editCampaign(id){const c=data.campaigns.find(x=>x.id===id);if(!c)return;openCampaignModal();document.getElementById('campaignModalTitle').textContent='Edit campaign';document.getElementById('campaignModal').dataset.edit=id;document.getElementById('cName').value=c.name;document.getElementById('cAdvertiser').value=c.advertiser;document.getElementById('cDescription').value=c.description||'';document.querySelector(`input[name="campaignType"][value="${CSS.escape(c.type)}"]`).checked=true;document.getElementById('cBudget').value=c.budget;document.getElementById('cReward').value=c.reward;document.getElementById('cCap').value=c.cap;document.getElementById('cDaily').value=c.daily;document.getElementById('cStart').value=c.start||'';document.getElementById('cEnd').value=c.end||'';document.getElementById('cGender').value=c.gender;document.getElementById('cStatus').value=c.status;
+document.getElementById('cOrderEnabled').checked=!!c.orderEnabled;
+document.getElementById('cOrderLabel').value=c.orderLabel||'';
+document.getElementById('cOrderUrl').value=c.orderUrl||'';
+
+document.getElementById('cBookEnabled').checked=!!c.bookEnabled;
+document.getElementById('cBookLabel').value=c.bookLabel||'';
+document.getElementById('cBookUrl').value=c.bookUrl||'';
+
+document.getElementById('cLearnEnabled').checked=!!c.learnEnabled;
+document.getElementById('cLearnLabel').value=c.learnLabel||'';
+document.getElementById('cLearnUrl').value=c.learnUrl||'';
+
+document.getElementById('cYoutubeUrl').value=c.youtubeUrl||'';
+document.getElementById('cTiktokUrl').value=c.tiktokUrl||'';
+document.getElementById('cQuestion').value=c.question||'';
+document.getElementById('cAnswerA').value=c.answers?.A||'';
+document.getElementById('cAnswerB').value=c.answers?.B||'';
+document.getElementById('cAnswerC').value=c.answers?.C||'';
+document.getElementById('cAnswerD').value=c.answers?.D||'';
+document.getElementById('cCorrectAnswer').value=c.correctAnswer||'A';
+const previewBox = document.getElementById('showcaseImagePreviews');
+previewBox.innerHTML = '';
+
+(c.showcaseImages || []).forEach((imageUrl, index) => {
+  const wrapper = document.createElement('div');
+
+  const image = document.createElement('img');
+  image.src = imageUrl;
+  image.alt = 'Showcase image ' + (index + 1);
+  image.style.width = '100%';
+  image.style.height = '120px';
+  image.style.objectFit = 'cover';
+  image.style.borderRadius = '8px';
+
+  wrapper.appendChild(image);
+  previewBox.appendChild(wrapper);
+});                          
+
+const mode=c.location==='All Kenya'?'country':c.areas?'areas':'counties';
+document.getElementById('cLocationMode').value=mode;
+document.getElementById('cAreas').value=c.areas||'';
+
+if(mode==='counties'){
+  document.querySelectorAll('#countyChecks input').forEach(x=>
+    x.checked=c.location.split(', ').includes(x.value)
+  );
+}
+
+if(mode==='areas'){
+  const parts=c.location.split(' · ');
+  document.getElementById('areaCounty').value=parts[0]||'Kilifi';
+}
+
+updateTargetFields();
+updateTypeStyles();
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+function updateTypeStyles(){
+  document.querySelectorAll('.type-option').forEach(x=>
+    x.classList.toggle('selected',x.querySelector('input').checked)
+  );
+
+  const selectedType =
+    document.querySelector('input[name="campaignType"]:checked')?.value;
+
+  const showcaseSection =
+    document.getElementById('showcaseImagesSection');
+
+  if(showcaseSection){
+    showcaseSection.style.display =
+      selectedType === 'Showcase' ? 'block' : 'none';
+  }
+}
+
+document.querySelectorAll('input[name="campaignType"]').forEach(x=>
+  x.addEventListener('change',updateTypeStyles)
+);
+
+function buildCountyChecks(){
+  document.getElementById('countyChecks').innerHTML=
+    counties.map(c=>`<label><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join('');
+
+  document.getElementById('areaCounty').innerHTML=
+    counties.map(c=>`<option>${esc(c)}</option>`).join('');
+
+  document.getElementById('cAdvertiser').innerHTML=
+    '<option value="">Choose advertiser</option>'+
+    data.advertisers
+      .filter(a=>a.status==='Approved')
+      .map(a=>`<option>${esc(a.name)}</option>`)
+      .join('');
+  }
+    e.preventDefault();
+
+  const form=e.currentTarget;
+  if(!form.reportValidity())return;
+
+  const editId=document.getElementById('campaignModal').dataset.edit;
+  const mode=document.getElementById('cLocationMode').value;
+
+  let location='All Kenya',areas='';
+
+  if(mode==='counties'){
+    const chosen=[...document.querySelectorAll('#countyChecks input:checked')].map(x=>x.value);
+    if(!chosen.length)return toast('Select at least one county.');
+    location=chosen.join(', ');
+  }
+
+  if(mode==='areas'){
+    areas=document.getElementById('cAreas').value.trim();
+    if(!areas)return toast('Enter at least one town or area.');
+    location=document.getElementById('areaCounty').value+' · '+areas;
+  }
+
+  const start=document.getElementById('cStart').value;
+  const end=document.getElementById('cEnd').value;
+
+  if(start&&end&&end<start)
+    return toast('Expiry date cannot be before the start date.');
+
+  const budget=Number(document.getElementById('cBudget').value);
+  const reward=Number(document.getElementById('cReward').value);
+  const cap=Number(document.getElementById('cCap').value);
+
+  if(reward*cap>budget)
+    return toast('The task cap multiplied by reward per task exceeds the funded budget.');
+
+  
+  const type=document.querySelector('input[name="campaignType"]:checked').value;
+  let showcaseImages = [];
+
+try {
+  const existingCampaign = editId
+    ? data.campaigns.find(x => x.id === Number(editId))
+    : null;
+
+  showcaseImages = existingCampaign?.showcaseImages
+    ? [...existingCampaign.showcaseImages]
+    : [];
+
+  const imageInputs = [
+    'cShowcaseImage1',
+    'cShowcaseImage2',
+    'cShowcaseImage3',
+    'cShowcaseImage4',
+    'cShowcaseImage5'
+  ];
+
+  for (let i = 0; i < imageInputs.length; i++) {
+    const file = document.getElementById(imageInputs[i]).files[0];
+
+    if (file) {
+      showcaseImages[i] = await compressShowcaseImage(file);
+    }
+  }
+
+  showcaseImages = showcaseImages.filter(Boolean);
+
+} catch (error) {
+  return toast(error.message);
+  }
+
+  const obj={
+    name:document.getElementById('cName').value.trim(),
+    advertiser:document.getElementById('cAdvertiser').value,
+    type,
+    status:document.getElementById('cStatus').value,
+    budget,
+    reward,
+    cap,
+    daily:Number(document.getElementById('cDaily').value||0),
+    location,
+    areas,
+    gender:document.getElementById('cGender').value,
+description:document.getElementById('cDescription').value.trim(),
+
+question:document.getElementById('cQuestion').value.trim(),
+
+answers:{
+  A:document.getElementById('cAnswerA').value.trim(),
+  B:document.getElementById('cAnswerB').value.trim(),
+  C:document.getElementById('cAnswerC').value.trim(),
+  D:document.getElementById('cAnswerD').value.trim()
+},
+
+correctAnswer:document.getElementById('cCorrectAnswer').value,
+    showcaseImages,
+    // Optional Order button
+    orderEnabled:document.getElementById('cOrderEnabled').checked,
+    orderLabel:document.getElementById('cOrderLabel').value.trim(),
+    orderUrl:document.getElementById('cOrderUrl').value.trim(),
+
+    // Optional Book button
+    bookEnabled:document.getElementById('cBookEnabled').checked,
+    bookLabel:document.getElementById('cBookLabel').value.trim(),
+    bookUrl:document.getElementById('cBookUrl').value.trim(),
+
+    // Optional Learn More button
+    learnEnabled:document.getElementById('cLearnEnabled').checked,
+    learnLabel:document.getElementById('cLearnLabel').value.trim(),
+    learnUrl:document.getElementById('cLearnUrl').value.trim(),
+
+    // Optional social media videos
+    youtubeUrl:document.getElementById('cYoutubeUrl').value.trim(),
+    tiktokUrl:document.getElementById('cTiktokUrl').value.trim(),
+
+    start,
+    end,
+    duration:start&&end?start+' – '+end:'Not scheduled'
+  };
+
+  // Validate enabled button destinations
+  if(obj.orderEnabled&&!obj.orderUrl)
+    return toast('Enter a destination URL for the Order button.');
+
+  if(obj.bookEnabled&&!obj.bookUrl)
+    return toast('Enter a destination URL for the Book button.');
+
+  
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  if (user.uid !== "6vwwSeg3rNMJuMrAejmkaYBYSq92") {
+    alert("Access denied.");
+    window.location.href = "index.html";
+    return;
+  }
+
+  console.log("Viewza Admin Firebase connected.");
+});
+  </script>
+</body>
+</html>
