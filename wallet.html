@@ -791,6 +791,10 @@ async function loadWallet(){
       ...d.data()
     }));
 
+    console.log("SIGNED IN UID:", uid);
+console.log("TRANSACTIONS FOUND:", transactions.length);
+console.log("TRANSACTION DATA:", transactions);
+
     withdrawals = requestSnap.docs.map(d=>({
       id:d.id,
       ...d.data()
