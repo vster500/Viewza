@@ -791,6 +791,19 @@ async function loadWallet(){
       ...d.data()
     }));
 
+    $("pageMessage").classList.remove("hidden");
+
+pageMessage(
+  "Diagnostic: UID = " + uid +
+  " | Transactions found = " + transactions.length +
+  " | Approved cash = " +
+  transactions.filter(t =>
+    t.type === "cash_earning" &&
+    t.status === "approved"
+  ).reduce((sum,t)=>sum + Number(t.amount || 0),0),
+  "bad"
+);
+
     console.log("SIGNED IN UID:", uid);
 console.log("TRANSACTIONS FOUND:", transactions.length);
 console.log("TRANSACTION DATA:", transactions);
