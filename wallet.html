@@ -786,10 +786,19 @@ async function loadWallet(){
       ? userSnap.data()
       : null;
 
-    transactions = txSnap.docs.map(d=>({
-      id:d.id,
-      ...d.data()
-    }));
+    transactions = txSnap.docs.map(d => {
+  const data = d.data();
+
+  console.log("RAW FIRESTORE DOCUMENT:", data);
+  console.log("RAW AMOUNT:", data.amount);
+
+  return {
+    id: d.id,
+    amount: Number(data.amount),
+    type: String(data.type || "").trim(),
+    status: String(data.status || "").trim().toLowerCase()
+  };
+});
 
     $("pageMessage").classList.remove("hidden");
 
@@ -849,16 +858,14 @@ console.log("TRANSACTION DATA:", transactions);
 
     renderWallet();
 
+renderWallet();
+
 pageMessage(
-  "UID: " + currentUser.uid +
-  " | Transactions: " + transactions.length +
-  " | Transaction details: " +
-  JSON.stringify(transactions.map(t => ({
-    id: t.id,
-    amount: t.amount,
-    type: t.type,
-    status: t.status
-  }))),
+  "Transactions: " + transactions.length +
+  " | Amount: " + transactions[0]?.amount +
+  " | Type: " + transactions[0]?.type +
+  " | Status: " + transactions[0]?.status +
+  " | Calculated cash: " + getCashTotals().approvedCash,
   "bad"
 );
 
