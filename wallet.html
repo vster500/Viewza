@@ -1,307 +1,1311 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Viewza | My Wallet</title>
+<meta name="theme-color" content="#101b35">
+<title>My Wallet | Viewza</title>
 
 <style>
-:root {
-  --navy: #101b27;
-  --navy2: #172535;
-  --ivory: #f5f0e7;
-  --gold: #d6b66f;
-  --lime: #c8f169;
-  --muted: #8995a3;
+:root{
+  --navy:#101b35;
+  --navy2:#1c2d4d;
+  --gold:#e6bd65;
+  --gold2:#f4d995;
+  --paper:#f5f6fa;
+  --white:#ffffff;
+  --ink:#172033;
+  --muted:#778198;
+  --line:#e7eaf1;
+  --green:#17845b;
+  --red:#bd4545;
+  --purple:#7454bd;
+  --shadow:0 10px 30px rgba(16,27,53,.07);
 }
 
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
 }
 
-body {
-  margin: 0;
-  background: var(--ivory);
-  color: var(--navy);
-  font-family: Arial, sans-serif;
+a{
+  color:inherit;
+  text-decoration:none;
 }
 
-.header {
-  background: var(--navy);
-  color: white;
-  padding: 22px 18px;
+button,input{
+  font:inherit;
 }
 
-.header h2 {
-  margin: 0;
-  font-size: 21px;
+.topbar{
+  background:var(--navy);
+  color:white;
+  padding:15px 17px;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
 
-.header p {
-  margin: 6px 0 0;
-  color: #b7c1cc;
-  font-size: 13px;
+.topinner{
+  max-width:1050px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
 }
 
-.page {
-  max-width: 650px;
-  margin: auto;
-  padding: 20px 16px 100px;
+.brand{
+  font-size:21px;
+  font-weight:900;
 }
 
-.section-title {
-  font-size: 17px;
-  margin: 0 0 14px;
+.brand span{
+  color:var(--gold);
 }
 
-.wallet-card {
-  background: white;
-  border-radius: 15px;
-  padding: 18px;
-  box-shadow: 0 3px 14px rgba(16,27,39,0.06);
+.toplinks{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  font-size:12px;
 }
 
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  background: var(--navy);
-  padding: 13px 5px;
+.toplinks a{
+  padding:9px;
+  border-radius:9px;
+  color:#e6eaf2;
 }
 
-.bottom-nav a {
-  color: #b7c1cc;
-  text-decoration: none;
-  font-size: 12px;
-  text-align: center;
+.toplinks a.active{
+  background:#ffffff18;
+  color:var(--gold2);
 }
 
-.bottom-nav a.active {
-  color: var(--lime);
-  font-weight: bold;
+.wrap{
+  max-width:1050px;
+  margin:25px auto;
+  padding:0 15px 45px;
+}
+
+.heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+h1{
+  margin:0 0 5px;
+  color:var(--navy);
+  font-size:26px;
+}
+
+.sub{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.refresh{
+  border:1px solid var(--line);
+  background:white;
+  color:var(--navy);
+  padding:10px 13px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr;
+  gap:14px;
+}
+
+.card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+
+.balance{
+  background:linear-gradient(135deg,var(--navy),#263d65);
+  color:white;
+  border:none;
+}
+
+.eyebrow{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+.balance .eyebrow{
+  color:#c9d2e3;
+}
+
+.money{
+  font-size:34px;
+  font-weight:900;
+  margin:12px 0 5px;
+  letter-spacing:-1px;
+}
+
+.balance-note{
+  font-size:11px;
+  color:#d0d8e7;
+}
+
+.goldline{
+  width:42px;
+  height:3px;
+  background:var(--gold);
+  border-radius:5px;
+  margin-top:17px;
+}
+
+.metric{
+  font-size:25px;
+  font-weight:900;
+  color:var(--navy);
+  margin:13px 0 4px;
+}
+
+.points .metric{
+  color:var(--purple);
+}
+
+.metric small{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.metric-note{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.limitbar{
+  height:7px;
+  background:#edf0f5;
+  border-radius:20px;
+  margin:12px 0 8px;
+  overflow:hidden;
+}
+
+.limitbar span{
+  height:100%;
+  display:block;
+  width:0;
+  background:linear-gradient(90deg,var(--gold),#f4d995);
+  border-radius:20px;
+}
+
+.tiny{
+  font-size:10px;
+  color:var(--muted);
+}
+
+.section{
+  margin-top:20px;
+}
+
+.sectionhead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+h2{
+  font-size:16px;
+  color:var(--navy);
+  margin:0;
+}
+
+.lower{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.field{
+  margin:13px 0;
+}
+
+label{
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  color:#44506a;
+  margin-bottom:7px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border:1px solid #dfe4ed;
+  border-radius:10px;
+  background:#fbfcfe;
+  outline:none;
+}
+
+input:focus{
+  border-color:#c49a42;
+  box-shadow:0 0 0 3px #e6bd6525;
+}
+
+input:disabled{
+  background:#f0f2f6;
+  color:#687187;
+}
+
+.btn{
+  width:100%;
+  border:0;
+  border-radius:10px;
+  padding:13px;
+  background:var(--gold);
+  color:#201a0c;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.notice{
+  font-size:11px;
+  line-height:1.5;
+  color:#778196;
+  background:#f7f8fb;
+  border:1px solid var(--line);
+  padding:11px;
+  border-radius:10px;
+  margin-top:12px;
+}
+
+.status{
+  display:none;
+  padding:11px;
+  border-radius:10px;
+  margin:12px 0;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.status.ok{
+  display:block;
+  background:#eaf7f0;
+  color:#176b49;
+}
+
+.status.bad{
+  display:block;
+  background:#fff0f0;
+  color:#9d3030;
+}
+
+.status.info{
+  display:block;
+  background:#eef3fc;
+  color:#304d7b;
+}
+
+.list{
+  display:flex;
+  flex-direction:column;
+}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.item:last-child{
+  border-bottom:0;
+}
+
+.itemtitle{
+  font-size:12px;
+  font-weight:bold;
+  color:#27324a;
+  overflow-wrap:anywhere;
+}
+
+.itemmeta{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.amount{
+  font-size:12px;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+
+.pill{
+  display:inline-block;
+  margin-top:5px;
+  padding:4px 8px;
+  border-radius:20px;
+  background:#f0f2f6;
+  color:#667086;
+  font-size:9px;
+  font-weight:bold;
+  text-transform:capitalize;
+}
+
+.empty{
+  text-align:center;
+  padding:22px 8px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.hidden{
+  display:none!important;
+}
+
+.footer{
+  text-align:center;
+  color:#9aa2b2;
+  font-size:10px;
+  margin-top:25px;
+}
+
+@media(max-width:750px){
+  .grid{
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .balance{
+    grid-column:1/-1;
+  }
+
+  .lower{
+    grid-template-columns:1fr;
+  }
+
+  .wrap{
+    margin-top:19px;
+  }
+}
+
+@media(max-width:420px){
+  .card{
+    padding:14px;
+  }
+
+  .money{
+    font-size:30px;
+  }
+
+  .metric{
+    font-size:22px;
+  }
+
+  h1{
+    font-size:23px;
+  }
+
+  .toplinks{
+    gap:2px;
+  }
+
+  .toplinks a{
+    padding:7px 5px;
+    font-size:11px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<header class="header">
-  <h2>My Wallet</h2>
-  <p>Manage your Viewza earnings and withdrawals.</p>
+<header class="topbar">
+  <div class="topinner">
+
+    <a href="index.html" class="brand">
+      View<span>za</span>
+    </a>
+
+    <nav class="toplinks">
+      <a href="index.html">Discover</a>
+      <a href="profile.html">Profile</a>
+      <a href="wallet.html" class="active">Wallet</a>
+    </nav>
+
+  </div>
 </header>
 
-<main class="page">
+<main class="wrap">
 
-  <!-- AVAILABLE BALANCE -->
-  <section class="wallet-card">
-    <p style="margin:0;color:#8995a3;font-size:12px;">
-      AVAILABLE BALANCE
-    </p>
+  <div class="heading">
+    <div>
+      <h1>My Wallet</h1>
+      <div class="sub" id="welcomeText">
+        Your earnings and Discovery Points.
+      </div>
+    </div>
 
-    <h1 id="availableBalance"
-        style="font-size:34px;margin:10px 0;color:#101b27;">
-      KES 0.00
-    </h1>
-
-    <p style="font-size:12px;color:#8995a3;margin:0;">
-      Cash available for withdrawal.
-    </p>
-  </section>
-
-  <!-- PENDING WITHDRAWALS -->
-<section class="wallet-card" style="margin-top:12px;">
-  <p style="margin:0;color:#8995a3;font-size:12px;">
-    PENDING WITHDRAWALS
-  </p>
-
-  <h2 id="pendingWithdrawals"
-      style="font-size:25px;margin:8px 0;">
-    KES 0.00
-  </h2>
-
-    <p style="font-size:12px;color:#8995a3;margin:0;">
-    Amount currently awaiting payment.
-  </p>
-</section>
-
-<section class="wallet-card" style="margin-top:12px;">
-  <h3 class="section-title">Registered Safaricom Number</h3>
-  <p>Your Viewza withdrawals are sent only to your verified registered Safaricom number.</p>
-
-  <strong id="walletRegisteredPhone">Not available</strong>
-
-  <p style="font-size:12px;color:#8995a3;">
-    This number cannot be changed from your Wallet.
-  </p>
-</section>
-  
-  <!-- REQUEST WITHDRAWAL -->
-<section class="wallet-card" style="margin-top:12px;">
-  <h3 class="section-title">Request Withdrawal</h3>
-
-  <p style="font-size:13px;color:#8995a3;margin:0 0 15px;">
-    Withdraw your available Viewza earnings to your M-Pesa number.
-  </p>
-
-  <div style="margin-bottom:15px;">
-    <label for="withdrawAmount"
-      style="display:block;font-size:13px;font-weight:bold;margin-bottom:7px;">
-      Withdrawal Amount (KES)
-    </label>
-
-    <input type="number" id="withdrawAmount"
-  placeholder="Minimum KES 10"
-  min="10" step="1" inputmode="numeric"
-      style="width:100%;padding:13px;border:1px solid #dedbd3;
-      border-radius:9px;font-size:14px;">
+    <button class="refresh" id="refreshBtn">
+      ↻ Refresh
+    </button>
   </div>
 
-  <button type="button" id="requestWithdrawal"
-    style="width:100%;padding:14px;border:0;border-radius:10px;
-    background:#101b27;color:white;font-size:14px;font-weight:bold;">
-    Request Withdrawal
-  </button>
-  <p id="withdrawalMessage"
-   style="font-size:12px;margin:12px 0 0;line-height:1.5;">
-  </p>
-
-  <div id="withdrawalConfirmation" style="display:none;
-  margin-top:12px;padding:12px;border-radius:9px;
-  background:#eef3e8;color:#263d2b;font-size:13px;
-  line-height:1.5;">
+  <div id="pageMessage" class="status info">
+    Checking your account...
   </div>
 
-  <p style="font-size:11px;color:#8995a3;margin:12px 0 0;line-height:1.6;">
-  Minimum withdrawal: <strong>KES 10</strong>.
-  Withdrawal requests are processed manually and approved payments are sent through M-Pesa.
-  </p>
-</section>
+  <div id="walletContent" class="hidden">
 
-  <!-- WITHDRAWAL HISTORY -->
-  <section class="wallet-card" style="margin-top:12px;">
-  <h3 class="section-title">Earnings History</h3>
-  <div id="earningsHistory">
-    <p style="font-size:13px;color:#8995a3;text-align:center;
-    padding:15px 0;margin:0;">
-      No earnings recorded yet.
-    </p>
-  </div>
-  </section>
-<section class="wallet-card" style="margin-top:12px;">
-  <h3 class="section-title">Withdrawal History</h3>
+    <!-- WALLET SUMMARY -->
 
-  <div id="withdrawalHistory">
-  <div style="text-align:center;padding:18px 10px;">
-    <p style="font-size:14px;font-weight:bold;margin:0 0 6px;">
-      No withdrawal requests yet
-    </p>
-    <p style="font-size:12px;color:#8995a3;margin:0;">
-      Your withdrawal requests and payment updates will appear here.
-    </p>
-  </div>
-  </div>
-</section>
-  <!-- WITHDRAWAL INFORMATION -->
-<section class="wallet-card" style="margin-top:12px;">
-  <h3 class="section-title">How Withdrawals Work</h3>
+    <section class="grid">
 
-  <div style="font-size:13px;line-height:1.8;color:#172535;">
-    <p>1. Submit a withdrawal request using your available balance.</p>
-    <p>2. Your requested amount is temporarily reserved.</p>
-    <p>3. Viewza manually processes payments through M-Pesa.</p>
-    <p>4. Once payment is sent, your wallet is updated with the transaction reference.</p>
+      <article class="card balance">
+
+        <div class="eyebrow">Available cash</div>
+
+        <div class="money" id="availableCash">
+          KES 0.00
+        </div>
+
+        <div class="balance-note" id="cashSub">
+          Your available earnings
+        </div>
+
+        <div class="goldline"></div>
+
+      </article>
+
+      <article class="card points">
+
+        <div class="eyebrow">Discovery Points</div>
+
+        <div class="metric" id="pointsBalance">
+          0 <small>DP</small>
+        </div>
+
+        <div class="metric-note">
+          Your unified points balance
+        </div>
+
+      </article>
+
+      <article class="card">
+
+        <div class="eyebrow">Daily cash limit</div>
+
+        <div class="metric" id="dailyLimit">
+          KES 10
+        </div>
+
+        <div class="metric-note" id="dailyEarned">
+          KES 0 earned today
+        </div>
+
+        <div class="limitbar">
+          <span id="limitProgress"></span>
+        </div>
+
+        <div class="tiny" id="limitCaption">
+          0% of today's limit used
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- WITHDRAWAL SECTION -->
+
+    <section class="lower section">
+
+      <article class="card">
+
+        <div class="sectionhead">
+          <h2>Request a withdrawal</h2>
+          <span class="tiny">Minimum KES 10</span>
+        </div>
+
+        <div class="field">
+          <label for="withdrawAmount">
+            Amount (KES)
+          </label>
+
+          <input
+            id="withdrawAmount"
+            type="number"
+            min="10"
+            step="1"
+            inputmode="numeric"
+            placeholder="Enter amount">
+        </div>
+
+        <div class="field">
+          <label for="withdrawPhone">
+            Registered Safaricom number
+          </label>
+
+          <input
+            id="withdrawPhone"
+            type="tel"
+            disabled
+            placeholder="Loading phone number...">
+        </div>
+
+        <button class="btn" id="withdrawBtn">
+          Submit withdrawal request
+        </button>
+
+        <div id="withdrawMessage" class="status"></div>
+
+        <div class="notice">
+          Your withdrawal request is reviewed by Viewza.
+          Submitting a request does not mean payment has been sent.
+          Your registered phone number is used as the M-Pesa destination.
+        </div>
+
+      </article>
+
+      <article class="card">
+
+        <div class="sectionhead">
+          <h2>Withdrawal requests</h2>
+          <span class="tiny">Latest first</span>
+        </div>
+
+        <div id="withdrawalList" class="list">
+          <div class="empty">Loading requests...</div>
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- TRANSACTION HISTORY -->
+
+    <section class="card section">
+
+      <div class="sectionhead">
+        <h2>Transaction history</h2>
+        <span class="tiny">Cash ledger</span>
+      </div>
+
+      <div id="transactionList" class="list">
+        <div class="empty">Loading transactions...</div>
+      </div>
+
+      <div class="notice">
+        Only approved cash transactions count toward your cash balance.
+        Discovery Points are displayed separately.
+      </div>
+
+    </section>
+
   </div>
 
-  <div style="background:#f5f0e7;padding:12px;border-radius:9px;">
-    <p style="font-size:12px;color:#8995a3;margin:0;">
-      PROCESSING TIME
-    </p>
-    <p style="font-size:13px;margin:6px 0 0;">
-      Withdrawal requests are reviewed manually. Processing times may vary, and approved payments are sent through M-Pesa.
-    </p>
+  <div class="footer">
+    Viewza · Rewards for meaningful engagement
   </div>
-</section>
-</section>
 
 </main>
-
-<nav class="bottom-nav">
-  <a href="index.html">Discover</a>
-  <a href="wallet.html" class="active">Wallet</a>
-  <a href="profile.html">Profile</a>
-  <a href="advertise.html">Advertise</a>
-</nav>
-
-<script>
-// DISPLAY REGISTERED ACCOUNT PHONE
-const registeredInfo = JSON.parse(
-  localStorage.getItem("viewza_personal_info") || "null"
-);
-
-document.getElementById("walletRegisteredPhone").textContent =
-  registeredInfo && registeredInfo.phone
-    ? registeredInfo.phone
-    : "Not available";
-</script>
-  <script>
-// WITHDRAWAL REQUEST VALIDATION
-document.getElementById("requestWithdrawal").addEventListener("click", function () {
-  const amount = Number(document.getElementById("withdrawAmount").value);
-  const balanceText = document.getElementById("availableBalance").textContent;
-  const availableBalance = Number(balanceText.replace(/[^0-9.]/g, ""));
-  const message = document.getElementById("withdrawalMessage");
-  document.getElementById("withdrawalConfirmation").style.display = "none";
-
-  message.style.color = "#a33b32";
-
-  if (!Number.isFinite(amount) || amount < 10) {
-    message.textContent = "Minimum withdrawal amount is KES 10.";
-    return;
-  }
-
-  if (!Number.isInteger(amount)) {
-    message.textContent = "Please enter a whole number.";
-    return;
-  }
-
-  if (amount > availableBalance) {
-    message.textContent = "Insufficient available balance.";
-    return;
-  }
-
-  const registeredInfo = JSON.parse(
-  localStorage.getItem("viewza_personal_info") || "null"
-);
-
-const name = registeredInfo?.firstName || "Not provided";
-const phone = document.getElementById("walletRegisteredPhone").textContent;
-
-  if (name === "Not provided" || phone === "Not available") {
-    message.textContent = "Please complete your M-Pesa details in Profile first.";
-    return;
-  }
-
-  message.style.color = "#8995a3";
-  const confirmation = document.getElementById("withdrawalConfirmation");
-
-confirmation.style.display = "block";
-confirmation.textContent =
-  "WITHDRAWAL PREVIEW — NOT SUBMITTED\n" +
-  "Amount: KES " + amount.toFixed(2) + "\n" +
-  "Account: " + name + "\n" +
-  "M-Pesa: " + phone + "\n\n" +
-  "This is a test only. Your withdrawal has not been submitted or paid.";
-
-confirmation.style.whiteSpace = "pre-line";
-
-message.textContent = "Your details passed validation.";
-message.style.color = "#28633b";
-});
-  </script>
   
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+  addDoc,
+  serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC5CYXo3KnD22ZHBBZ53TwSdjC6U9MEYzM",
+  authDomain: "viewza-1bcf0.firebaseapp.com",
+  projectId: "viewza-1bcf0",
+  storageBucket: "viewza-1bcf0.firebasestorage.app",
+  messagingSenderId: "1035718275312",
+  appId: "1:1035718275312:web:fb93951d90e1d4d08c9235"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_UID = "6vwwSeg3rNMJuMrAejmkaYBYSq92";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+let walletData = null;
+let profileData = null;
+
+let transactions = [];
+let withdrawals = [];
+
+let submitting = false;
+
+
+/* FORMATTING */
+
+function money(value){
+  return "KES " + Number(value || 0).toLocaleString("en-KE",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function dateText(value){
+
+  if(!value) return "Date pending";
+
+  const date = value.toDate
+    ? value.toDate()
+    : new Date(value);
+
+  if(Number.isNaN(date.getTime())){
+    return "Date unavailable";
+  }
+
+  return date.toLocaleString("en-KE",{
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
+}
+
+function escapeHtml(value){
+
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+function showMessage(element,text,type="info"){
+
+  element.textContent = text;
+  element.className = "status " + type;
+}
+
+
+/* PAGE MESSAGE */
+
+function pageMessage(text,type="info"){
+
+  showMessage($("pageMessage"),text,type);
+}
+
+
+/* LOAD MEMBER WALLET */
+
+async function loadWallet(){
+
+  if(!currentUser) return;
+
+  pageMessage("Loading your wallet...");
+
+  try{
+
+    const uid = currentUser.uid;
+
+    const results = await Promise.all([
+
+      getDoc(doc(db,"wallets",uid)),
+
+      getDoc(doc(db,"users",uid)),
+
+      getDocs(query(
+        collection(db,"walletTransactions"),
+        where("userId","==",uid)
+      )),
+
+      getDocs(query(
+        collection(db,"withdrawalRequests"),
+        where("userId","==",uid)
+      ))
+
+    ]);
+
+    const walletSnap = results[0];
+    const userSnap = results[1];
+    const txSnap = results[2];
+    const requestSnap = results[3];
+
+    walletData = walletSnap.exists()
+      ? walletSnap.data()
+      : null;
+
+    profileData = userSnap.exists()
+      ? userSnap.data()
+      : null;
+
+    transactions = txSnap.docs.map(d=>({
+      id:d.id,
+      ...d.data()
+    }));
+
+    withdrawals = requestSnap.docs.map(d=>({
+      id:d.id,
+      ...d.data()
+    }));
+
+
+    if(!walletData){
+
+      $("walletContent").classList.add("hidden");
+
+      pageMessage(
+        "Your wallet has not been created yet. Please contact Viewza support.",
+        "bad"
+      );
+
+      return;
+    }
+
+
+    if(walletData.walletStatus !== "active"){
+
+      $("walletContent").classList.add("hidden");
+
+      pageMessage(
+        "Your wallet is currently unavailable. Please contact Viewza support.",
+        "bad"
+      );
+
+      return;
+    }
+
+
+    $("walletContent").classList.remove("hidden");
+
+    $("pageMessage").classList.add("hidden");
+
+    renderWallet();
+
+  }catch(error){
+
+    console.error("Wallet loading error:",error);
+
+    $("walletContent").classList.add("hidden");
+
+    pageMessage(
+      error.code === "permission-denied"
+        ? "Firestore denied access. Check your security rules and signed-in account."
+        : "Unable to load your wallet. Check your internet connection and try again.",
+      "bad"
+    );
+
+  }
+
+}
+
+
+/* CALCULATE CASH */
+
+function getCashTotals(){
+
+  /*
+    Only records explicitly marked cash_earning
+    and approved are included.
+
+    Your current test transaction has type "test",
+    so it will not be counted.
+  */
+
+  const approvedCash = transactions
+    .filter(t =>
+      t.type === "cash_earning" &&
+      t.status === "approved" &&
+      Number(t.amount) > 0
+    )
+    .reduce((sum,t)=>sum + Number(t.amount),0);
+
+
+  /*
+    Pending requests reserve cash in this display.
+    Actual secure reservation must be implemented
+    through a trusted backend before real payouts.
+  */
+
+  const reservedStatuses = [
+    "pending",
+    "approved",
+    "processing",
+    "sent",
+    "paid",
+    "completed"
+  ];
+
+  const reserved = withdrawals
+    .filter(w =>
+      reservedStatuses.includes(
+        String(w.status || "").toLowerCase()
+      )
+    )
+    .reduce((sum,w)=>sum + Number(w.amount || 0),0);
+
+
+  return {
+    approvedCash,
+    reserved,
+    available:Math.max(0,approvedCash-reserved)
+  };
+
+}
+
+
+/* DISPLAY WALLET */
+
+function renderWallet(){
+
+  const points = Number(
+    walletData.discoveryPoints ??
+    profileData?.totalDiscoveryPoints ??
+    0
+  );
+
+  const dailyLimit =
+    Number(walletData.baseDailyLimit || 0) +
+    Number(walletData.purchasedLimitBonus || 0);
+
+  const dailyEarned = Number(
+    walletData.dailyCashEarned || 0
+  );
+
+  const totals = getCashTotals();
+
+  const percent = dailyLimit > 0
+    ? Math.min(100,Math.max(0,dailyEarned/dailyLimit*100))
+    : 0;
+
+
+  $("availableCash").textContent =
+    money(totals.available);
+
+  $("cashSub").textContent =
+    money(totals.approvedCash) +
+    " approved · " +
+    money(totals.reserved) +
+    " reserved/withdrawn";
+
+
+  $("pointsBalance").innerHTML =
+    escapeHtml(points.toLocaleString("en-KE")) +
+    " <small>DP</small>";
+
+
+  $("dailyLimit").textContent =
+    money(dailyLimit).replace(".00","");
+
+
+  $("dailyEarned").textContent =
+    money(dailyEarned) + " earned today";
+
+
+  $("limitProgress").style.width =
+    percent + "%";
+
+
+  $("limitCaption").textContent =
+    percent.toFixed(0) +
+    "% of today's limit used";
+
+
+  const firstName =
+    profileData?.firstName || "member";
+
+  $("welcomeText").textContent =
+    "Welcome, " + firstName +
+    ". Your Viewza earnings and Discovery Points.";
+
+
+  const phone = String(
+    profileData?.phone || ""
+  ).trim();
+
+  $("withdrawPhone").value = phone;
+
+  $("withdrawBtn").disabled =
+    !phone || phone.length < 9;
+
+
+  renderTransactions();
+
+  renderWithdrawals();
+
+}
+
+
+/* TRANSACTION HISTORY */
+
+function renderTransactions(){
+
+  const rows = [];
+
+  transactions.forEach(t=>{
+
+    if(
+      t.type !== "cash_earning" ||
+      t.status !== "approved" ||
+      !(Number(t.amount)>0)
+    ) return;
+
+    rows.push({
+
+      title:t.description || "Campaign cash reward",
+
+      date:dateText(t.createdAt),
+
+      amount:Number(t.amount),
+
+      sign:"+"
+
+    });
+
+  });
+
+
+  withdrawals.forEach(w=>{
+
+    rows.push({
+
+      title:"M-Pesa withdrawal",
+
+      date:dateText(w.requestedAt),
+
+      amount:Number(w.amount || 0),
+
+      sign:"-"
+
+    });
+
+  });
+
+
+  $("transactionList").innerHTML = rows.length
+
+    ? rows.map(r=>`
+
+      <div class="item">
+
+        <div>
+          <div class="itemtitle">
+            ${escapeHtml(r.title)}
+          </div>
+
+          <div class="itemmeta">
+            ${escapeHtml(r.date)}
+          </div>
+        </div>
+
+        <div class="amount ${
+          r.sign === "+" ? "positive" : "negative"
+        }">
+
+          ${r.sign}${money(r.amount)}
+
+        </div>
+
+      </div>
+
+    `).join("")
+
+    : `
+      <div class="empty">
+        No approved cash transactions yet.
+        Your genuine earnings will appear here.
+      </div>
+    `;
+
+}
+
+
+/* WITHDRAWAL HISTORY */
+
+function renderWithdrawals(){
+
+  const sorted = [...withdrawals].sort((a,b)=>{
+
+    const da = a.requestedAt?.toDate
+      ? a.requestedAt.toDate().getTime()
+      : 0;
+
+    const db = b.requestedAt?.toDate
+      ? b.requestedAt.toDate().getTime()
+      : 0;
+
+    return db-da;
+
+  });
+
+
+  $("withdrawalList").innerHTML = sorted.length
+
+    ? sorted.map(w=>`
+
+      <div class="item">
+
+        <div>
+
+          <div class="itemtitle">
+            ${money(w.amount)} withdrawal
+          </div>
+
+          <div class="itemmeta">
+            ${escapeHtml(dateText(w.requestedAt))}
+          </div>
+
+          <span class="pill">
+            ${escapeHtml(w.status || "pending")}
+          </span>
+
+        </div>
+
+        <div class="amount">
+          ${escapeHtml(w.phoneNumber || "")}
+        </div>
+
+      </div>
+
+    `).join("")
+
+    : `
+      <div class="empty">
+        You have not submitted a withdrawal request.
+      </div>
+    `;
+
+}
+
+
+/* SUBMIT WITHDRAWAL REQUEST */
+
+async function submitWithdrawal(){
+
+  if(submitting || !currentUser) return;
+
+  const amount = Number(
+    $("withdrawAmount").value
+  );
+
+  const phone = String(
+    profileData?.phone || ""
+  ).trim();
+
+
+  if(!Number.isFinite(amount) || amount < 10){
+
+    showMessage(
+      $("withdrawMessage"),
+      "The minimum withdrawal is KES 10.",
+      "bad"
+    );
+
+    return;
+
+  }
+
+
+  if(!Number.isInteger(amount)){
+
+    showMessage(
+      $("withdrawMessage"),
+      "Enter a whole-number amount.",
+      "bad"
+    );
+
+    return;
+
+  }
+
+
+  if(!phone){
+
+    showMessage(
+      $("withdrawMessage"),
+      "Your registered phone number is missing from your profile.",
+      "bad"
+    );
+
+    return;
+
+  }
+
+
+  const totals = getCashTotals();
+
+
+  if(amount > totals.available){
+
+    showMessage(
+      $("withdrawMessage"),
+      "Insufficient available cash. Your current calculated balance is " +
+      money(totals.available) + ".",
+      "bad"
+    );
+
+    return;
+
+  }
+
+
+  submitting = true;
+
+  $("withdrawBtn").disabled = true;
+
+  $("withdrawBtn").textContent = "Submitting...";
+
+
+  try{
+
+    await addDoc(
+      collection(db,"withdrawalRequests"),
+      {
+
+        userId:currentUser.uid,
+
+        amount:amount,
+
+        phoneNumber:phone,
+
+        status:"pending",
+
+        requestedAt:serverTimestamp()
+
+      }
+    );
+
+
+    $("withdrawAmount").value = "";
+
+    showMessage(
+      $("withdrawMessage"),
+      "Your withdrawal request was submitted successfully. It is awaiting admin review. Payment has not yet been sent.",
+      "ok"
+    );
+
+
+    await loadWallet();
+
+
+  }catch(error){
+
+    console.error("Withdrawal error:",error);
+
+    showMessage(
+      $("withdrawMessage"),
+      error.code === "permission-denied"
+        ? "Firestore rejected the request. Check the withdrawalRequests security rules."
+        : "Unable to submit your request. Please try again.",
+      "bad"
+    );
+
+  }finally{
+
+    submitting = false;
+
+    $("withdrawBtn").textContent =
+      "Submit withdrawal request";
+
+    $("withdrawBtn").disabled =
+      !profileData?.phone;
+
+  }
+
+}
+
+
+/* BUTTONS */
+
+$("withdrawBtn").addEventListener(
+  "click",
+  submitWithdrawal
+);
+
+$("refreshBtn").addEventListener(
+  "click",
+  loadWallet
+);
+
+
+/* AUTHENTICATION */
+
+onAuthStateChanged(auth,async user=>{
+
+  currentUser = user;
+
+  if(!user){
+
+    $("walletContent").classList.add("hidden");
+
+    pageMessage(
+      "Please sign in to view your wallet. Redirecting to login...",
+      "info"
+    );
+
+    setTimeout(()=>{
+
+      window.location.href = "login.html";
+
+    },1200);
+
+    return;
+
+  }
+
+
+  await loadWallet();
+
+});
+
+</script>
 </body>
 </html>
+          
