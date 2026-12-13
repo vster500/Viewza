@@ -1270,6 +1270,26 @@ async function processWithdrawalAction(requestId, action){
   try{
 
     const batch = writeBatch(db);
+    if(action === "paid"){
+
+  const reference = updates.mpesaReference.trim().toUpperCase();
+
+  const referenceRef = doc(
+    db,
+    "mpesaPaymentReferences",
+    reference
+  );
+
+  batch.set(referenceRef,{
+    reference:reference,
+    withdrawalId:requestId,
+    userId:request.userId || "",
+    amount:Number(request.amount || 0),
+    phoneNumber:request.phoneNumber || "",
+    adminUid:currentAdmin.uid,
+    createdAt:serverTimestamp()
+  });
+  }
 
     batch.update(requestRef,updates);
 
@@ -1300,7 +1320,135 @@ async function processWithdrawalAction(requestId, action){
   }
 }
 
-  
+
+function renderBulkPayouts(records){
+
+  const approved = records.filter(w=>
+    String(w.status || "").trim().toLowerCase() === "approved"
+  );
+
+  const members = window.viewzaAdminData?.members || [];
+
+  const payouts = approved.map(w=>{
+
+    const member = members.find(m=>m.id === w.userId);
+
+    const name = member
+      ? [
+          member.firstName,
+          member.lastName
+        ].filter(Boolean).join(" ") || member.name || "Unnamed member"
+      : "Member not found";
+
+    return {
+      id:w.id,
+      name,
+      phone:String(w.phoneNumber || "").trim(),
+      amount:Number(w.amount || 0)
+    };
+  });
+
+  const total = payouts.reduce((sum,p)=>sum+p.amount,0);
+
+  const valid = payouts.filter(p=>
+    p.phone && p.amount > 0
+  );
+
+  const csvCell = value =>
+    '"' + String(value ?? "").replace(/"/g,'""') + '"';
+
+  const copyButton = document.getElementById("copyBulkPayouts");
+  const csvButton = document.getElementById("downloadBulkPayouts");
+
+  if(!document.getElementById("bulkPayoutContent")) return;
+
+  document.getElementById("bulkPayoutContent").innerHTML = `
+    <div class="grid">
+      ${statCard("Approved Recipients",payouts.length,"Awaiting payment")}
+      ${statCard("Valid Payouts",valid.length,"Ready for preparation")}
+      ${statCard("Total Payout",money(total),"Approved amounts")}
+    </div>
+
+    ${payouts.length ? `
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>M-Pesa Number</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${payouts.map(p=>`
+              <tr>
+                <td>${escapeHTML(p.name)}</td>
+                <td>${escapeHTML(p.phone || "Missing number")}</td>
+                <td>${escapeHTML(money(p.amount))}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : `
+      <p>No approved unpaid withdrawals available.</p>
+    `}
+
+    <div class="notice" style="margin-top:12px">
+      Check every recipient and amount before sending.
+      Preparing this list does not send money or change withdrawal statuses.
+    </div>
+  `;
+
+  if(copyButton){
+    copyButton.disabled = valid.length === 0;
+
+    copyButton.onclick = async ()=>{
+
+      const text = valid.map(p=>
+        p.name + " | " + p.phone + " | KES " + p.amount.toFixed(2)
+      ).join("\n");
+
+      try{
+        await navigator.clipboard.writeText(text);
+        alert("Payout list copied. Enter the recipients in My M-PESA.");
+      }catch(error){
+        alert("Copy failed. Please use the CSV export instead.");
+      }
+    };
+  }
+
+  if(csvButton){
+    csvButton.disabled = valid.length === 0;
+
+    csvButton.onclick = ()=>{
+
+      const lines = [
+        ["Member","Phone Number","Amount KES","Withdrawal ID"],
+        ...valid.map(p=>[p.name,p.phone,p.amount.toFixed(2),p.id])
+      ];
+
+      const csv = lines.map(row=>
+        row.map(csvCell).join(",")
+      ).join("\r\n");
+
+      const blob = new Blob(
+        ["\uFEFF" + csv],
+        {type:"text/csv;charset=utf-8;"}
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "viewza-approved-payouts.csv";
+      link.click();
+
+      URL.revokeObjectURL(url);
+    };
+  }
+}
+ 
 
 function renderWithdrawals(records){
 
@@ -1390,6 +1538,27 @@ function renderWithdrawals(records){
       </button>
     </div>
 
+        <div class="card" style="margin-bottom:16px">
+      <h3 class="section-title">Bulk M-Pesa Payouts</h3>
+
+      <p class="stat-note">
+        Prepare a consolidated list of approved withdrawals
+        for sending through My M-PESA.
+      </p>
+
+      <div id="bulkPayoutContent"></div>
+
+      <div class="toolbar" style="margin-top:14px">
+        <button class="btn btn-dark" id="copyBulkPayouts">
+          Copy Payout List
+        </button>
+
+        <button class="btn btn-dark" id="downloadBulkPayouts">
+          Download CSV
+        </button>
+      </div>
+    </div>
+
     <div class="card">
       <h3 class="section-title">Withdrawal Requests</h3>
 
@@ -1418,6 +1587,8 @@ function renderWithdrawals(records){
       after the actual M-Pesa payment has been completed.
     </div>
   `;
+
+  renderBulkPayouts(records);
 
   $("refreshWithdrawals").onclick = refreshWithdrawalRecords;
 
@@ -1860,3 +2031,4 @@ window.viewzaFirestore = {
 
 </body>
 </html>
+
