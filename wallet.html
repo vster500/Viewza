@@ -829,18 +829,16 @@ async function loadWallet(){
 
     renderWallet();
 
-  }catch(error){
+}catch(error){
 
-    console.error("Wallet loading error:",error);
+  console.error("Wallet loading error:", error);
 
-    $("walletContent").classList.add("hidden");
+  $("walletContent").classList.add("hidden");
 
-    pageMessage(
-      error.code === "permission-denied"
-        ? "Firestore denied access. Check your security rules and signed-in account."
-        : "Unable to load your wallet. Check your internet connection and try again.",
-      "bad"
-    );
+  pageMessage(
+    "ERROR: " + (error.code || "unknown") + " — " + error.message,
+    "bad"
+  );
 
   }
 
