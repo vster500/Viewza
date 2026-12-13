@@ -947,6 +947,8 @@ async function initializeAdminDashboard(){
     withdrawals:pendingWithdrawals.length
   });
 
+    renderWithdrawals(withdrawals);
+
   // Keep records available for the next dashboard sections
   window.viewzaAdminData = {
     members,
