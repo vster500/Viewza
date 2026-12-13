@@ -788,10 +788,17 @@ async function loadWallet(){
 
     transactions = txSnap.docs.map(d => {
   const data = d.data();
-console.log("DOCUMENT ID:", d.id);
-console.log("ALL FIRESTORE FIELDS:", Object.keys(data));
-console.log("AMOUNT VALUE:", data.amount);
-console.log("RAW DOCUMENT:", JSON.stringify(data));
+
+  return {
+    id: d.id,
+    rawData: JSON.stringify(data),
+    fieldNames: Object.keys(data).join(", "),
+    amount: data.amount,
+    type: data.type,
+    status: data.status
+  };
+});
+
   console.log("RAW FIRESTORE DOCUMENT:", data);
   console.log("RAW AMOUNT:", data.amount);
 
@@ -861,14 +868,9 @@ console.log("TRANSACTION DATA:", transactions);
 
     renderWallet();
 
-renderWallet();
-
 pageMessage(
-  "Transactions: " + transactions.length +
-  " | Amount: " + transactions[0]?.amount +
-  " | Type: " + transactions[0]?.type +
-  " | Status: " + transactions[0]?.status +
-  " | Calculated cash: " + getCashTotals().approvedCash,
+  "FIELDS: " + transactions[0]?.fieldNames +
+  " | RAW DATA: " + transactions[0]?.rawData,
   "bad"
 );
 
