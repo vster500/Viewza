@@ -790,6 +790,15 @@ async function loadWallet(){
       id: d.id,
       ...d.data()
     }));
+    console.log("WALLET TRANSACTIONS:", transactions);
+
+pageMessage(
+  "Records: " + transactions.length +
+  " | Amount: " + transactions.map(t => String(t.amount)) +
+  " | Type: " + transactions.map(t => t.type) +
+  " | Status: " + transactions.map(t => t.status),
+  "info"
+);
 
     if(!walletData){
       $("walletContent").classList.add("hidden");
