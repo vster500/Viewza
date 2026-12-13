@@ -799,7 +799,8 @@ pageMessage(
   " | Transaction details: " +
   JSON.stringify(transactions.map(t => ({
     id: t.id,
-    amount: t.amount,
+    amount: String(t.amount),
+amountType: typeof t.amount,
     type: t.type,
     status: t.status
   }))),
