@@ -1082,39 +1082,9 @@ function renderAdvertisers(records){
   `;
 }
 
+
 function renderMembers(records){
-  renderWithdrawals(withdrawals);
-  const [fraudRecords, referralRecords] = await Promise.all([
-  getCollectionRecords(adminCollections.fraud),
-  getCollectionRecords(adminCollections.referrals)
-]);
 
-window.viewzaAdminData.fraud = fraudRecords;
-window.viewzaAdminData.referrals = referralRecords;
-
-renderFraud(fraudRecords);
-renderReferrals(referralRecords);
-  const [locationRecords, logRecords] = await Promise.all([
-  getCollectionRecords(adminCollections.locations),
-  getCollectionRecords(adminCollections.logs)
-]);
-
-window.viewzaAdminData.locations = locationRecords;
-window.viewzaAdminData.logs = logRecords;
-
-renderLocations(locationRecords);
-renderActivityLogs(logRecords);
-  const [walletRecords, campaignActivities] = await Promise.all([
-  getCollectionRecords('wallets'),
-  getCollectionRecords('campaignActivity')
-]);
-
-window.viewzaAdminData.wallets = walletRecords;
-window.viewzaAdminData.campaignActivity = campaignActivities;
-
-renderDiscoveryPoints(walletRecords);
-renderInsights(campaignActivities, campaigns);
-  renderRewardPots(campaigns);
   const rows = records.map(m=>{
     const fullName = [
       m.firstName,
@@ -1173,6 +1143,7 @@ renderInsights(campaignActivities, campaigns);
     );
   });
 }
+
 
   
 // ========================================
