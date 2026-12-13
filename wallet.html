@@ -756,21 +756,16 @@ async function loadWallet(){
     const uid = currentUser.uid;
 
     const results = await Promise.all([
-
       getDoc(doc(db,"wallets",uid)),
-
       getDoc(doc(db,"users",uid)),
-
       getDocs(query(
         collection(db,"walletTransactions"),
         where("userId","==",uid)
       )),
-
       getDocs(query(
         collection(db,"withdrawalRequests"),
         where("userId","==",uid)
       ))
-
     ]);
 
     const walletSnap = results[0];
@@ -787,104 +782,52 @@ async function loadWallet(){
       : null;
 
     transactions = txSnap.docs.map(d => ({
-  id: d.id,
-  ...d.data()
-}));
-
-  return {
-    id: d.id,
-    rawData: JSON.stringify(data),
-    fieldNames: Object.keys(data).join(", "),
-    amount: data.amount,
-    type: data.type,
-    status: data.status
-  };
-});
-
-  console.log("RAW FIRESTORE DOCUMENT:", data);
-  console.log("RAW AMOUNT:", data.amount);
-
-  return {
-    id: d.id,
-    amount: Number(data.amount),
-    type: String(data.type || "").trim(),
-    status: String(data.status || "").trim().toLowerCase()
-  };
-});
-
-    $("pageMessage").classList.remove("hidden");
-
-pageMessage(
-  "UID: " + currentUser.uid +
-  " | Transactions: " + transactions.length +
-  " | Transaction details: " +
-  JSON.stringify(transactions.map(t => ({
-    id: t.id,
-    amount: String(t.amount),
-amountType: typeof t.amount,
-    type: t.type,
-    status: t.status
-  }))),
-  "bad"
-);
-
-    console.log("SIGNED IN UID:", uid);
-console.log("TRANSACTIONS FOUND:", transactions.length);
-console.log("TRANSACTION DATA:", transactions);
-
-    withdrawals = requestSnap.docs.map(d=>({
-      id:d.id,
+      id: d.id,
       ...d.data()
     }));
 
+    withdrawals = requestSnap.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
 
     if(!walletData){
-
       $("walletContent").classList.add("hidden");
-
       pageMessage(
         "Your wallet has not been created yet. Please contact Viewza support.",
         "bad"
       );
-
       return;
     }
 
-
     if(String(walletData.walletStatus || "").trim().toLowerCase() !== "active"){
-
       $("walletContent").classList.add("hidden");
-
       pageMessage(
         "Your wallet is currently unavailable. Please contact Viewza support.",
         "bad"
       );
-
       return;
     }
 
-
     $("walletContent").classList.remove("hidden");
+    $("pageMessage").classList.add("hidden");
 
-$("pageMessage").classList.add("hidden");
+    renderWallet();
 
-renderWallet();
+  }catch(error){
 
-}catch(error){
+    console.error("Wallet loading error:",error);
 
-  console.error("Wallet loading error:",error);
+    $("walletContent").classList.add("hidden");
 
-  $("walletContent").classList.add("hidden");
-
-  pageMessage(
-    error.code === "permission-denied"
-      ? "Firestore denied access. Check your security rules and signed-in account."
-      : "Unable to load your wallet. Check your internet connection and try again.",
-    "bad"
-  );
+    pageMessage(
+      error.code === "permission-denied"
+        ? "Firestore denied access. Check your security rules and signed-in account."
+        : "Unable to load your wallet. Check your internet connection and try again.",
+      "bad"
+    );
 
   }
-
 }
 
 
