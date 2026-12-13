@@ -810,7 +810,7 @@ async function loadWallet(){
     }
 
 
-    if(walletData.walletStatus !== "active"){
+    if(String(walletData.walletStatus || "").trim().toLowerCase() !== "active"){
 
       $("walletContent").classList.add("hidden");
 
