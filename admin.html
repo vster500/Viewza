@@ -694,7 +694,8 @@ import {
   orderBy,
   limit,
   serverTimestamp,
-  increment
+  increment,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1171,14 +1172,150 @@ function formatDate(value){
   }
 }
 
+
+async function processWithdrawalAction(requestId, action){
+
+  const requestRef = doc(db,"withdrawalRequests",requestId);
+
+  const records = await getCollectionRecords("withdrawalRequests");
+  const request = records.find(w=>w.id === requestId);
+
+  if(!request){
+    alert("Withdrawal request not found. Refresh and try again.");
+    return;
+  }
+
+  const status = String(request.status || "").trim().toLowerCase();
+
+  let updates = {};
+  let actionLabel = "";
+  let details = "";
+
+  if(action === "approve"){
+
+    if(status !== "pending"){
+      alert("Only pending requests can be approved.");
+      return;
+    }
+
+    if(!confirm("Approve this KES "+money(request.amount)+" withdrawal?")){
+      return;
+    }
+
+    updates = {status:"approved"};
+    actionLabel = "Withdrawal approved";
+    details = "Withdrawal request approved for processing.";
+
+  }else if(action === "paid"){
+
+    if(status !== "approved"){
+      alert("Only approved requests can be marked as paid.");
+      return;
+    }
+
+    const reference = prompt("Enter the verified M-Pesa transaction reference:");
+
+    if(!reference || !reference.trim()){
+      alert("M-Pesa reference is required.");
+      return;
+    }
+
+    if(!confirm("Confirm that KES "+money(request.amount)+
+      " was actually sent to "+request.phoneNumber+
+      " using reference "+reference.trim()+"?")){
+      return;
+    }
+
+    updates = {
+      status:"paid",
+      processedAt:serverTimestamp(),
+      mpesaReference:reference.trim()
+    };
+
+    actionLabel = "Withdrawal marked as paid";
+    details = "M-Pesa reference: "+reference.trim();
+
+  }else if(action === "reject"){
+
+    if(status !== "pending"){
+      alert("Only pending requests can be rejected.");
+      return;
+    }
+
+    const reason = prompt("Enter the reason for rejecting this withdrawal:");
+
+    if(!reason || !reason.trim()){
+      alert("A rejection reason is required.");
+      return;
+    }
+
+    if(!confirm("Reject this withdrawal request?")){
+      return;
+    }
+
+    updates = {
+      status:"rejected",
+      processedAt:serverTimestamp(),
+      adminNote:reason.trim()
+    };
+
+    actionLabel = "Withdrawal rejected";
+    details = "Reason: "+reason.trim();
+
+  }else{
+    alert("Unknown withdrawal action.");
+    return;
+  }
+
+  try{
+
+    const batch = writeBatch(db);
+
+    batch.update(requestRef,updates);
+
+    const logRef = doc(collection(db,"activityLogs"));
+
+    batch.set(logRef,{
+      adminUid:currentAdmin.uid,
+      action:actionLabel,
+      targetCollection:"withdrawalRequests",
+      targetId:requestId,
+      userId:request.userId || "",
+      amount:Number(request.amount || 0),
+      details:details,
+      createdAt:serverTimestamp()
+    });
+
+    await batch.commit();
+
+    alert(actionLabel+" successfully recorded.");
+
+    await refreshWithdrawalRecords();
+
+  }catch(error){
+
+    console.error("Withdrawal action failed:",error);
+
+    alert("Could not process this request: "+error.message);
+  }
+}
+
+  
+
 function renderWithdrawals(records){
 
   const pending = records.filter(w=>
-    String(w.status || "").toLowerCase() === "pending"
+    String(w.status || "").trim().toLowerCase() === "pending"
   );
 
   const totalPending = pending.reduce(
     (sum,w)=>sum + Number(w.amount || 0),0
+  );
+
+  const paid = records.filter(w=>
+    ["paid","sent","completed"].includes(
+      String(w.status || "").trim().toLowerCase()
+    )
   );
 
   const rows = records
@@ -1190,33 +1327,63 @@ function renderWithdrawals(records){
         ? b.requestedAt.toDate().getTime() : 0;
       return db-da;
     })
-    .map(w=>[
-      escapeHTML(w.userId || "—"),
-      escapeHTML(money(w.amount)),
-      escapeHTML(w.phoneNumber || "—"),
-      statusBadge(w.status),
-      escapeHTML(formatDate(w.requestedAt)),
-      escapeHTML(w.mpesaReference || w.paymentReference || "—")
-    ]);
+    .map(w=>{
+
+      const status = String(w.status || "").trim().toLowerCase();
+
+      let actions = "";
+
+      if(status === "pending"){
+        actions = `
+          <button class="btn btn-dark"
+            data-action="approve"
+            data-id="${escapeHTML(w.id)}">
+            Approve
+          </button>
+
+          <button class="btn btn-dark"
+            data-action="reject"
+            data-id="${escapeHTML(w.id)}">
+            Reject
+          </button>
+        `;
+      }
+
+      if(status === "approved"){
+        actions = `
+          <button class="btn btn-dark"
+            data-action="paid"
+            data-id="${escapeHTML(w.id)}">
+            Mark Paid
+          </button>
+        `;
+      }
+
+      return `
+        <tr>
+          <td>${escapeHTML(w.userId || "—")}</td>
+          <td>${escapeHTML(money(w.amount))}</td>
+          <td>${escapeHTML(w.phoneNumber || "—")}</td>
+          <td>${statusBadge(w.status)}</td>
+          <td>${escapeHTML(formatDate(w.requestedAt))}</td>
+          <td>${escapeHTML(w.mpesaReference || "—")}</td>
+          <td>${actions || "—"}</td>
+        </tr>
+      `;
+    }).join("");
 
   $("walletContent").innerHTML = `
     <div class="grid">
       ${statCard("Total Requests",records.length,"All withdrawal records")}
       ${statCard("Pending Requests",pending.length,"Awaiting review")}
       ${statCard("Pending Amount",money(totalPending),"KES awaiting review")}
-      ${statCard("Paid Requests",records.filter(w=>
-        ["sent","paid","completed"].includes(
-          String(w.status || "").toLowerCase()
-        )
-      ).length,"Recorded as paid")}
+      ${statCard("Paid Requests",paid.length,"Recorded as paid")}
     </div>
 
     <div class="toolbar">
-      <div>
-        <span class="badge badge-gold">
-          ${pending.length} awaiting review
-        </span>
-      </div>
+      <span class="badge badge-gold">
+        ${pending.length} awaiting review
+      </span>
 
       <button class="btn btn-dark" id="refreshWithdrawals">
         Refresh requests
@@ -1226,29 +1393,44 @@ function renderWithdrawals(records){
     <div class="card">
       <h3 class="section-title">Withdrawal Requests</h3>
 
-      ${renderTable(
-        [
-          "Member UID",
-          "Amount",
-          "M-Pesa Number",
-          "Status",
-          "Requested",
-          "Payment Reference"
-        ],
-        rows
-      )}
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Member UID</th>
+              <th>Amount</th>
+              <th>M-Pesa Number</th>
+              <th>Status</th>
+              <th>Requested</th>
+              <th>Payment Reference</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="7">No withdrawal requests found.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="notice" style="margin-top:15px">
-      Payment safety: approving a request does not send money.
-      Only mark a withdrawal as paid after the M-Pesa payment
-      has actually been completed and its transaction reference
-      has been verified.
+      Approving does not send money. Only mark a request as paid
+      after the actual M-Pesa payment has been completed.
     </div>
   `;
 
   $("refreshWithdrawals").onclick = refreshWithdrawalRecords;
+
+  $("walletContent").querySelectorAll("button[data-action]").forEach(button=>{
+    button.onclick = ()=>{
+      processWithdrawalAction(
+        button.dataset.id,
+        button.dataset.action
+      );
+    };
+  });
 }
+
 
 async function refreshWithdrawalRecords(){
 
@@ -1678,4 +1860,3 @@ window.viewzaFirestore = {
 
 </body>
 </html>
-
