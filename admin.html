@@ -398,7 +398,8 @@ onAuthStateChanged(auth, user => {
     return;
   }
 
-  console.log("Viewza Admin Firebase connected.");
+  document.querySelector(".status").textContent =
+  "● Firebase connected";
 });
   </script>
 </body>
