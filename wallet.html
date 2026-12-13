@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Viewza | My Wallet</title>
+
+<style>
+:root {
+  --navy: #101b27;
+  --navy2: #172535;
+  --ivory: #f5f0e7;
+  --gold: #d6b66f;
+  --lime: #c8f169;
+  --muted: #8995a3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--navy);
+  font-family: Arial, sans-serif;
+}
+
+.header {
+  background: var(--navy);
+  color: white;
+  padding: 22px 18px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: #b7c1cc;
+  font-size: 13px;
+}
+
+.page {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px 16px 100px;
+}
+
+.section-title {
+  font-size: 17px;
+  margin: 0 0 14px;
+}
+
+.wallet-card {
+  background: white;
+  border-radius: 15px;
+  padding: 18px;
+  box-shadow: 0 3px 14px rgba(16,27,39,0.06);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: var(--navy);
+  padding: 13px 5px;
+}
+
+.bottom-nav a {
+  color: #b7c1cc;
+  text-decoration: none;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bottom-nav a.active {
+  color: var(--lime);
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <h2>My Wallet</h2>
+  <p>Manage your Viewza earnings and withdrawals.</p>
+</header>
+
+<main class="page">
+
+  <!-- AVAILABLE BALANCE -->
+  <section class="wallet-card">
+    <p style="margin:0;color:#8995a3;font-size:12px;">
+      AVAILABLE BALANCE
+    </p>
+
+    <h1 id="availableBalance"
+        style="font-size:34px;margin:10px 0;color:#101b27;">
+      KES 0.00
+    </h1>
+
+    <p style="font-size:12px;color:#8995a3;margin:0;">
+      Cash available for withdrawal.
+    </p>
+  </section>
+
+  <!-- PENDING WITHDRAWALS -->
+<section class="wallet-card" style="margin-top:12px;">
+  <p style="margin:0;color:#8995a3;font-size:12px;">
+    PENDING WITHDRAWALS
+  </p>
+
+  <h2 id="pendingWithdrawals"
+      style="font-size:25px;margin:8px 0;">
+    KES 0.00
+  </h2>
+
+    <p style="font-size:12px;color:#8995a3;margin:0;">
+    Amount currently awaiting payment.
+  </p>
+</section>
+
+<section class="wallet-card" style="margin-top:12px;">
+  <h3 class="section-title">Registered Safaricom Number</h3>
+  <p>Your Viewza withdrawals are sent only to your verified registered Safaricom number.</p>
+
+  <strong id="walletRegisteredPhone">Not available</strong>
+
+  <p style="font-size:12px;color:#8995a3;">
+    This number cannot be changed from your Wallet.
+  </p>
+</section>
+  
+  <!-- REQUEST WITHDRAWAL -->
+<section class="wallet-card" style="margin-top:12px;">
+  <h3 class="section-title">Request Withdrawal</h3>
+
+  <p style="font-size:13px;color:#8995a3;margin:0 0 15px;">
+    Withdraw your available Viewza earnings to your M-Pesa number.
+  </p>
+
+  <div style="margin-bottom:15px;">
+    <label for="withdrawAmount"
+      style="display:block;font-size:13px;font-weight:bold;margin-bottom:7px;">
+      Withdrawal Amount (KES)
+    </label>
+
+    <input type="number" id="withdrawAmount"
+  placeholder="Minimum KES 10"
+  min="10" step="1" inputmode="numeric"
+      style="width:100%;padding:13px;border:1px solid #dedbd3;
+      border-radius:9px;font-size:14px;">
+  </div>
+
+  <button type="button" id="requestWithdrawal"
+    style="width:100%;padding:14px;border:0;border-radius:10px;
+    background:#101b27;color:white;font-size:14px;font-weight:bold;">
+    Request Withdrawal
+  </button>
+  <p id="withdrawalMessage"
+   style="font-size:12px;margin:12px 0 0;line-height:1.5;">
+  </p>
+
+  <div id="withdrawalConfirmation" style="display:none;
+  margin-top:12px;padding:12px;border-radius:9px;
+  background:#eef3e8;color:#263d2b;font-size:13px;
+  line-height:1.5;">
+  </div>
+
+  <p style="font-size:11px;color:#8995a3;margin:12px 0 0;line-height:1.6;">
+  Minimum withdrawal: <strong>KES 10</strong>.
+  Withdrawal requests are processed manually and approved payments are sent through M-Pesa.
+  </p>
+</section>
+
+  <!-- WITHDRAWAL HISTORY -->
+  <section class="wallet-card" style="margin-top:12px;">
+  <h3 class="section-title">Earnings History</h3>
+  <div id="earningsHistory">
+    <p style="font-size:13px;color:#8995a3;text-align:center;
+    padding:15px 0;margin:0;">
+      No earnings recorded yet.
+    </p>
+  </div>
+  </section>
+<section class="wallet-card" style="margin-top:12px;">
+  <h3 class="section-title">Withdrawal History</h3>
+
+  <div id="withdrawalHistory">
+  <div style="text-align:center;padding:18px 10px;">
+    <p style="font-size:14px;font-weight:bold;margin:0 0 6px;">
+      No withdrawal requests yet
+    </p>
+    <p style="font-size:12px;color:#8995a3;margin:0;">
+      Your withdrawal requests and payment updates will appear here.
+    </p>
+  </div>
+  </div>
+</section>
+  <!-- WITHDRAWAL INFORMATION -->
+<section class="wallet-card" style="margin-top:12px;">
+  <h3 class="section-title">How Withdrawals Work</h3>
+
+  <div style="font-size:13px;line-height:1.8;color:#172535;">
+    <p>1. Submit a withdrawal request using your available balance.</p>
+    <p>2. Your requested amount is temporarily reserved.</p>
+    <p>3. Viewza manually processes payments through M-Pesa.</p>
+    <p>4. Once payment is sent, your wallet is updated with the transaction reference.</p>
+  </div>
+
+  <div style="background:#f5f0e7;padding:12px;border-radius:9px;">
+    <p style="font-size:12px;color:#8995a3;margin:0;">
+      PROCESSING TIME
+    </p>
+    <p style="font-size:13px;margin:6px 0 0;">
+      Withdrawal requests are reviewed manually. Processing times may vary, and approved payments are sent through M-Pesa.
+    </p>
+  </div>
+</section>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html">Discover</a>
+  <a href="wallet.html" class="active">Wallet</a>
+  <a href="profile.html">Profile</a>
+  <a href="advertise.html">Advertise</a>
+</nav>
+
+<script>
+// DISPLAY REGISTERED ACCOUNT PHONE
+const registeredInfo = JSON.parse(
+  localStorage.getItem("viewza_personal_info") || "null"
+);
+
+document.getElementById("walletRegisteredPhone").textContent =
+  registeredInfo && registeredInfo.phone
+    ? registeredInfo.phone
+    : "Not available";
+</script>
+  <script>
+// WITHDRAWAL REQUEST VALIDATION
+document.getElementById("requestWithdrawal").addEventListener("click", function () {
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  const balanceText = document.getElementById("availableBalance").textContent;
+  const availableBalance = Number(balanceText.replace(/[^0-9.]/g, ""));
+  const message = document.getElementById("withdrawalMessage");
+  document.getElementById("withdrawalConfirmation").style.display = "none";
+
+  message.style.color = "#a33b32";
+
+  if (!Number.isFinite(amount) || amount < 10) {
+    message.textContent = "Minimum withdrawal amount is KES 10.";
+    return;
+  }
+
+  if (!Number.isInteger(amount)) {
+    message.textContent = "Please enter a whole number.";
+    return;
+  }
+
+  if (amount > availableBalance) {
+    message.textContent = "Insufficient available balance.";
+    return;
+  }
+
+  const registeredInfo = JSON.parse(
+  localStorage.getItem("viewza_personal_info") || "null"
+);
+
+const name = registeredInfo?.firstName || "Not provided";
+const phone = document.getElementById("walletRegisteredPhone").textContent;
+
+  if (name === "Not provided" || phone === "Not available") {
+    message.textContent = "Please complete your M-Pesa details in Profile first.";
+    return;
+  }
+
+  message.style.color = "#8995a3";
+  const confirmation = document.getElementById("withdrawalConfirmation");
+
+confirmation.style.display = "block";
+confirmation.textContent =
+  "WITHDRAWAL PREVIEW — NOT SUBMITTED\n" +
+  "Amount: KES " + amount.toFixed(2) + "\n" +
+  "Account: " + name + "\n" +
+  "M-Pesa: " + phone + "\n\n" +
+  "This is a test only. Your withdrawal has not been submitted or paid.";
+
+confirmation.style.whiteSpace = "pre-line";
+
+message.textContent = "Your details passed validation.";
+message.style.color = "#28633b";
+});
+  </script>
+  
+</body>
+</html>
