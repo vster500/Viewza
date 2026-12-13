@@ -824,12 +824,8 @@ pageMessage(
 renderWallet();
 
 $("cashSub").textContent =
-  "Records: " + transactions.length +
-  " | Amount: " + transactions.map(t =>
-    String(t.amount) + " (" + typeof t.amount + ")"
-  ).join(", ") +
-  " | Type: " + transactions.map(t => t.type).join(", ") +
-  " | Status: " + transactions.map(t => t.status).join(", ");
+  "Fields: " + Object.keys(transactions[0] || {}).join(", ") +
+  " | Raw data: " + JSON.stringify(transactions[0] || {});
   }catch(error){
 
     console.error("Wallet loading error:",error);
