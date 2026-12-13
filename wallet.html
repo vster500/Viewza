@@ -845,6 +845,15 @@ console.log("TRANSACTION DATA:", transactions);
     $("pageMessage").classList.add("hidden");
 
     renderWallet();
+    pageMessage(
+  "UID: " + currentUser.uid +
+  " | Transactions: " + transactions.length +
+  " | Approved cash: KES " +
+  transactions
+    .filter(t => t.type === "cash_earning" && t.status === "approved")
+    .reduce((sum,t) => sum + Number(t.amount || 0), 0),
+  "bad"
+);
 
 }catch(error){
 
