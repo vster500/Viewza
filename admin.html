@@ -2198,9 +2198,17 @@ await batch.commit();
 
   
 
+
 function renderAdvertisers(records){
   const rows = records.map(a => {
     const name = a.businessName || a.name || a.companyName || "Unnamed business";
+
+    const approvalButton = a.status !== "Approved"
+      ? `<button class="btn btn-gold"
+          data-approve-advertiser="${escapeHTML(a.id)}">
+          Approve
+        </button>`
+      : "";
 
     return [
       `<strong>${escapeHTML(name)}</strong>`,
@@ -2211,7 +2219,8 @@ function renderAdvertisers(records){
         a.location || "—"
       ),
       statusBadge(a.status || "Pending"),
-      `<button class="btn btn-dark"
+      `${approvalButton}
+      <button class="btn btn-dark"
         data-edit-advertiser="${escapeHTML(a.id)}">
         Edit profile
       </button>
@@ -2252,7 +2261,30 @@ function renderAdvertisers(records){
       openAdvertiserForm(button.dataset.editAdvertiser);
     });
   });
+
+  document.querySelectorAll("[data-approve-advertiser]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.approveAdvertiser;
+
+      if (!confirm("Approve this advertiser?")) return;
+
+      try {
+        await updateDoc(doc(db, "advertisers", id), {
+          status: "Approved",
+          updatedAt: serverTimestamp()
+        });
+
+        alert("Advertiser approved successfully.");
+        await initializeAdminDashboard();
+
+      } catch (error) {
+        console.error(error);
+        alert("Approval failed: " + error.message);
+      }
+    });
+  });
 }
+
 
   
 async function openAdvertiserForm(advertiserId = null){
@@ -2468,7 +2500,7 @@ async function openAdvertiserForm(advertiserId = null){
         tiktok: cleanUrl(data.tiktok),
         instagram: cleanUrl(data.instagram),
         facebook: cleanUrl(data.facebook),
-        status: data.status,
+        status: "Approved",
         updatedAt: serverTimestamp()
       };
 
