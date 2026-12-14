@@ -923,25 +923,31 @@ async function initializeAdminDashboard(){
   }
 
   // Load actual Firestore collections
-  const [
-    members,
-    campaigns,
-    advertisers,
-    withdrawals,
-    wallets,
-    campaignRewards,
-    pointTransactions,
-    referrals
-  ] = await Promise.all([
-    getCollectionRecords(adminCollections.users),
-    getCollectionRecords(adminCollections.campaigns),
-    getCollectionRecords(adminCollections.advertisers),
-    getCollectionRecords(adminCollections.withdrawals),
-    getCollectionRecords(adminCollections.wallets),
-    getCollectionRecords(adminCollections.campaignRewards),
-    getCollectionRecords(adminCollections.pointTransactions),
-    getCollectionRecords(adminCollections.referrals)
-  ]);
+const [
+  members,
+  campaigns,
+  advertisers,
+  withdrawals,
+  wallets,
+  campaignRewards,
+  pointTransactions,
+  referrals,
+  fraudRecords,
+  locations,
+  activityLogs
+] = await Promise.all([
+  getCollectionRecords(adminCollections.users),
+  getCollectionRecords(adminCollections.campaigns),
+  getCollectionRecords(adminCollections.advertisers),
+  getCollectionRecords(adminCollections.withdrawals),
+  getCollectionRecords(adminCollections.wallets),
+  getCollectionRecords(adminCollections.campaignRewards),
+  getCollectionRecords(adminCollections.pointTransactions),
+  getCollectionRecords(adminCollections.referrals),
+  getCollectionRecords(adminCollections.fraud),
+  getCollectionRecords(adminCollections.locations),
+  getCollectionRecords(adminCollections.logs)
+]);
 
   const activeCampaigns = campaigns.filter(c=>
     ["active","live","published"].includes(
@@ -984,6 +990,11 @@ async function initializeAdminDashboard(){
     withdrawals:pendingWithdrawals.length
   });
 
+  renderFraud(fraudRecords);
+  renderLocations(locations);
+  renderActivityLogs(activityLogs);
+  renderRewardPots(campaignRewards);
+  renderInsights(activityLogs, campaigns);
   renderMembers(members);
   renderAdvertisers(advertisers);
   renderCampaigns(campaigns);
@@ -1102,26 +1113,41 @@ function statusBadge(status){
   return `<span class="${cls}">${escapeHTML(value)}</span>`;
 }
 
-function renderCampaigns(records){
-  const html = records.map(c=>[
+function renderCampaigns(records) {
+  const html = records.map(c => [
     escapeHTML(c.name || c.title || "Untitled campaign"),
     escapeHTML(c.category || "—"),
     escapeHTML(c.format || c.type || "—"),
-    escapeHTML(c.location || c.targetLocation || "—"),
+    escapeHTML(
+      c.locationMode === "country"
+        ? "All Kenya"
+        : c.locationMode === "areas"
+        ? "Selected areas"
+        : c.counties?.join(", ") || c.location || "—"
+    ),
     statusBadge(c.status)
   ]);
 
   $("campaignContent").innerHTML = `
     <div class="toolbar">
       <div class="toolbar-left">
-        <span class="badge badge-purple">${records.length} campaigns</span>
+        <span class="badge badge-purple">
+          ${records.length} campaigns
+        </span>
       </div>
+
       <div class="toolbar-right">
         <input class="input" id="campaignSearch"
-          placeholder="Search campaigns..." style="width:190px">
+          placeholder="Search campaigns..."
+          style="width:190px">
+
+        <button class="btn btn-primary" id="createCampaignBtn">
+          + Create Campaign
+        </button>
       </div>
     </div>
-    <div class="card">
+
+    <div class="card" id="campaignTable">
       ${renderTable(
         ["Campaign","Category","Format","Target location","Status"],
         html
@@ -1129,30 +1155,558 @@ function renderCampaigns(records){
     </div>
   `;
 
-  $("campaignSearch").addEventListener("input",e=>{
+  $("campaignSearch").addEventListener("input", e => {
     const term = e.target.value.toLowerCase();
 
-    const filtered = records.filter(c=>
+    const filtered = records.filter(c =>
       [
-        c.name,c.title,c.category,c.format,c.type,c.location,
-        c.targetLocation,c.status
+        c.name, c.title, c.category, c.format, c.type,
+        c.location, c.targetLocation, c.status,
+        ...(c.counties || []),
+        ...(c.areas || [])
       ].join(" ").toLowerCase().includes(term)
     );
 
-    $("campaignContent").querySelector(".card").innerHTML =
-      renderTable(
-        ["Campaign","Category","Format","Target location","Status"],
-        filtered.map(c=>[
-          escapeHTML(c.name || c.title || "Untitled campaign"),
-          escapeHTML(c.category || "—"),
-          escapeHTML(c.format || c.type || "—"),
-          escapeHTML(c.location || c.targetLocation || "—"),
-          statusBadge(c.status)
-        ])
-      );
+        $("campaignTable").innerHTML = renderTable(
+      ["Campaign","Category","Format","Target location","Status"],
+      filtered.map(c => [
+        escapeHTML(c.name || c.title || "Untitled campaign"),
+        escapeHTML(c.category || "—"),
+        escapeHTML(c.format || c.type || "—"),
+        escapeHTML(c.location || c.targetLocation || "—"),
+        statusBadge(c.status)
+      ])
+    );
   });
+
+  $("createCampaignBtn").addEventListener("click", openCampaignForm);
+  }
+
+
+function openCampaignForm() {
+  const existing = document.getElementById("campaignModal");
+  if (existing) existing.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "campaignModal";
+
+  modal.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    background:rgba(0,0,0,.88);
+    overflow-y:auto;
+    padding:15px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      max-width:720px;
+      margin:15px auto;
+      background:#172535;
+      color:#f5f0e7;
+      padding:20px;
+      border-radius:14px;
+      border:1px solid #d6b66f;
+    ">
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="color:#d6b66f;margin:0">Create Campaign</h2>
+        <button type="button" id="closeCampaignModal"
+          class="btn btn-dark">✕</button>
+      </div>
+
+      <p style="color:#aab5bf;font-size:13px">
+        Configure campaign content, targeting and rewards.
+      </p>
+
+      <form id="campaignCreateForm">
+
+        <h3>1. Campaign Details</h3>
+
+        <label>Campaign Title *</label>
+        <input class="input" id="cTitle" required
+          placeholder="Enter campaign title">
+
+        <br><br>
+
+        <label>Description *</label>
+        <textarea class="input" id="cDescription"
+          rows="3" required
+          placeholder="Describe this campaign"></textarea>
+
+        <br><br>
+
+        <label>Campaign Category *</label>
+        <select class="input" id="cCategory" required>
+          <option value="">Select category</option>
+          <option>Business</option>
+          <option>Education</option>
+          <option>Music</option>
+          <option>Health</option>
+          <option>Public Notice</option>
+          <option>Content</option>
+          <option>Services &amp; Professionals</option>
+        </select>
+
+        <br><br>
+
+        <label>Campaign Format *</label>
+        <select class="input" id="cFormat" required>
+          <option value="">Select format</option>
+          <option>Showcase</option>
+          <option>Social Discovery</option>
+          <option>Video Spotlight</option>
+        </select>
+
+        <br><br>
+
+        <div id="campaignFormatFields"></div>
+
+        <hr style="border-color:#34445c;margin:25px 0">
+
+        <h3>2. Campaign Targeting</h3>
+
+        <label>Target Location *</label>
+        <select class="input" id="cLocationMode" required>
+          <option value="country">All Kenya</option>
+          <option value="counties">Selected Counties</option>
+          <option value="areas">Specific Towns / Areas</option>
+        </select>
+
+        <br><br>
+
+        <div id="cCountyFields" style="display:none">
+          <label>Counties</label>
+          <input class="input" id="cCounties"
+            placeholder="Example: Kilifi, Mombasa, Nairobi">
+        </div>
+
+        <div id="cAreaFields" style="display:none">
+          <label>Specific Areas</label>
+          <input class="input" id="cAreas"
+            placeholder="Example: Kilifi:Vipingo, Mombasa:Likoni">
+          <small style="color:#aab5bf">
+            Enter each as County:Town, separated by commas.
+          </small>
+        </div>
+
+        <br>
+
+        <label>Gender Targeting</label>
+        <select class="input" id="cGender">
+          <option>All</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+
+        <hr style="border-color:#34445c;margin:25px 0">
+
+        <h3>3. Reward Settings</h3>
+
+        <label>Reward Type *</label>
+        <select class="input" id="cRewardType" required>
+          <option value="cash">Cash (KES)</option>
+          <option value="points">Discovery Points</option>
+        </select>
+
+        <br><br>
+
+        <label>Reward Per Completed Campaign (KES / DP) *</label>
+        <input class="input" id="cRewardAmount"
+          type="number" min="0.1" step="0.1" required
+          placeholder="Example: 2">
+
+        <br><br>
+
+        <label>Total Campaign Budget (KES) *</label>
+        <input class="input" id="cBudget"
+          type="number" min="1" step="1" required
+          placeholder="Example: 1000">
+
+        <br><br>
+
+        <label>Daily Completion Limit</label>
+        <input class="input" id="cDailyLimit"
+          type="number" min="0" step="1" value="50">
+
+        <br><br>
+
+        <label>Maximum Campaign Completions</label>
+        <input class="input" id="cCompletionCap"
+          type="number" min="0" step="1" value="500">
+
+        <hr style="border-color:#34445c;margin:25px 0">
+
+        <h3>4. Campaign Schedule</h3>
+
+        <label>Start Date and Time *</label>
+        <input class="input" id="cStartDate"
+          type="datetime-local" required>
+
+        <br><br>
+
+        <label>End Date and Time *</label>
+        <input class="input" id="cEndDate"
+          type="datetime-local" required>
+
+        <div class="notice" style="margin-top:18px">
+          Publishing makes the campaign visible to eligible viewers.
+          Saving as draft keeps it unpublished.
+        </div>
+
+        <div style="
+          display:flex;
+          flex-wrap:wrap;
+          gap:10px;
+          margin-top:22px;
+        ">
+          <button type="button" class="btn btn-dark"
+            id="saveCampaignDraft">
+            Save Draft
+          </button>
+
+          <button type="submit" class="btn btn-gold"
+            id="publishCampaign">
+            Publish Campaign
+          </button>
+
+          <button type="button" class="btn btn-danger"
+            id="cancelCampaign">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const close = () => modal.remove();
+
+  document.getElementById("closeCampaignModal").onclick = close;
+  document.getElementById("cancelCampaign").onclick = close;
+
+  const locationMode = document.getElementById("cLocationMode");
+
+  locationMode.addEventListener("change", () => {
+    document.getElementById("cCountyFields").style.display =
+      locationMode.value === "counties" ? "block" : "none";
+
+    document.getElementById("cAreaFields").style.display =
+      locationMode.value === "areas" ? "block" : "none";
+  });
+
+  const format = document.getElementById("cFormat");
+  const formatFields = document.getElementById("campaignFormatFields");
+
+  function renderFormatFields() {
+    const selected = format.value;
+
+    if (selected === "Showcase") {
+      formatFields.innerHTML = `
+        <h3>Showcase Content</h3>
+
+        <label>Image URL *</label>
+        <input class="input" id="cImageUrl"
+          type="url" placeholder="https://example.com/image.jpg">
+
+        <br><br>
+
+        <label>Product / Service Price</label>
+        <input class="input" id="cPrice"
+          placeholder="Example: KES 2,500 or Contact for price">
+
+        <br><br>
+
+        <label>WhatsApp / Order Link</label>
+        <input class="input" id="cOrderUrl"
+          type="url" placeholder="https://wa.me/...">
+      `;
+    } else if (
+      selected === "Social Discovery" ||
+      selected === "Video Spotlight"
+    ) {
+      formatFields.innerHTML = `
+        <h3>${selected} Content</h3>
+
+        <label>Social Media / Video URL *</label>
+        <input class="input" id="cExternalUrl"
+          type="url" placeholder="https://...">
+
+        <br><br>
+
+        <label>Preview Image URL (optional)</label>
+        <input class="input" id="cImageUrl"
+          type="url" placeholder="https://example.com/image.jpg">
+      `;
+    } else {
+      formatFields.innerHTML = "";
+    }
+
+    formatFields.innerHTML += `
+      <hr style="border-color:#34445c;margin:22px 0">
+
+      <h3>Optional Campaign Question</h3>
+
+      <label>Question</label>
+      <input class="input" id="cQuestion"
+        placeholder="Enter a question about this campaign">
+
+      <br><br>
+
+      <label>Answer A</label>
+      <input class="input" id="cAnswerA">
+
+      <br><br>
+
+      <label>Answer B</label>
+      <input class="input" id="cAnswerB">
+
+      <br><br>
+
+      <label>Answer C</label>
+      <input class="input" id="cAnswerC">
+
+      <br><br>
+
+      <label>Answer D</label>
+      <input class="input" id="cAnswerD">
+
+      <br><br>
+
+      <label>Correct Answer</label>
+      <select class="input" id="cCorrectAnswer">
+        <option value="">No question / no correct answer</option>
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+      </select>
+    `;
+  }
+
+  format.addEventListener("change", renderFormatFields);
+
+  const getValue = id =>
+    document.getElementById(id)?.value.trim() || "";
+
+  async function saveCampaign(status) {
+    if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+      alert("Administrator authorization required.");
+      return;
+    }
+
+    const title = getValue("cTitle");
+    const description = getValue("cDescription");
+    const category = getValue("cCategory");
+    const campaignFormat = getValue("cFormat");
+
+    const startValue = getValue("cStartDate");
+    const endValue = getValue("cEndDate");
+
+    if (!title || !description || !category || !campaignFormat) {
+      alert("Complete all required campaign details.");
+      return;
+    }
+
+    if (!startValue || !endValue) {
+      alert("Select both campaign dates.");
+      return;
+    }
+
+    const startDate = new Date(startValue);
+    const endDate = new Date(endValue);
+
+    if (
+      isNaN(startDate.getTime()) ||
+      isNaN(endDate.getTime()) ||
+      endDate <= startDate
+    ) {
+      alert("The end date must be later than the start date.");
+      return;
+    }
+
+    const imageUrl = getValue("cImageUrl");
+    const externalUrl = getValue("cExternalUrl");
+
+    if (campaignFormat === "Showcase" && !imageUrl) {
+      alert("A Showcase campaign requires an image URL.");
+      return;
+    }
+
+    if (
+      ["Social Discovery", "Video Spotlight"].includes(campaignFormat) &&
+      !externalUrl
+    ) {
+      alert("This campaign format requires a social media or video URL.");
+      return;
+    }
+
+    const rewardType = getValue("cRewardType");
+    const rewardAmount = Number(getValue("cRewardAmount"));
+    const budget = Number(getValue("cBudget"));
+    const dailyLimit = Number(getValue("cDailyLimit"));
+    const completionCap = Number(getValue("cCompletionCap"));
+
+    if (
+      !Number.isFinite(rewardAmount) ||
+      rewardAmount <= 0 ||
+      !Number.isFinite(budget) ||
+      budget <= 0
+    ) {
+      alert("Enter a valid reward amount and campaign budget.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(dailyLimit) ||
+      dailyLimit < 0 ||
+      !Number.isInteger(completionCap) ||
+      completionCap < 0
+    ) {
+      alert("Daily limit and completion cap must be whole numbers.");
+      return;
+    }
+
+    if (
+      rewardType === "points" &&
+      Math.abs(rewardAmount * 10 - Math.round(rewardAmount * 10)) > 0.000001
+    ) {
+      alert("Discovery Points rewards must use 0.1 DP increments.");
+      return;
+    }
+
+    const locationMode = getValue("cLocationMode");
+
+    const counties = locationMode === "counties"
+      ? getValue("cCounties").split(",").map(x => x.trim()).filter(Boolean)
+      : [];
+
+    const areas = locationMode === "areas"
+      ? getValue("cAreas").split(",").map(item => {
+          const parts = item.split(":");
+          return {
+            county: (parts[0] || "").trim(),
+            name: (parts.slice(1).join(":") || "").trim()
+          };
+        }).filter(area => area.county && area.name)
+      : [];
+
+    if (locationMode === "counties" && counties.length === 0) {
+      alert("Enter at least one target county.");
+      return;
+    }
+
+    if (locationMode === "areas" && areas.length === 0) {
+      alert("Enter at least one area in County:Town format.");
+      return;
+    }
+
+    const question = getValue("cQuestion");
+    const correctAnswer = getValue("cCorrectAnswer");
+
+    const answers = {
+      A: getValue("cAnswerA"),
+      B: getValue("cAnswerB"),
+      C: getValue("cAnswerC"),
+      D: getValue("cAnswerD")
+    };
+
+    if (question) {
+      if (Object.values(answers).some(answer => !answer) || !correctAnswer) {
+        alert("Complete all four answers and select the correct answer.");
+        return;
+      }
+    }
+
+    const campaignData = {
+      title,
+      name: title,
+      description,
+      category,
+      format: campaignFormat,
+
+      imageUrl,
+      imageUrls: imageUrl ? [imageUrl] : [],
+      externalUrl,
+      price: getValue("cPrice"),
+      orderUrl: getValue("cOrderUrl"),
+
+      question,
+      answers,
+      correctAnswer,
+
+      locationMode,
+      location: locationMode === "country"
+        ? "All Kenya"
+        : locationMode === "areas"
+        ? "Selected areas"
+        : counties.join(", "),
+      counties,
+      areas,
+      gender: getValue("cGender"),
+
+      rewardType,
+      rewardAmount,
+      budget,
+      spent: 0,
+      dailyLimit,
+      completionCap,
+
+      startDate,
+      endDate,
+      status,
+
+      advertiserId: "",
+      createdBy: currentAdmin.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+
+    const buttons = [
+      document.getElementById("saveCampaignDraft"),
+      document.getElementById("publishCampaign")
+    ];
+
+    buttons.forEach(button => button.disabled = true);
+
+    try {
+      await addDoc(
+        collection(db, adminCollections.campaigns),
+        campaignData
+      );
+
+      alert(
+        status === "Active"
+          ? "Campaign published successfully."
+          : "Campaign draft saved successfully."
+      );
+
+      close();
+      await initializeAdminDashboard();
+
+    } catch (error) {
+      console.error("Campaign save failed:", error);
+      alert("Could not save campaign: " + error.message);
+
+      buttons.forEach(button => button.disabled = false);
+    }
+  }
+
+  document.getElementById("campaignCreateForm")
+    .addEventListener("submit", event => {
+      event.preventDefault();
+      saveCampaign("Active");
+    });
+
+  document.getElementById("saveCampaignDraft").onclick = () => {
+    saveCampaign("Draft");
+  };
 }
 
+  
 function renderAdvertisers(records){
   const rows = records.map(a=>[
     escapeHTML(a.businessName || a.name || a.companyName || "Unnamed business"),
@@ -2393,7 +2947,7 @@ function renderInsights(activities,campaigns){
 
 function renderRewardPots(records){
 
-  const target = $('rewardPotsContent');
+  const target = $('potsContent');
   if(!target) return;
 
   const total = records.length;
