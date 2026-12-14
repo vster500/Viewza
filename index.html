@@ -1093,7 +1093,7 @@ ${renderCampaignGallery(campaign)}
 
         <div class="campaign-answer-options">
           ${
-            (campaign.answers || []).map((answer, index) => `
+            (Array.isArray(campaign.answers) ? campaign.answers : []).map((answer, index) => `
   <button
     type="button"
     class="campaign-answer-option"
