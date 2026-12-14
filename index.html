@@ -714,10 +714,6 @@ transform: translateY(2px);
 
 </main>
 
-  <div class="demo-notice">
-    Prototype preview only. Rewards shown here are examples and are not credited to a wallet.
-  </div>
-
 </div>
 <script type="module">
 import { auth, db } from "./firebase.js";
@@ -744,7 +740,6 @@ function escapeHTML(value) {
   }
   async function loadCampaigns(user) {
   const feed = document.getElementById("campaignFeed");
-
   if (!feed) return;
 
   feed.innerHTML = `
@@ -752,10 +747,11 @@ function escapeHTML(value) {
   `;
 
   try {
-    let campaignsQuery;
+    let memberCounty = "";
+    let memberTown = "";
 
+    // Get the member's saved location
     if (user) {
-      // Read the logged-in member's saved location
       const profileRef = doc(db, "users", user.uid);
       const profileSnap = await getDoc(profileRef);
 
@@ -765,32 +761,94 @@ function escapeHTML(value) {
       }
 
       const profile = profileSnap.data();
-      const county = profile.county || "";
-      const town = profile.townArea || "";
+      memberCounty = String(profile.county || "").trim();
+      memberTown = String(profile.townArea || "").trim();
 
-      if (!county) {
-        feed.innerHTML = "<p>Please update your saved location in your profile.</p>";
+      if (!memberCounty) {
+        feed.innerHTML =
+          "<p>Please update your saved location in your profile.</p>";
         return;
       }
-
-      // Active campaigns targeted to the member's county
-      campaignsQuery = query(
-        collection(db, "campaigns"),
-        where("status", "==", "Active"),
-        where("location", "in", ["All Kenya", county])
-      );
-
-    } else {
-      // Guests can browse campaigns across Kenya
-      campaignsQuery = query(
-        collection(db, "campaigns"),
-        where("status", "==", "Active")
-      );
     }
+
+    // Load all active campaigns
+    const campaignsQuery = query(
+      collection(db, "campaigns"),
+      where("status", "==", "Active")
+    );
 
     const snapshot = await getDocs(campaignsQuery);
 
-    if (snapshot.empty) {
+    let campaigns = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    // Apply location targeting for signed-in members
+    if (user) {
+      campaigns = campaigns.filter(campaign => {
+        const mode = String(campaign.locationMode || "").trim();
+        const location = String(campaign.location || "").trim();
+
+        const counties = Array.isArray(campaign.counties)
+          ? campaign.counties.map(x => String(x).trim())
+          : [];
+
+        const areas = Array.isArray(campaign.areas)
+          ? campaign.areas
+          : [];
+
+        // All Kenya campaigns
+        if (
+          mode === "country" ||
+          location === "All Kenya"
+        ) {
+          return true;
+        }
+
+        // Selected counties
+        if (mode === "counties") {
+          return counties.includes(memberCounty);
+        }
+
+        // Selected towns and areas
+        if (mode === "areas") {
+          return areas.some(area => {
+            if (typeof area === "object" && area !== null) {
+              return (
+                String(area.county || "").trim() === memberCounty &&
+                String(area.name || "").trim() === memberTown
+              );
+            }
+
+            return (
+              location === memberCounty &&
+              String(area).trim() === memberTown
+            );
+          });
+        }
+
+        // Support older campaign records
+        const legacyAreas = areas.map(area =>
+          typeof area === "object" && area !== null
+            ? String(area.name || "").trim()
+            : String(area).trim()
+        );
+
+        if (legacyAreas.length > 0) {
+          return (
+            location === memberCounty &&
+            legacyAreas.includes(memberTown)
+          );
+        }
+
+        return location === memberCounty ||
+          counties.includes(memberCounty);
+      });
+    }
+
+    // No matching campaigns
+    if (campaigns.length === 0) {
       feed.innerHTML = `
         <div class="feed-empty">
           <h3>Waiting for advertisers...</h3>
@@ -800,34 +858,39 @@ function escapeHTML(value) {
       return;
     }
 
-    const campaigns = snapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
-
+    // Randomize campaign order
     campaigns.sort(() => Math.random() - 0.5);
 
     feed.innerHTML = campaigns.map(campaign => `
       <article class="campaign-card">
         <div class="card-top">
           <span class="reward-pot">Sponsored</span>
-          <span class="sponsored">${campaign.category || "Campaign"}</span>
+          <span class="sponsored">
+            ${escapeHTML(campaign.category || "Campaign")}
+          </span>
         </div>
 
         <div class="campaign-content">
-          <h3>${escapeHTML(campaign.title || campaign.name || "Untitled campaign")}</h3>
+          <h3>${escapeHTML(
+            campaign.title || campaign.name || "Untitled campaign"
+          )}</h3>
           <p>${escapeHTML(campaign.description || "")}</p>
         </div>
 
         <div class="card-footer">
-          <span>${escapeHTML(campaign.format || campaign.type || "")}</span>
-          <span>${escapeHTML(campaign.location || "")}</span>
+          <span>${escapeHTML(
+            campaign.format || campaign.type || ""
+          )}</span>
+          <span>${escapeHTML(
+            campaign.location || "All Kenya"
+          )}</span>
         </div>
       </article>
     `).join("");
 
   } catch (error) {
     console.error("Campaign loading error:", error);
+
     feed.innerHTML = `
       <p>Unable to load campaigns. Please refresh and try again.</p>
     `;
