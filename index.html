@@ -164,6 +164,33 @@ body {
   box-shadow: 0 8px 25px rgba(0,0,0,.2);
 }
 
+  .campaign-gallery {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #101820;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.campaign-gallery img {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.campaign-gallery [data-gallery-count] {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: rgba(0,0,0,.7);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
 .card-top {
   display: flex;
   align-items: center;
@@ -173,10 +200,17 @@ body {
 }
 
 .reward-pot {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(200,241,105,.12);
+  border: 1px solid rgba(200,241,105,.25);
+  border-radius: 20px;
+  padding: 6px 10px;
   font-size: 11px;
   color: var(--lime);
   font-weight: bold;
-}
+  white-space: nowrap;
+  }
 
 .sponsored {
   font-size: 9px;
@@ -208,6 +242,96 @@ body {
 
 .business-info { min-width: 0; }
 
+  .campaign-advertiser {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.campaign-advertiser strong {
+  color: var(--ivory);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+  .campaign-actions {
+  display: flex;
+  gap: 9px;
+  padding: 0 14px 13px;
+}
+
+.campaign-action-btn {
+  flex: 1;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 11px 8px;
+  border-radius: 8px;
+  background: #174d38;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.campaign-action-btn:first-child {
+  background: #263849;
+  color: var(--lime);
+}
+
+.campaign-action-btn:active {
+  transform: scale(.98);
+}
+
+  .campaign-task {
+  margin-top: 14px;
+  padding: 13px;
+  background: #172535;
+  border: 1px solid rgba(200,241,105,.2);
+  border-radius: 10px;
+}
+
+.campaign-task h4 {
+  color: var(--lime);
+  font-size: 12px;
+  margin: 0 0 9px;
+}
+
+.campaign-task p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.campaign-answer-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campaign-answer-option {
+  width: 100%;
+  padding: 11px;
+  text-align: left;
+  color: var(--ivory);
+  background: #203346;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.campaign-answer-option.selected {
+  border-color: var(--lime);
+  background: #263d35;
+}
+
+.campaign-answer-option:active {
+  transform: scale(.99);
+  }
+  
 .business-info strong {
   display: block;
   font-size: 13px;
@@ -698,6 +822,7 @@ transform: translateY(2px);
     font-size: 12px;
   }
 }
+
 </style>
 
 
@@ -750,7 +875,7 @@ function renderCampaignGallery(campaign) {
   if (images.length === 0) return "";
 
   return `
-    <div data-gallery style="
+    <div class="campaign-gallery" data-gallery style="
       position:relative;
       width:100%;
       overflow:hidden;
@@ -918,23 +1043,96 @@ function renderCampaignGallery(campaign) {
     // Randomize campaign order
     campaigns.sort(() => Math.random() - 0.5);
 
-    feed.innerHTML = campaigns.map(campaign => `
-      <article class="campaign-card">
+    feed.innerHTML = campaigns.map(campaign => {
+  const rewardLabel = campaign.rewardType === "points"
+    ? "0.1 DP"
+    : `KES ${Number(campaign.rewardAmount || 0).toLocaleString()}`;
+      const orderUrl = String(campaign.orderUrl || "").trim();
+const externalUrl = String(campaign.externalUrl || "").trim();
+
+const safeOrderUrl = orderUrl.startsWith("https://")
+  ? orderUrl
+  : "";
+
+const safeExternalUrl = externalUrl.startsWith("https://")
+  ? externalUrl
+  : "";
+
+  return `
+      <article
+  class="campaign-card"
+  data-campaign-id="${escapeHTML(campaign.id)}">
         <div class="card-top">
-          <span class="reward-pot">Sponsored</span>
+        
+         <span class="reward-pot">${rewardLabel} reward</span>
           <span class="sponsored">
             ${escapeHTML(campaign.category || "Campaign")}
           </span>
         </div>
 
-        ${renderCampaignGallery(campaign)}
-        <div class="campaign-content">
-          <h3>${escapeHTML(
-            campaign.title || campaign.name || "Untitled campaign"
-          )}</h3>
+        <div class="campaign-advertiser">
+  <strong>${escapeHTML(
+    campaign.advertiserName || campaign.businessName || "Verified advertiser"
+  )}</strong>
+</div>
+
+${renderCampaignGallery(campaign)}
+
+<div class="campaign-content">
+
+  <h3>${escapeHTML(
+    campaign.title || campaign.name || "Untitled campaign"
+  )}</h3>
           <p>${escapeHTML(campaign.description || "")}</p>
+          ${
+  campaign.question
+    ? `
+      <div class="campaign-task">
+        <h4>Answer this question</h4>
+        <p>${escapeHTML(campaign.question)}</p>
+
+        <div class="campaign-answer-options">
+          ${
+            (campaign.answers || []).map((answer, index) => `
+  <button
+    type="button"
+    class="campaign-answer-option"
+    onclick="selectCampaignAnswer(this, '${campaign.id}', ${index})">
+    <strong>${String.fromCharCode(65 + index)}.</strong>
+    ${escapeHTML(answer)}
+  </button>
+`).join("")
+          }
+        </div>
+      </div>
+    `
+    : ""
+  }
         </div>
 
+        <div class="campaign-actions">
+  ${
+    safeExternalUrl
+      ? `<a href="${escapeHTML(safeExternalUrl)}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="campaign-action-btn">
+           View Content
+         </a>`
+      : ""
+  }
+
+  ${
+    safeOrderUrl
+      ? `<a href="${escapeHTML(safeOrderUrl)}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="campaign-action-btn">
+           Order / Enquire
+         </a>`
+      : ""
+  }
+</div>
         <div class="card-footer">
           <span>${escapeHTML(
             campaign.format || campaign.type || ""
@@ -945,8 +1143,9 @@ function renderCampaignGallery(campaign) {
   "All Kenya"
 )}</span>
         </div>
-      </article>
-    `).join("");
+            </article>
+    `;
+}).join("");
 
   feed.querySelectorAll("[data-gallery-track]").forEach(track => {
   const gallery = track.closest("[data-gallery]");
@@ -972,6 +1171,25 @@ function renderCampaignGallery(campaign) {
     `;
   }
   }
+
+  window.selectCampaignAnswer = function(button, campaignId, answerIndex) {
+  const answerGroup = button.closest(".campaign-answer-options");
+
+  if (!answerGroup) return;
+
+  // Clear the previous selection
+  answerGroup.querySelectorAll(".campaign-answer-option").forEach(option => {
+    option.classList.remove("selected");
+  });
+
+  // Highlight the selected answer
+  button.classList.add("selected");
+
+  // Remember the selection for this campaign
+  answerGroup.dataset.campaignId = campaignId;
+  answerGroup.dataset.selectedAnswer = answerIndex;
+};
+  
 document.addEventListener("DOMContentLoaded", function () {
     const guestHeaderActions = document.getElementById("guestHeaderActions");
 
