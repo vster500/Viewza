@@ -697,6 +697,7 @@ import {
   serverTimestamp,
   increment,
   writeBatch,
+  deleteField,
   runTransaction
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -899,6 +900,87 @@ function renderOverview(stats){
 }
 
 
+
+async function migrateCampaignAnswers() {
+  if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+    throw new Error("Administrator authorization required.");
+  }
+
+  const snapshot = await getDocs(
+    collection(db, adminCollections.campaigns)
+  );
+
+  let migrated = 0;
+  let skipped = 0;
+
+  for (const campaignDoc of snapshot.docs) {
+    const campaign = campaignDoc.data();
+
+    if (
+      !Object.prototype.hasOwnProperty.call(
+        campaign,
+        "correctAnswer"
+      )
+    ) {
+      skipped++;
+      continue;
+    }
+
+    const answer = campaign.correctAnswer;
+
+    if (
+      answer === null ||
+      answer === undefined ||
+      String(answer).trim() === ""
+    ) {
+      console.warn(
+        "Campaign has an empty correct answer:",
+        campaignDoc.id
+      );
+      skipped++;
+      continue;
+    }
+
+    const answerRef = doc(
+      db,
+      "campaignAnswers",
+      campaignDoc.id
+    );
+
+    const existingAnswer = await getDoc(answerRef);
+
+    const batch = writeBatch(db);
+
+    // Preserve an answer already migrated.
+    if (!existingAnswer.exists()) {
+      batch.set(answerRef, {
+        campaignId: campaignDoc.id,
+        correctAnswer: answer,
+        createdBy: ADMIN_UID,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    // Remove the exposed answer from the public campaign.
+    batch.update(campaignDoc.ref, {
+      correctAnswer: deleteField(),
+      updatedAt: serverTimestamp()
+    });
+
+    await batch.commit();
+    migrated++;
+  }
+
+  alert(
+    "Answer migration finished.\n" +
+    "Processed: " + migrated +
+    "\nSkipped: " + skipped
+  );
+
+  return { migrated, skipped };
+}
+
+window.migrateCampaignAnswers = migrateCampaignAnswers;
 
 
 async function initializeAdminDashboard(){
@@ -1210,6 +1292,9 @@ function renderCampaigns(records) {
         <button class="btn btn-primary" id="createCampaignBtn">
           + Create Campaign
         </button>
+        <button class="btn btn-dark" id="migrateAnswersBtn">
+  Migrate Private Answers
+</button>
       </div>
     </div>
 
@@ -1236,6 +1321,18 @@ function renderCampaigns(records) {
   });
 
   $("createCampaignBtn").addEventListener("click", openCampaignForm);
+  $("migrateAnswersBtn").addEventListener("click", async () => {
+  if (!confirm(
+    "Migrate existing campaign answers and remove them from public campaign records?"
+  )) return;
+
+  try {
+    await migrateCampaignAnswers();
+  } catch (error) {
+    console.error("Answer migration failed:", error);
+    alert("Migration failed: " + error.message);
+  }
+});
 }
 
 
@@ -1944,8 +2041,7 @@ const rewardAmount = rewardType === "points"
       orderUrl: getValue("cOrderUrl"),
 
       question,
-      answers,
-      correctAnswer,
+       answers,
 
       locationMode,
       location: locationMode === "country"
@@ -1984,11 +2080,33 @@ locationLabel: getValue("cCustomLocation"),
     buttons.forEach(button => button.disabled = true);
 
     try {
-      await addDoc(
-        collection(db, adminCollections.campaigns),
-        campaignData
-      );
+      const campaignRef = doc(
+  collection(db, adminCollections.campaigns)
+);
 
+const batch = writeBatch(db);
+
+// Save the public campaign
+batch.set(campaignRef, campaignData);
+
+// Save the correct answer privately
+if (question && correctAnswer) {
+  const answerRef = doc(
+    db,
+    "campaignAnswers",
+    campaignRef.id
+  );
+
+  batch.set(answerRef, {
+    campaignId: campaignRef.id,
+    correctAnswer,
+    createdBy: currentAdmin.uid,
+    createdAt: serverTimestamp()
+  });
+}
+
+// Save both records together
+await batch.commit();
       alert(
         status === "Active"
           ? "Campaign published successfully."
