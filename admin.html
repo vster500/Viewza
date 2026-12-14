@@ -1121,7 +1121,7 @@ function renderCampaigns(records) {
     return `
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn btn-dark"
-          onclick="alert('View button works')">
+          onclick="window.viewCampaignDetails('${c.id}')">
           View
         </button>
         ${
@@ -1276,8 +1276,8 @@ window.updateCampaignStatus = updateCampaignStatus;
 
 function viewCampaignDetails(campaignId) {
   const campaign = window.campaignRecords?.find(
-    c => c.id === campaignId
-  );
+  c => String(c.id) === String(campaignId)
+);
 
   if (!campaign) {
     alert("Campaign details could not be found.");
