@@ -738,6 +738,63 @@ function escapeHTML(value) {
     "'": "&#039;"
   })[char]);
   }
+
+  
+function renderCampaignGallery(campaign) {
+  const images = (
+    Array.isArray(campaign.imageUrls)
+      ? campaign.imageUrls
+      : [campaign.imageUrl]
+  ).filter(url => typeof url === "string" && url.trim());
+
+  if (images.length === 0) return "";
+
+  return `
+    <div data-gallery style="
+      position:relative;
+      width:100%;
+      overflow:hidden;
+      background:#101820;
+    ">
+      <div data-gallery-track style="
+        display:flex;
+        overflow-x:auto;
+        scroll-snap-type:x mandatory;
+        scrollbar-width:none;
+        -webkit-overflow-scrolling:touch;
+      ">
+        ${images.map(url => `
+          <img
+            src="${escapeHTML(url)}"
+            alt="${escapeHTML(campaign.title || "Campaign image")}"
+            loading="lazy"
+            style="
+              flex:0 0 100%;
+              width:100%;
+              aspect-ratio:4/3;
+              object-fit:cover;
+              scroll-snap-align:start;
+            "
+          >
+        `).join("")}
+      </div>
+
+      ${images.length > 1 ? `
+        <span data-gallery-count style="
+          position:absolute;
+          right:12px;
+          top:12px;
+          background:rgba(0,0,0,.7);
+          color:white;
+          padding:5px 10px;
+          border-radius:20px;
+          font-size:12px;
+        ">1 / ${images.length}</span>
+      ` : ""}
+    </div>
+  `;
+}
+
   async function loadCampaigns(user) {
   const feed = document.getElementById("campaignFeed");
   if (!feed) return;
@@ -870,6 +927,7 @@ function escapeHTML(value) {
           </span>
         </div>
 
+        ${renderCampaignGallery(campaign)}
         <div class="campaign-content">
           <h3>${escapeHTML(
             campaign.title || campaign.name || "Untitled campaign"
@@ -882,11 +940,29 @@ function escapeHTML(value) {
             campaign.format || campaign.type || ""
           )}</span>
           <span>${escapeHTML(
-            campaign.location || "All Kenya"
-          )}</span>
+  campaign.locationLabel ||
+  campaign.location ||
+  "All Kenya"
+)}</span>
         </div>
       </article>
     `).join("");
+
+  feed.querySelectorAll("[data-gallery-track]").forEach(track => {
+  const gallery = track.closest("[data-gallery]");
+  const counter = gallery.querySelector("[data-gallery-count]");
+
+  if (!counter) return;
+
+  track.addEventListener("scroll", () => {
+    const index = Math.round(
+      track.scrollLeft / track.clientWidth
+    ) + 1;
+
+    counter.textContent =
+      `${index} / ${track.children.length}`;
+  }, { passive: true });
+});
 
   } catch (error) {
     console.error("Campaign loading error:", error);
