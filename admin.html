@@ -1276,11 +1276,63 @@ function openCampaignForm() {
 
         <br><br>
 
-        <div id="cCountyFields" style="display:none">
-          <label>Counties</label>
-          <input class="input" id="cCounties"
-            placeholder="Example: Kilifi, Mombasa, Nairobi">
-        </div>
+        
+<div id="cCountyFields" style="display:none">
+  <label>Select Counties</label>
+  <select class="input" id="cCounties" multiple size="7">
+    <option value="Mombasa">Mombasa</option>
+    <option value="Kwale">Kwale</option>
+    <option value="Kilifi">Kilifi</option>
+    <option value="Tana River">Tana River</option>
+    <option value="Lamu">Lamu</option>
+    <option value="Taita Taveta">Taita Taveta</option>
+    <option value="Garissa">Garissa</option>
+    <option value="Wajir">Wajir</option>
+    <option value="Mandera">Mandera</option>
+    <option value="Marsabit">Marsabit</option>
+    <option value="Isiolo">Isiolo</option>
+    <option value="Meru">Meru</option>
+    <option value="Tharaka Nithi">Tharaka Nithi</option>
+    <option value="Embu">Embu</option>
+    <option value="Kitui">Kitui</option>
+    <option value="Machakos">Machakos</option>
+    <option value="Makueni">Makueni</option>
+    <option value="Nyandarua">Nyandarua</option>
+    <option value="Nyeri">Nyeri</option>
+    <option value="Kirinyaga">Kirinyaga</option>
+    <option value="Murang'a">Murang'a</option>
+    <option value="Kiambu">Kiambu</option>
+    <option value="Turkana">Turkana</option>
+    <option value="West Pokot">West Pokot</option>
+    <option value="Samburu">Samburu</option>
+    <option value="Trans Nzoia">Trans Nzoia</option>
+    <option value="Uasin Gishu">Uasin Gishu</option>
+    <option value="Elgeyo Marakwet">Elgeyo Marakwet</option>
+    <option value="Nandi">Nandi</option>
+    <option value="Baringo">Baringo</option>
+    <option value="Laikipia">Laikipia</option>
+    <option value="Nakuru">Nakuru</option>
+    <option value="Narok">Narok</option>
+    <option value="Kajiado">Kajiado</option>
+    <option value="Kericho">Kericho</option>
+    <option value="Bomet">Bomet</option>
+    <option value="Kakamega">Kakamega</option>
+    <option value="Vihiga">Vihiga</option>
+    <option value="Bungoma">Bungoma</option>
+    <option value="Busia">Busia</option>
+    <option value="Siaya">Siaya</option>
+    <option value="Kisumu">Kisumu</option>
+    <option value="Homa Bay">Homa Bay</option>
+    <option value="Migori">Migori</option>
+    <option value="Kisii">Kisii</option>
+    <option value="Nyamira">Nyamira</option>
+    <option value="Nairobi">Nairobi</option>
+  </select>
+  <small style="color:#aab5bf">
+    Hold Ctrl on a computer or use your device's selection controls to select multiple counties.
+  </small>
+</div>
+
 
         <div id="cAreaFields" style="display:none">
           <label>Specific Areas</label>
@@ -1292,6 +1344,16 @@ function openCampaignForm() {
         </div>
 
         <br>
+
+<label>Custom Location Label (Optional)</label>
+<input class="input" id="cCustomLocation"
+  placeholder="Example: Vipingo, Mtwapa, Kilifi Town">
+
+<small style="color:#aab5bf">
+  This is a display label. Actual viewer targeting still uses the selected counties or areas.
+</small>
+
+<br><br>
 
         <label>Gender Targeting</label>
         <select class="input" id="cGender">
@@ -1404,27 +1466,58 @@ function openCampaignForm() {
   function renderFormatFields() {
     const selected = format.value;
 
-    if (selected === "Showcase") {
-      formatFields.innerHTML = `
-        <h3>Showcase Content</h3>
+     
+if (selected === "Showcase") {
+  formatFields.innerHTML = `
+    <h3>Showcase Gallery</h3>
 
-        <label>Image URL *</label>
-        <input class="input" id="cImageUrl"
-          type="url" placeholder="https://example.com/image.jpg">
+    <p style="color:#aab5bf;font-size:13px">
+      Add at least five image URLs for this Showcase.
+    </p>
 
-        <br><br>
+    <label>Image 1 URL *</label>
+    <input class="input" id="cImage1" type="url"
+      placeholder="https://example.com/image1.jpg">
 
-        <label>Product / Service Price</label>
-        <input class="input" id="cPrice"
-          placeholder="Example: KES 2,500 or Contact for price">
+    <br><br>
 
-        <br><br>
+    <label>Image 2 URL *</label>
+    <input class="input" id="cImage2" type="url" required
+      placeholder="https://example.com/image2.jpg">
 
-        <label>WhatsApp / Order Link</label>
-        <input class="input" id="cOrderUrl"
-          type="url" placeholder="https://wa.me/...">
-      `;
-    } else if (
+    <br><br>
+
+    <label>Image 3 URL *</label>
+    <input class="input" id="cImage3" type="url" required
+      placeholder="https://example.com/image3.jpg">
+
+    <br><br>
+
+    <label>Image 4 URL *</label>
+    <input class="input" id="cImage4" type="url" required
+      placeholder="https://example.com/image4.jpg">
+
+    <br><br>
+
+    <label>Image 5 URL *</label>
+    <input class="input" id="cImage5" type="url" required
+      placeholder="https://example.com/image5.jpg">
+
+    <br><br>
+
+    <label>Product / Service Price</label>
+    <input class="input" id="cPrice"
+      placeholder="Example: KES 2,500 or Contact for price">
+
+    <br><br>
+
+    <label>WhatsApp / Order Link</label>
+    <input class="input" id="cOrderUrl"
+      type="url" placeholder="https://wa.me/...">
+  `;
+}
+
+     else if (
       selected === "Social Discovery" ||
       selected === "Video Spotlight"
     ) {
@@ -1528,13 +1621,22 @@ function openCampaignForm() {
       return;
     }
 
-    const imageUrl = getValue("cImageUrl");
-    const externalUrl = getValue("cExternalUrl");
+    const imageUrls = campaignFormat === "Showcase"
+  ? [1, 2, 3, 4, 5]
+      .map(i => getValue("cImage" + i))
+      .filter(Boolean)
+  : [getValue("cImageUrl")].filter(Boolean);
 
-    if (campaignFormat === "Showcase" && !imageUrl) {
-      alert("A Showcase campaign requires an image URL.");
-      return;
-    }
+const imageUrl = imageUrls[0] || "";
+const externalUrl = getValue("cExternalUrl");
+
+    if (
+  campaignFormat === "Showcase" &&
+  imageUrls.length < 1
+) {
+  alert("Add at least one Showcase image.");
+  return;
+  }
 
     if (
       ["Social Discovery", "Video Spotlight"].includes(campaignFormat) &&
@@ -1545,7 +1647,14 @@ function openCampaignForm() {
     }
 
     const rewardType = getValue("cRewardType");
-    const rewardAmount = Number(getValue("cRewardAmount"));
+
+if (rewardType === "points") {
+  document.getElementById("cRewardAmount").value = "0.1";
+}
+
+const rewardAmount = rewardType === "points"
+  ? 0.1
+  : Number(getValue("cRewardAmount"));
     const budget = Number(getValue("cBudget"));
     const dailyLimit = Number(getValue("cDailyLimit"));
     const completionCap = Number(getValue("cCompletionCap"));
@@ -1581,8 +1690,10 @@ function openCampaignForm() {
     const locationMode = getValue("cLocationMode");
 
     const counties = locationMode === "counties"
-      ? getValue("cCounties").split(",").map(x => x.trim()).filter(Boolean)
-      : [];
+  ? Array.from(
+      document.getElementById("cCounties").selectedOptions
+    ).map(option => option.value)
+  : [];
 
     const areas = locationMode === "areas"
       ? getValue("cAreas").split(",").map(item => {
@@ -1629,7 +1740,7 @@ function openCampaignForm() {
       format: campaignFormat,
 
       imageUrl,
-      imageUrls: imageUrl ? [imageUrl] : [],
+      imageUrls,
       externalUrl,
       price: getValue("cPrice"),
       orderUrl: getValue("cOrderUrl"),
@@ -1640,10 +1751,12 @@ function openCampaignForm() {
 
       locationMode,
       location: locationMode === "country"
-        ? "All Kenya"
-        : locationMode === "areas"
-        ? "Selected areas"
-        : counties.join(", "),
+  ? "All Kenya"
+  : locationMode === "areas"
+  ? "Selected areas"
+  : counties.join(", "),
+
+locationLabel: getValue("cCustomLocation"),
       counties,
       areas,
       gender: getValue("cGender"),
