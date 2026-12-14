@@ -900,13 +900,13 @@ function renderOverview(stats){
 
 
 
+
 async function initializeAdminDashboard(){
 
   if(!currentAdmin || !adminReady) return;
 
   setConnectionStatus("Loading live data...","#e6bd68");
 
-  // Add logout control
   const topbarRight = document.querySelector(".topbar-right");
 
   if(topbarRight && !$("adminLogout")){
@@ -930,7 +930,8 @@ async function initializeAdminDashboard(){
     withdrawals,
     wallets,
     campaignRewards,
-    pointTransactions
+    pointTransactions,
+    referrals
   ] = await Promise.all([
     getCollectionRecords(adminCollections.users),
     getCollectionRecords(adminCollections.campaigns),
@@ -938,7 +939,8 @@ async function initializeAdminDashboard(){
     getCollectionRecords(adminCollections.withdrawals),
     getCollectionRecords(adminCollections.wallets),
     getCollectionRecords(adminCollections.campaignRewards),
-    getCollectionRecords(adminCollections.pointTransactions)
+    getCollectionRecords(adminCollections.pointTransactions),
+    getCollectionRecords(adminCollections.referrals)
   ]);
 
   const activeCampaigns = campaigns.filter(c=>
@@ -955,8 +957,7 @@ async function initializeAdminDashboard(){
     String(w.status || "").trim().toLowerCase() === "pending"
   );
 
-  // Match wallet balances to member profiles.
-  // Wallet discoveryPoints is the authoritative balance.
+  // Match wallet balances to member profiles
   const pointBalances = wallets.map(w=>{
     const member = members.find(m=>
       (m.uid || m.id) === w.userId
@@ -985,13 +986,44 @@ async function initializeAdminDashboard(){
 
   renderWithdrawals(withdrawals);
 
-  // Render Discovery Points balances and history
   renderDiscoveryPoints(
     pointBalances,
     campaignRewards,
     campaigns,
     pointTransactions
   );
+
+  // Connect real referral records to member profiles
+  const referralRecords = referrals.map(r=>{
+
+    const referredUid = r.id;
+
+    const referrer = members.find(m=>
+      (m.uid || m.id) === r.referredByUid
+    );
+
+    const referred = members.find(m=>
+      (m.uid || m.id) === referredUid
+    );
+
+    return {
+      ...r,
+      referredUid,
+      referrerName:
+        referrer?.firstName ||
+        referrer?.name ||
+        "Unknown member",
+      referrerPhone:referrer?.phone || "—",
+      referredName:
+        referred?.firstName ||
+        referred?.name ||
+        "Unknown member",
+      referredPhone:referred?.phone || "—",
+      referralStatus:"Registered"
+    };
+  });
+
+  renderReferrals(referralRecords);
 
   // Keep all records available for dashboard sections
   window.viewzaAdminData = {
@@ -1002,7 +1034,9 @@ async function initializeAdminDashboard(){
     wallets,
     pointBalances,
     campaignRewards,
-    pointTransactions
+    pointTransactions,
+    referrals,
+    referralRecords
   };
 
   setConnectionStatus("Firebase connected","#75d6a0");
@@ -1014,9 +1048,11 @@ async function initializeAdminDashboard(){
     withdrawals:withdrawals.length,
     wallets:wallets.length,
     campaignRewards:campaignRewards.length,
-    pointTransactions:pointTransactions.length
+    pointTransactions:pointTransactions.length,
+    referrals:referrals.length
   });
 }
+
 
 
   
@@ -1717,42 +1753,144 @@ function renderFraud(records){
 // REFERRAL MANAGEMENT
 // ========================================
 
+
 function renderReferrals(records){
 
-  const qualified = records.filter(r=>
-    r.qualified === true ||
-    String(r.status || "").toLowerCase() === "qualified"
+  const target = $("referralsContent");
+  if(!target) return;
+
+  records = records || [];
+
+  const uniqueReferrers = new Set(
+    records.map(r=>r.referredByUid).filter(Boolean)
+  ).size;
+
+  const totalAwarded = records.reduce((sum,r)=>
+    sum + Number(r.pointsAwarded || 0),0
   );
 
-  const rows = records.map(r=>[
-    escapeHTML(r.referrerUid || r.referrerId || "—"),
-    escapeHTML(r.referredUid || r.referredUserId || "—"),
-    statusBadge(r.status || (r.qualified ? "Qualified" : "Pending")),
-    escapeHTML(r.pointsAwarded ?? 0),
-    escapeHTML(formatDate(r.createdAt))
-  ]);
+  const getDateValue = date=>{
+    if(date?.toDate) return date.toDate().getTime();
+    return new Date(date || 0).getTime();
+  };
 
-  $("referralsContent").innerHTML = `
+  const getRows = list => list.map(r=>{
+
+    const status = r.qualified === true ||
+      String(r.status || "").trim().toLowerCase() === "qualified"
+        ? "Qualified"
+        : "Registered";
+
+    return [
+      escapeHTML(r.referrerName),
+      escapeHTML(r.referrerPhone),
+      escapeHTML(r.referredName),
+      escapeHTML(r.referredPhone),
+      escapeHTML(r.referralCode || "—"),
+      statusBadge(status),
+      Number(r.pointsAwarded || 0).toFixed(1) + " DP",
+      escapeHTML(formatDate(r.createdAt))
+    ];
+  });
+
+  target.innerHTML = `
     <div class="grid">
-      ${statCard("Total Referrals",records.length,"Recorded referral entries")}
-      ${statCard("Qualified",qualified.length,"Met qualification requirements")}
+      ${statCard(
+        "Total Referrals",
+        records.length,
+        "Registered referral records"
+      )}
+
+      ${statCard(
+        "Unique Referrers",
+        uniqueReferrers,
+        "Members who invited others"
+      )}
+
+      ${statCard(
+        "Qualified Referrals",
+        records.filter(r=>
+          r.qualified === true ||
+          String(r.status || "").trim().toLowerCase() === "qualified"
+        ).length,
+        "Marked as qualified in records"
+      )}
+
+      ${statCard(
+        "Points Awarded",
+        totalAwarded.toFixed(1) + " DP",
+        "Recorded referral rewards"
+      )}
     </div>
 
     <div class="card">
       <h3 class="section-title">Referral Records</h3>
-      ${renderTable(
-        [
-          "Referrer UID",
-          "Referred Member UID",
-          "Status",
-          "Points Awarded",
-          "Created"
-        ],
-        rows
-      )}
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input
+            class="input"
+            id="referralSearch"
+            placeholder="Search name, phone or code..."
+            style="width:100%;max-width:320px"
+          >
+        </div>
+      </div>
+
+      <div id="referralTable">
+        ${renderTable(
+          [
+            "Referrer",
+            "Referrer Phone",
+            "Referred Member",
+            "Member Phone",
+            "Referral Code",
+            "Status",
+            "Points Awarded",
+            "Date Registered"
+          ],
+          getRows(records)
+        )}
+      </div>
     </div>
   `;
+
+  const search = $("referralSearch");
+
+  search?.addEventListener("input",()=>{
+
+    const term = search.value.trim().toLowerCase();
+
+    const filtered = records.filter(r=>
+      [
+        r.referrerName,
+        r.referrerPhone,
+        r.referredName,
+        r.referredPhone,
+        r.referralCode,
+        r.referredByUid,
+        r.referredUid
+      ].some(value=>
+        String(value || "").toLowerCase().includes(term)
+      )
+    );
+
+    $("referralTable").innerHTML = renderTable(
+      [
+        "Referrer",
+        "Referrer Phone",
+        "Referred Member",
+        "Member Phone",
+        "Referral Code",
+        "Status",
+        "Points Awarded",
+        "Date Registered"
+      ],
+      getRows(filtered)
+    );
+  });
 }
+
  
 // ========================================
 // LOCATIONS AND ACTIVITY LOGS
