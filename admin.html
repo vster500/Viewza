@@ -1279,6 +1279,10 @@ function viewCampaignDetails(campaignId) {
   c => String(c.id) === String(campaignId)
 );
 
+  console.log("Campaign ID clicked:", campaignId);
+console.log("Available campaign records:", window.campaignRecords);
+console.log("Matched campaign:", campaign);
+
   if (!campaign) {
     alert("Campaign details could not be found.");
     return;
