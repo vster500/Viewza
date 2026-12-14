@@ -1114,19 +1114,50 @@ function statusBadge(status){
 }
 
 function renderCampaigns(records) {
-  const html = records.map(c => [
-    escapeHTML(c.name || c.title || "Untitled campaign"),
-    escapeHTML(c.category || "—"),
-    escapeHTML(c.format || c.type || "—"),
-    escapeHTML(
-      c.locationMode === "country"
-        ? "All Kenya"
-        : c.locationMode === "areas"
-        ? "Selected areas"
-        : c.counties?.join(", ") || c.location || "—"
-    ),
-    statusBadge(c.status)
-  ]);
+  function campaignAction(c) {
+    return `
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${
+          c.status === "Draft" || c.status === "Paused"
+            ? `<button class="btn btn-lime"
+                 onclick="window.updateCampaignStatus('${c.id}','Active')">
+                 Publish
+               </button>`
+            : `<button class="btn btn-dark"
+                 onclick="window.updateCampaignStatus('${c.id}','Paused')">
+                 Pause
+               </button>`
+        }
+      </div>
+    `;
+  }
+
+  function campaignRows(list) {
+    return list.map(c => [
+      escapeHTML(c.name || c.title || "Untitled campaign"),
+      escapeHTML(c.category || "—"),
+      escapeHTML(c.format || c.type || "—"),
+      escapeHTML(
+        c.locationLabel ||
+        (c.locationMode === "country"
+          ? "All Kenya"
+          : c.locationMode === "areas"
+          ? "Selected areas"
+          : c.counties?.join(", ") || c.location || "—")
+      ),
+      statusBadge(c.status),
+      campaignAction(c)
+    ]);
+  }
+
+  const headers = [
+    "Campaign",
+    "Category",
+    "Format",
+    "Target location",
+    "Status",
+    "Actions"
+  ];
 
   $("campaignContent").innerHTML = `
     <div class="toolbar">
@@ -1148,10 +1179,7 @@ function renderCampaigns(records) {
     </div>
 
     <div class="card" id="campaignTable">
-      ${renderTable(
-        ["Campaign","Category","Format","Target location","Status"],
-        html
-      )}
+      ${renderTable(headers, campaignRows(records))}
     </div>
   `;
 
@@ -1161,27 +1189,52 @@ function renderCampaigns(records) {
     const filtered = records.filter(c =>
       [
         c.name, c.title, c.category, c.format, c.type,
-        c.location, c.targetLocation, c.status,
+        c.location, c.locationLabel, c.status,
         ...(c.counties || []),
         ...(c.areas || [])
       ].join(" ").toLowerCase().includes(term)
     );
 
-        $("campaignTable").innerHTML = renderTable(
-      ["Campaign","Category","Format","Target location","Status"],
-      filtered.map(c => [
-        escapeHTML(c.name || c.title || "Untitled campaign"),
-        escapeHTML(c.category || "—"),
-        escapeHTML(c.format || c.type || "—"),
-        escapeHTML(c.location || c.targetLocation || "—"),
-        statusBadge(c.status)
-      ])
-    );
+    $("campaignTable").innerHTML =
+      renderTable(headers, campaignRows(filtered));
   });
 
   $("createCampaignBtn").addEventListener("click", openCampaignForm);
   }
 
+  async function updateCampaignStatus(campaignId, newStatus) {
+  if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+    alert("Administrator authorization required.");
+    return;
+  }
+
+  if (!["Active", "Paused"].includes(newStatus)) return;
+
+  const action = newStatus === "Active" ? "publish" : "pause";
+
+  if (!confirm(`Are you sure you want to ${action} this campaign?`)) {
+    return;
+  }
+
+  try {
+    await updateDoc(
+      doc(db, adminCollections.campaigns, campaignId),
+      {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      }
+    );
+
+    await initializeAdminDashboard();
+
+    alert(`Campaign ${action}ed successfully.`);
+  } catch (error) {
+    console.error("Campaign status update failed:", error);
+    alert("Could not update campaign: " + error.message);
+  }
+}
+
+window.updateCampaignStatus = updateCampaignStatus;
 
 function openCampaignForm() {
   const existing = document.getElementById("campaignModal");
