@@ -768,6 +768,7 @@ function showAccessMessage(message){
 // VIEWZA ADMIN DASHBOARD CORE
 // ========================================
 
+
 const adminCollections = {
   users: "users",
   campaigns: "campaigns",
@@ -775,12 +776,14 @@ const adminCollections = {
   withdrawals: "withdrawalRequests",
   wallets: "wallets",
   transactions: "walletTransactions",
+  campaignRewards: "campaignRewardRecords",
   referrals: "referrals",
   fraud: "fraudReports",
   logs: "activityLogs",
   locations: "locations",
   settings: "systemSettings"
 };
+
 
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -892,6 +895,7 @@ function renderOverview(stats){
     "Dashboard connected. Activity records will appear here when loaded.";
 }
 
+
 async function initializeAdminDashboard(){
 
   if(!currentAdmin || !adminReady) return;
@@ -919,27 +923,49 @@ async function initializeAdminDashboard(){
     members,
     campaigns,
     advertisers,
-    withdrawals
+    withdrawals,
+    wallets,
+    campaignRewards
   ] = await Promise.all([
     getCollectionRecords(adminCollections.users),
     getCollectionRecords(adminCollections.campaigns),
     getCollectionRecords(adminCollections.advertisers),
-    getCollectionRecords(adminCollections.withdrawals)
+    getCollectionRecords(adminCollections.withdrawals),
+    getCollectionRecords(adminCollections.wallets),
+    getCollectionRecords(adminCollections.campaignRewards)
   ]);
 
   const activeCampaigns = campaigns.filter(c=>
     ["active","live","published"].includes(
-      String(c.status || "").toLowerCase()
+      String(c.status || "").trim().toLowerCase()
     )
   );
 
   const approvedAdvertisers = advertisers.filter(a=>
-    String(a.status || "").toLowerCase() === "approved"
+    String(a.status || "").trim().toLowerCase() === "approved"
   );
 
   const pendingWithdrawals = withdrawals.filter(w=>
-    String(w.status || "").toLowerCase() === "pending"
+    String(w.status || "").trim().toLowerCase() === "pending"
   );
+
+  // Match wallet balances to member profiles.
+  // Wallet discoveryPoints is the authoritative balance.
+  const pointBalances = wallets.map(w=>{
+    const member = members.find(m=>
+      (m.uid || m.id) === w.userId
+    );
+
+    return {
+      ...w,
+      firstName:member?.firstName || "",
+      name:member?.name || "",
+      phone:member?.phone || "",
+      accountStatus:member?.accountStatus || "Unknown",
+      userId:w.userId || w.id,
+      discoveryPoints:Number(w.discoveryPoints || 0)
+    };
+  });
 
   renderOverview({
     members:members.length,
@@ -948,14 +974,20 @@ async function initializeAdminDashboard(){
     withdrawals:pendingWithdrawals.length
   });
 
-    renderWithdrawals(withdrawals);
+  renderWithdrawals(withdrawals);
 
-  // Keep records available for the next dashboard sections
+  // Render Discovery Points balances
+  renderDiscoveryPoints(pointBalances,campaignRewards,campaigns);
+
+  // Keep all records available for dashboard sections
   window.viewzaAdminData = {
     members,
     campaigns,
     advertisers,
-    withdrawals
+    withdrawals,
+    wallets,
+    pointBalances,
+    campaignRewards
   };
 
   setConnectionStatus("Firebase connected","#75d6a0");
@@ -964,7 +996,9 @@ async function initializeAdminDashboard(){
     members:members.length,
     campaigns:campaigns.length,
     advertisers:advertisers.length,
-    withdrawals:withdrawals.length
+    withdrawals:withdrawals.length,
+    wallets:wallets.length,
+    campaignRewards:campaignRewards.length
   });
 }
 
@@ -1770,44 +1804,114 @@ function renderActivityLogs(records){
 // DISCOVERY POINTS
 // ========================================
 
-function renderDiscoveryPoints(records){
+
+function renderDiscoveryPoints(records,rewardRecords,campaigns){
 
   const target = $('pointsContent');
   if(!target) return;
 
+  records = records || [];
+  rewardRecords = rewardRecords || [];
+  campaigns = campaigns || [];
+
+  // Calculate wallet balances
   const totalPoints = records.reduce((sum,r)=>{
-    return sum + Number(r.discoveryPoints || r.totalDiscoveryPoints || 0);
+    return sum + Number(r.discoveryPoints || 0);
   },0);
 
   const membersWithPoints = records.filter(r=>
-    Number(r.discoveryPoints || r.totalDiscoveryPoints || 0) > 0
+    Number(r.discoveryPoints || 0) > 0
   ).length;
 
-  const rows = records.map(r=>[
-    escapeHTML(r.firstName || r.name || r.userId || 'Member'),
-    escapeHTML(r.userId || r.uid || '—'),
-    Number(r.discoveryPoints || r.totalDiscoveryPoints || 0).toLocaleString(),
-    escapeHTML(r.walletStatus || r.accountStatus || 'Active')
-  ]);
+  // Prepare reward history
+  const rewardRows = [...rewardRecords]
+    .sort((a,b)=>{
+      const dateA = a.createdAt?.toDate
+        ? a.createdAt.toDate().getTime()
+        : new Date(a.createdAt || 0).getTime();
+
+      const dateB = b.createdAt?.toDate
+        ? b.createdAt.toDate().getTime()
+        : new Date(b.createdAt || 0).getTime();
+
+      return dateB - dateA;
+    })
+    .map(r=>{
+
+      const member = records.find(w=>
+        w.userId === r.userId
+      );
+
+      const campaign = campaigns.find(c=>
+        c.id === r.campaignId
+      );
+
+      const memberName =
+        member?.firstName ||
+        member?.name ||
+        r.userId ||
+        "Member";
+
+      return [
+        escapeHTML(memberName),
+        escapeHTML(campaign?.name || campaign?.title || r.campaignId || "—"),
+        escapeHTML(r.taskType || "—"),
+        Number(r.rewardPoints || 0).toFixed(1) + " DP",
+        statusBadge(r.status || "Unknown"),
+        escapeHTML(formatDate(r.createdAt))
+      ];
+    });
+
+  const completedRewards = rewardRecords.filter(r=>
+    String(r.status || "").trim().toLowerCase() === "completed"
+  );
+
+  const completedPoints = completedRewards.reduce((sum,r)=>
+    sum + Number(r.rewardPoints || 0),0
+  );
 
   target.innerHTML = `
     <div class="section-heading">
-      <h3>Discovery Points</h3>
-      <p>Monitor member point balances.</p>
+      <h3>Discovery Points Management</h3>
+      <p>Monitor member balances and campaign reward records.</p>
     </div>
 
     <div class="stats-grid">
-      ${statCard('Total Points',totalPoints.toLocaleString())}
+      ${statCard('Points In Wallets',totalPoints.toFixed(1) + ' DP')}
       ${statCard('Members With Points',membersWithPoints)}
       ${statCard('Wallet Records',records.length)}
+      ${statCard('Completed Rewards',completedRewards.length)}
+      ${statCard('Points Awarded',completedPoints.toFixed(1) + ' DP')}
+      ${statCard('Reward Records',rewardRecords.length)}
+    </div>
+
+    <div class="section-heading">
+      <h3>Member Points Balances</h3>
+      <p>Balances are read from the wallets collection.</p>
     </div>
 
     ${renderTable(
       ['Member','User ID','Points Balance','Status'],
-      rows
+      records.map(r=>[
+        escapeHTML(r.firstName || r.name || 'Member'),
+        escapeHTML(r.userId || '—'),
+        Number(r.discoveryPoints || 0).toFixed(1) + ' DP',
+        statusBadge(r.walletStatus || 'Unknown')
+      ])
+    )}
+
+    <div class="section-heading" style="margin-top:25px">
+      <h3>Campaign Reward History</h3>
+      <p>Records of campaign tasks and their point rewards.</p>
+    </div>
+
+    ${renderTable(
+      ['Member','Campaign','Task Type','Reward','Status','Date'],
+      rewardRows
     )}
   `;
 }
+
 
 
 // ========================================
@@ -2031,4 +2135,3 @@ window.viewzaFirestore = {
 
 </body>
 </html>
-
