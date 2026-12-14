@@ -679,6 +679,7 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+
 import {
   getFirestore,
   collection,
@@ -695,7 +696,8 @@ import {
   limit,
   serverTimestamp,
   increment,
-  writeBatch
+  writeBatch,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -777,7 +779,8 @@ const adminCollections = {
   wallets: "wallets",
   transactions: "walletTransactions",
   campaignRewards: "campaignRewardRecords",
-  referrals: "referrals",
+pointTransactions: "discoveryPointTransactions",
+referrals: "referrals",
   fraud: "fraudReports",
   logs: "activityLogs",
   locations: "locations",
@@ -896,6 +899,7 @@ function renderOverview(stats){
 }
 
 
+
 async function initializeAdminDashboard(){
 
   if(!currentAdmin || !adminReady) return;
@@ -925,14 +929,16 @@ async function initializeAdminDashboard(){
     advertisers,
     withdrawals,
     wallets,
-    campaignRewards
+    campaignRewards,
+    pointTransactions
   ] = await Promise.all([
     getCollectionRecords(adminCollections.users),
     getCollectionRecords(adminCollections.campaigns),
     getCollectionRecords(adminCollections.advertisers),
     getCollectionRecords(adminCollections.withdrawals),
     getCollectionRecords(adminCollections.wallets),
-    getCollectionRecords(adminCollections.campaignRewards)
+    getCollectionRecords(adminCollections.campaignRewards),
+    getCollectionRecords(adminCollections.pointTransactions)
   ]);
 
   const activeCampaigns = campaigns.filter(c=>
@@ -961,6 +967,9 @@ async function initializeAdminDashboard(){
       firstName:member?.firstName || "",
       name:member?.name || "",
       phone:member?.phone || "",
+      email:member?.email || "",
+      county:member?.county || "",
+      townArea:member?.townArea || "",
       accountStatus:member?.accountStatus || "Unknown",
       userId:w.userId || w.id,
       discoveryPoints:Number(w.discoveryPoints || 0)
@@ -976,8 +985,13 @@ async function initializeAdminDashboard(){
 
   renderWithdrawals(withdrawals);
 
-  // Render Discovery Points balances
-  renderDiscoveryPoints(pointBalances,campaignRewards,campaigns);
+  // Render Discovery Points balances and history
+  renderDiscoveryPoints(
+    pointBalances,
+    campaignRewards,
+    campaigns,
+    pointTransactions
+  );
 
   // Keep all records available for dashboard sections
   window.viewzaAdminData = {
@@ -987,7 +1001,8 @@ async function initializeAdminDashboard(){
     withdrawals,
     wallets,
     pointBalances,
-    campaignRewards
+    campaignRewards,
+    pointTransactions
   };
 
   setConnectionStatus("Firebase connected","#75d6a0");
@@ -998,9 +1013,11 @@ async function initializeAdminDashboard(){
     advertisers:advertisers.length,
     withdrawals:withdrawals.length,
     wallets:wallets.length,
-    campaignRewards:campaignRewards.length
+    campaignRewards:campaignRewards.length,
+    pointTransactions:pointTransactions.length
   });
 }
+
 
   
 // ========================================
@@ -1805,7 +1822,8 @@ function renderActivityLogs(records){
 // ========================================
 
 
-function renderDiscoveryPoints(records,rewardRecords,campaigns){
+
+function renderDiscoveryPoints(records,rewardRecords,campaigns,pointTransactions){
 
   const target = $('pointsContent');
   if(!target) return;
@@ -1813,8 +1831,8 @@ function renderDiscoveryPoints(records,rewardRecords,campaigns){
   records = records || [];
   rewardRecords = rewardRecords || [];
   campaigns = campaigns || [];
+  pointTransactions = pointTransactions || [];
 
-  // Calculate wallet balances
   const totalPoints = records.reduce((sum,r)=>{
     return sum + Number(r.discoveryPoints || 0);
   },0);
@@ -1823,19 +1841,35 @@ function renderDiscoveryPoints(records,rewardRecords,campaigns){
     Number(r.discoveryPoints || 0) > 0
   ).length;
 
-  // Prepare reward history
+  const completedRewards = rewardRecords.filter(r=>
+    String(r.status || "").trim().toLowerCase() === "completed"
+  );
+
+  const completedPoints = completedRewards.reduce((sum,r)=>
+    sum + Number(r.rewardPoints || 0),0
+  );
+
+  const manualAwards = pointTransactions.filter(r=>
+    r.type === "award"
+  );
+
+  const manualDeductions = pointTransactions.filter(r=>
+    r.type === "deduction"
+  );
+
+  const getMemberName = member=>
+    member?.firstName ||
+    member?.name ||
+    member?.phone ||
+    "Member";
+
+  const getDateValue = date=>{
+    if(date?.toDate) return date.toDate().getTime();
+    return new Date(date || 0).getTime();
+  };
+
   const rewardRows = [...rewardRecords]
-    .sort((a,b)=>{
-      const dateA = a.createdAt?.toDate
-        ? a.createdAt.toDate().getTime()
-        : new Date(a.createdAt || 0).getTime();
-
-      const dateB = b.createdAt?.toDate
-        ? b.createdAt.toDate().getTime()
-        : new Date(b.createdAt || 0).getTime();
-
-      return dateB - dateA;
-    })
+    .sort((a,b)=>getDateValue(b.createdAt)-getDateValue(a.createdAt))
     .map(r=>{
 
       const member = records.find(w=>
@@ -1846,14 +1880,8 @@ function renderDiscoveryPoints(records,rewardRecords,campaigns){
         c.id === r.campaignId
       );
 
-      const memberName =
-        member?.firstName ||
-        member?.name ||
-        r.userId ||
-        "Member";
-
       return [
-        escapeHTML(memberName),
+        escapeHTML(getMemberName(member)),
         escapeHTML(campaign?.name || campaign?.title || r.campaignId || "—"),
         escapeHTML(r.taskType || "—"),
         Number(r.rewardPoints || 0).toFixed(1) + " DP",
@@ -1862,18 +1890,30 @@ function renderDiscoveryPoints(records,rewardRecords,campaigns){
       ];
     });
 
-  const completedRewards = rewardRecords.filter(r=>
-    String(r.status || "").trim().toLowerCase() === "completed"
-  );
+  const adjustmentRows = [...pointTransactions]
+    .sort((a,b)=>getDateValue(b.createdAt)-getDateValue(a.createdAt))
+    .map(r=>{
 
-  const completedPoints = completedRewards.reduce((sum,r)=>
-    sum + Number(r.rewardPoints || 0),0
-  );
+      const member = records.find(w=>
+        w.userId === r.userId
+      );
+
+      return [
+        escapeHTML(getMemberName(member)),
+        escapeHTML(member?.phone || r.userId || "—"),
+        statusBadge(r.type || "Unknown"),
+        Number(r.points || 0).toFixed(1) + " DP",
+        Number(r.previousBalance || 0).toFixed(1) + " DP",
+        Number(r.newBalance || 0).toFixed(1) + " DP",
+        escapeHTML(r.reason || "—"),
+        escapeHTML(formatDate(r.createdAt))
+      ];
+    });
 
   target.innerHTML = `
     <div class="section-heading">
       <h3>Discovery Points Management</h3>
-      <p>Monitor member balances and campaign reward records.</p>
+      <p>Monitor member balances, campaign rewards and manual adjustments.</p>
     </div>
 
     <div class="stats-grid">
@@ -1881,26 +1921,87 @@ function renderDiscoveryPoints(records,rewardRecords,campaigns){
       ${statCard('Members With Points',membersWithPoints)}
       ${statCard('Wallet Records',records.length)}
       ${statCard('Completed Rewards',completedRewards.length)}
-      ${statCard('Points Awarded',completedPoints.toFixed(1) + ' DP')}
-      ${statCard('Reward Records',rewardRecords.length)}
+      ${statCard('Campaign Points',completedPoints.toFixed(1) + ' DP')}
+      ${statCard('Manual Adjustments',pointTransactions.length)}
+      ${statCard('Manual Awards',manualAwards.length)}
+      ${statCard('Manual Deductions',manualDeductions.length)}
     </div>
 
-    <div class="section-heading">
+    <div class="section-heading" style="margin-top:25px">
       <h3>Member Points Balances</h3>
-      <p>Balances are read from the wallets collection.</p>
+      <p>Search members using their phone number, name or User ID.</p>
+    </div>
+
+    <input
+      type="search"
+      id="pointsMemberSearch"
+      placeholder="Search phone, name or User ID..."
+      style="width:100%;max-width:450px;margin-bottom:15px"
+    >
+
+    <div id="pointsMemberTable"></div>
+
+    
+<div class="section-heading" style="margin-top:30px">
+  <h3>Manual Points Adjustment</h3>
+  <p>Award or deduct Discovery Points from a member's wallet.</p>
+</div>
+
+<div style="display:grid;gap:12px;max-width:500px">
+
+  <select id="pointAdjustMember" style="width:100%;padding:12px">
+    <option value="">Select member</option>
+    ${records.map(r=>`
+      <option value="${escapeHTML(r.userId || "")}">
+        ${escapeHTML(r.firstName || r.name || "Member")}
+        — ${escapeHTML(r.phone || r.userId || "")}
+        (${Number(r.discoveryPoints || 0).toFixed(1)} DP)
+      </option>
+    `).join("")}
+  </select>
+
+  <select id="pointAdjustType" style="width:100%;padding:12px">
+    <option value="award">Award Points</option>
+    <option value="deduction">Deduct Points</option>
+  </select>
+
+  <input
+    id="pointAdjustAmount"
+    type="number"
+    min="0.1"
+    step="0.1"
+    placeholder="Amount (e.g. 2.0)"
+    style="width:100%;padding:12px"
+  >
+
+  <textarea
+    id="pointAdjustReason"
+    placeholder="Reason for this adjustment..."
+    rows="3"
+    style="width:100%;padding:12px"
+  ></textarea>
+
+  <button
+    type="button"
+    id="submitPointAdjustment"
+    class="btn btn-dark"
+  >
+    Confirm Points Adjustment
+  </button>
+
+</div>
+
+    <div class="section-heading" style="margin-top:30px">
+      <h3>Manual Adjustment History</h3>
+      <p>Permanent records of administrator awards and deductions.</p>
     </div>
 
     ${renderTable(
-      ['Member','User ID','Points Balance','Status'],
-      records.map(r=>[
-        escapeHTML(r.firstName || r.name || 'Member'),
-        escapeHTML(r.userId || '—'),
-        Number(r.discoveryPoints || 0).toFixed(1) + ' DP',
-        statusBadge(r.walletStatus || 'Unknown')
-      ])
+      ['Member','Phone / User ID','Type','Amount','Previous Balance','New Balance','Reason','Date'],
+      adjustmentRows
     )}
 
-    <div class="section-heading" style="margin-top:25px">
+    <div class="section-heading" style="margin-top:30px">
       <h3>Campaign Reward History</h3>
       <p>Records of campaign tasks and their point rewards.</p>
     </div>
@@ -1910,7 +2011,179 @@ function renderDiscoveryPoints(records,rewardRecords,campaigns){
       rewardRows
     )}
   `;
+
+  // Search and render member balances
+  const searchInput = $('pointsMemberSearch');
+  const memberTable = $('pointsMemberTable');
+
+  function displayMemberBalances(search=""){
+
+    const term = search.trim().toLowerCase();
+
+    const filtered = records.filter(r=>
+      [
+        r.firstName,
+        r.name,
+        r.phone,
+        r.userId,
+        r.email,
+        r.county,
+        r.townArea
+      ].some(value=>
+        String(value || "").toLowerCase().includes(term)
+      )
+    );
+
+    memberTable.innerHTML = renderTable(
+      ['Member','Phone','County','Town','User ID','Points Balance','Status'],
+      filtered.map(r=>[
+        escapeHTML(getMemberName(r)),
+        escapeHTML(r.phone || "—"),
+        escapeHTML(r.county || "—"),
+        escapeHTML(r.townArea || "—"),
+        escapeHTML(r.userId || "—"),
+        Number(r.discoveryPoints || 0).toFixed(1) + " DP",
+        statusBadge(r.walletStatus || r.accountStatus || "Unknown")
+      ])
+    );
+
+    if(filtered.length === 0){
+      memberTable.innerHTML = '<p>No matching members found.</p>';
+    }
+  }
+
+  displayMemberBalances();
+
+  
+  // Handle manual Discovery Points adjustments
+  const adjustmentButton = $('submitPointAdjustment');
+
+  adjustmentButton?.addEventListener("click",async()=>{
+
+    const userId = $('pointAdjustMember')?.value;
+    const type = $('pointAdjustType')?.value;
+    const amountInput = $('pointAdjustAmount')?.value;
+    const reason = $('pointAdjustReason')?.value.trim();
+
+    const amount = Number(amountInput);
+
+    if(!currentAdmin ||
+       currentAdmin.uid !== "6vwwSeg3rNMJuMrAejmkaYBYSq92"){
+      alert("Administrator authorization required.");
+      return;
+    }
+
+    if(!userId){
+      alert("Please select a member.");
+      return;
+    }
+
+    if(!Number.isFinite(amount) ||
+       amount <= 0 ||
+       Math.abs(amount * 10 - Math.round(amount * 10)) > 0.000001){
+      alert("Enter a valid amount in 0.1 DP increments.");
+      return;
+    }
+
+    if(!reason){
+      alert("Please provide a reason.");
+      return;
+    }
+
+    const member = records.find(r=>r.userId === userId);
+
+    if(!member){
+      alert("Member record not found.");
+      return;
+    }
+
+    const actionName = type === "award" ? "award" : "deduct";
+
+    if(!confirm(
+      `Are you sure you want to ${actionName} ${amount.toFixed(1)} DP to/from ${member.phone || userId}?`
+    )){
+      return;
+    }
+
+    adjustmentButton.disabled = true;
+    adjustmentButton.textContent = "Processing...";
+
+    try{
+
+      const walletRef = doc(db,adminCollections.wallets,userId);
+
+      const ledgerRef = doc(
+        collection(db,adminCollections.pointTransactions)
+      );
+
+      await runTransaction(db,async(transaction)=>{
+
+        const walletSnap = await transaction.get(walletRef);
+
+        if(!walletSnap.exists()){
+          throw new Error("Member wallet does not exist.");
+        }
+
+        const walletData = walletSnap.data();
+        const previousBalance = Number(walletData.discoveryPoints || 0);
+
+        if(!Number.isFinite(previousBalance) || previousBalance < 0){
+          throw new Error("Invalid wallet balance.");
+        }
+
+        const change = type === "award" ? amount : -amount;
+
+        const newBalance = Math.round(
+          (previousBalance + change) * 10
+        ) / 10;
+
+        if(newBalance < 0){
+          throw new Error("Insufficient Discovery Points for this deduction.");
+        }
+
+        transaction.update(walletRef,{
+  discoveryPoints:newBalance,
+  lastPointAdjustmentId:ledgerRef.id
+});
+
+        transaction.set(ledgerRef,{
+          userId,
+          adminUid:currentAdmin.uid,
+          type,
+          points:amount,
+          previousBalance,
+          newBalance,
+          reason,
+          createdAt:serverTimestamp()
+        });
+
+      });
+
+      alert("Discovery Points adjustment completed successfully.");
+
+      await initializeAdminDashboard();
+
+    }catch(error){
+
+      console.error("Points adjustment failed:",error);
+
+      alert("Adjustment failed: " + error.message);
+
+    }finally{
+
+      adjustmentButton.disabled = false;
+      adjustmentButton.textContent = "Confirm Points Adjustment";
+
+    }
+
+  });
+
+
+  searchInput.addEventListener("input",()=>{
+    displayMemberBalances(searchInput.value);
+  });
 }
+
 
 
 
