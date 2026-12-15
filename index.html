@@ -192,11 +192,7 @@ body {
 }
 
 .card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--line);
+  display: none;
 }
 
 .reward-pot {
@@ -341,6 +337,37 @@ body {
   background: #263d35;
 }
 
+  .campaign-answer-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  color: #e9e5d9;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.campaign-answer-option input {
+  accent-color: #c8f169;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.campaign-answer-option:has(input:checked) {
+  border-color: #c8f169;
+  background: rgba(200,241,105,0.09);
+}
+
+.campaign-answer-option:active {
+  transform: scale(.99);
+}
+  
 .campaign-answer-option:active {
   transform: scale(.99);
   }
@@ -715,6 +742,60 @@ body {
   margin-top: 0;
   opacity: .9;
     }
+
+.campaign-advertiser-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.campaign-fuel {
+  width: 34px;
+  min-width: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-left: 0;
+  --fuel-color: #65e6a1;
+  }
+
+.reward-bars {
+  height: 17px;
+  gap: 2px;
+}
+
+.reward-bar {
+  width: 3px;
+}
+
+.reward-bar:nth-child(1) {
+  height: 6px;
+}
+
+.reward-bar:nth-child(2) {
+  height: 11px;
+}
+
+.reward-bar:nth-child(3) {
+  height: 17px;
+}
+
+.reward-label {
+  font-size: 8px;
+  letter-spacing: 0;
+}
+
+.campaign-advertiser {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  }
 </style>
 </head>
 
@@ -862,52 +943,126 @@ transform: translateY(2px);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  --fuel-color: #d6b66f;
+  gap: 4px;
+  margin-left: auto;
+  --fuel-color: #65e6a1;
 }
 
-.fuel-ring {
-  width: 48px;
-  height: 48px;
-  overflow: visible;
-  filter: drop-shadow(0 0 4px var(--fuel-color));
+.reward-bars {
+  height: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
 }
 
-.fuel-ring-track {
-  fill: none;
-  stroke: rgba(255,255,255,.12);
-  stroke-width: 3.5;
+.reward-bar {
+  width: 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.12);
+  transition: background .3s ease, box-shadow .3s ease;
 }
 
-.fuel-ring-progress {
-  fill: none;
-  stroke: var(--fuel-color);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-dasharray: 157;
-  stroke-dashoffset: 157;
-  transform: rotate(-90deg);
-  transform-origin: 30px 30px;
-  transition: stroke-dashoffset .8s ease, stroke .4s ease;
+.reward-bar:nth-child(1) {
+  height: 9px;
 }
 
-.fuel-nozzle {
-  fill: none;
-  stroke: var(--fuel-color);
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.reward-bar:nth-child(2) {
+  height: 16px;
 }
 
-.fuel-percentage {
-  color: var(--fuel-color);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .3px;
+.reward-bar:nth-child(3) {
+  height: 24px;
+}
+
+.reward-label {
+  color: #d6b66f;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .4px;
   line-height: 1;
-  text-shadow: 0 0 7px var(--fuel-color);
   }
 
+  .reward-bar.active {
+  background: var(--fuel-color);
+  box-shadow: 0 0 8px var(--fuel-color);
+  }
+
+  .campaign-reward-row {
+  padding: 5px 14px 7px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reward-bars {
+  height: 13px;
+  gap: 2px;
+}
+
+.reward-bar {
+  width: 3px;
+}
+
+.reward-bar:nth-child(1) {
+  height: 5px;
+}
+
+.reward-bar:nth-child(2) {
+  height: 9px;
+}
+
+.reward-bar:nth-child(3) {
+  height: 13px;
+}
+
+.reward-label {
+  font-size: 7px;
+  letter-spacing: 0;
+  color: #b9aa83;
+}
+
+.campaign-fuel {
+  gap: 2px;
+  }
+
+  .task-reward-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  margin: 8px 0 12px;
+  background: rgba(200, 241, 105, 0.06);
+  border: 1px solid rgba(200, 241, 105, 0.16);
+  border-radius: 9px;
+}
+
+.task-reward-name {
+  color: #e9e5d9;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.task-reward-amount {
+  color: #c8f169;
+  font-size: 13px;
+  font-weight: 800;
+  }
+
+  .campaign-task-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.campaign-task-heading h4 {
+  margin: 0;
+}
+
+.campaign-task-heading .task-reward-amount {
+  white-space: nowrap;
+  font-size: 12px;
+  }
 </style>
 
 
@@ -1233,84 +1388,66 @@ const safeExternalUrl = externalUrl.startsWith("https://")
       <article
   class="campaign-card"
   data-campaign-id="${escapeHTML(campaign.id)}">
-        <div class="card-top">
+        <div class="card-top"></div>
 
+<div class="campaign-reward-row">
   <div
-  class="campaign-fuel"
-  title="Campaign reward pot progress"
-  style="--fuel-color:${fuelColor}"
->
-
-    <svg class="fuel-ring" viewBox="0 0 60 60">
-      <circle
-        class="fuel-ring-track"
-        cx="30"
-        cy="30"
-        r="25"
-      />
-
-      <circle
-        class="fuel-ring-progress"
-        cx="30"
-        cy="30"
-        r="25"
-        data-fuel-ring
-        style="stroke-dashoffset:${157 - (fuelPercentage / 100 * 157)}"
-      />
-
-      <path
-        class="fuel-nozzle"
-        d="M43 15 L49 10 L53 14 L48 19"
-      />
-    </svg>
-
-    <span class="fuel-percentage" data-fuel-percentage>
-  ${fuelPercentage}%
-</span>
-
+    class="campaign-fuel"
+    title="Campaign reward availability"
+    style="--fuel-color:${fuelColor}"
+  >
+    <div class="reward-bars">
+      <span class="reward-bar ${fuelPercentage > 0 ? 'active' : ''}"></span>
+      <span class="reward-bar ${fuelPercentage > 30 ? 'active' : ''}"></span>
+      <span class="reward-bar ${fuelPercentage > 70 ? 'active' : ''}"></span>
+    </div>
+    <span class="reward-label">Rewards</span>
   </div>
-
-  <span class="sponsored">
-    ${escapeHTML(campaign.category || "Campaign")}
-  </span>
-
 </div>
 
-        <a
+<a
   class="campaign-advertiser"
   href="advertiser.html?id=${encodeURIComponent(campaign.advertiserId || '')}"
   style="text-decoration:none;color:inherit;"
 >
   <span class="business-logo">
-  ${
-    campaign.advertiserLogo
-      ? `<img
-          src="${escapeHTML(campaign.advertiserLogo)}"
-          alt="${escapeHTML(campaign.advertiserName || "Advertiser")}"
-          loading="lazy"
-          style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"
-        >`
-      : escapeHTML(
-          (campaign.advertiserName || campaign.businessName || "B")
-            .charAt(0).toUpperCase()
-        )
-  }
-</span>
+    ${
+      campaign.advertiserLogo
+        ? `<img
+            src="${escapeHTML(campaign.advertiserLogo)}"
+            alt="${escapeHTML(campaign.advertiserName || "Advertiser")}"
+            loading="lazy"
+            style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"
+          >`
+        : escapeHTML(
+            (campaign.advertiserName || campaign.businessName || "B")
+              .charAt(0).toUpperCase()
+          )
+    }
+  </span>
 
   <span class="advertiser-info">
-  <strong>${escapeHTML(
-    campaign.advertiserName || campaign.businessName || "Business"
-  )}</strong>
-
-  <span class="business-category">
-    ${escapeHTML(campaign.advertiserCategory || "Business")}
+    <strong>${escapeHTML(
+      campaign.advertiserName || campaign.businessName || "Business"
+    )}</strong>
+    <span class="business-category">
+      ${escapeHTML(campaign.advertiserCategory || "Business")}
+    </span>
   </span>
-</span>
 
   <span class="profile-arrow">›</span>
 </a>
 
 ${renderCampaignGallery(campaign)}
+
+  ${campaign.format === "Showcase" ? `
+  <div class="task-reward-row">
+    <span class="task-reward-name">View this image</span>
+    <span class="task-reward-amount">
+      +${escapeHTML(rewardLabel)}
+    </span>
+  </div>
+` : ""}
 
 <div class="campaign-content">
 
@@ -1321,23 +1458,35 @@ ${renderCampaignGallery(campaign)}
           ${
   campaign.question
     ? `
-      <div class="campaign-task">
-        <h4>Answer this question</h4>
+      <div class="campaign-task-heading">
+  <h4>Answer this question</h4>
+  <span class="task-reward-amount">+${escapeHTML(rewardLabel)}</span>
+</div>
         <p>${escapeHTML(campaign.question)}</p>
 
         <div class="campaign-answer-options">
-          ${
-            (Array.isArray(campaign.answers) ? campaign.answers : []).map((answer, index) => `
-  <button
-    type="button"
-    class="campaign-answer-option"
-    onclick="selectCampaignAnswer(this, '${campaign.id}', ${index})">
-    <strong>${String.fromCharCode(65 + index)}.</strong>
-    ${escapeHTML(answer)}
+  ${
+    (Array.isArray(campaign.answers) ? campaign.answers : []).map((answer, index) => `
+      <label class="campaign-answer-option">
+        <input
+          type="radio"
+          name="answer-${escapeHTML(campaign.id)}"
+          value="${String.fromCharCode(65 + index)}"
+        >
+        <strong>${String.fromCharCode(65 + index)}.</strong>
+        <span>${escapeHTML(answer)}</span>
+      </label>
+    `).join("")
+  }
+</div>
+
+<div class="question-content">
+  <button type="button" class="answer-button">
+    Submit Answer
   </button>
-`).join("")
-          }
-        </div>
+  <div class="feedback"></div>
+</div>
+
       </div>
     `
     : ""
