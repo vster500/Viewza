@@ -855,6 +855,59 @@ transform: translateY(2px);
   }
 }
 
+  .campaign-fuel {
+  width: 54px;
+  min-width: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  --fuel-color: #d6b66f;
+}
+
+.fuel-ring {
+  width: 48px;
+  height: 48px;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px var(--fuel-color));
+}
+
+.fuel-ring-track {
+  fill: none;
+  stroke: rgba(255,255,255,.12);
+  stroke-width: 3.5;
+}
+
+.fuel-ring-progress {
+  fill: none;
+  stroke: var(--fuel-color);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 157;
+  stroke-dashoffset: 157;
+  transform: rotate(-90deg);
+  transform-origin: 30px 30px;
+  transition: stroke-dashoffset .8s ease, stroke .4s ease;
+}
+
+.fuel-nozzle {
+  fill: none;
+  stroke: var(--fuel-color);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fuel-percentage {
+  color: var(--fuel-color);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  line-height: 1;
+  text-shadow: 0 0 7px var(--fuel-color);
+  }
+
 </style>
 
 
@@ -1147,6 +1200,21 @@ campaigns = await Promise.all(
     campaigns.sort(() => Math.random() - 0.5);
 
     feed.innerHTML = campaigns.map(campaign => {
+
+      const budget = Number(campaign.budget || 0);
+const spent = Number(campaign.spent || 0);
+
+const fuelPercentage = budget > 0
+  ? Math.round(
+      Math.max(0, Math.min(100, ((budget - spent) / budget) * 100))
+    )
+  : 0;
+
+const fuelColor = fuelPercentage <= 30
+  ? "#ff5555"
+  : fuelPercentage <= 70
+    ? "#f0b84b"
+    : "#65e6a1";
   const rewardLabel = campaign.rewardType === "points"
     ? "0.1 DP"
     : `KES ${Number(campaign.rewardAmount || 0).toLocaleString()}`;
@@ -1166,12 +1234,47 @@ const safeExternalUrl = externalUrl.startsWith("https://")
   class="campaign-card"
   data-campaign-id="${escapeHTML(campaign.id)}">
         <div class="card-top">
-        
-         <span class="reward-pot">${rewardLabel} reward</span>
-          <span class="sponsored">
-            ${escapeHTML(campaign.category || "Campaign")}
-          </span>
-        </div>
+
+  <div
+  class="campaign-fuel"
+  title="Campaign reward pot progress"
+  style="--fuel-color:${fuelColor}"
+>
+
+    <svg class="fuel-ring" viewBox="0 0 60 60">
+      <circle
+        class="fuel-ring-track"
+        cx="30"
+        cy="30"
+        r="25"
+      />
+
+      <circle
+        class="fuel-ring-progress"
+        cx="30"
+        cy="30"
+        r="25"
+        data-fuel-ring
+        style="stroke-dashoffset:${157 - (fuelPercentage / 100 * 157)}"
+      />
+
+      <path
+        class="fuel-nozzle"
+        d="M43 15 L49 10 L53 14 L48 19"
+      />
+    </svg>
+
+    <span class="fuel-percentage" data-fuel-percentage>
+  ${fuelPercentage}%
+</span>
+
+  </div>
+
+  <span class="sponsored">
+    ${escapeHTML(campaign.category || "Campaign")}
+  </span>
+
+</div>
 
         <a
   class="campaign-advertiser"
