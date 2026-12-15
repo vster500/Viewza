@@ -1223,6 +1223,20 @@ feed.querySelectorAll("[data-gallery-track]").forEach(track => {
   updateCounter();
 });
 
+    
+  } catch (error) {
+    console.error("Campaign loading error:", error);
+
+    feed.innerHTML = `
+      <div style="padding:15px;color:#ff9999;">
+        <strong>Campaign loading error</strong>
+        <p>${escapeHTML(error.message || "Unknown error")}</p>
+      </div>
+    `;
+  }
+}
+
+
 
   window.selectCampaignAnswer = function(button, campaignId, answerIndex) {
   const answerGroup = button.closest(".campaign-answer-options");
