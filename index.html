@@ -997,6 +997,45 @@ function renderCampaignGallery(campaign) {
       ...item.data()
     }));
 
+    
+// LOAD LINKED ADVERTISER PROFILES
+const advertiserCache = new Map();
+
+campaigns = await Promise.all(
+  campaigns.map(async campaign => {
+    const advertiserId = String(campaign.advertiserId || "").trim();
+
+    if (!advertiserId) return campaign;
+
+    try {
+      let request = advertiserCache.get(advertiserId);
+
+      if (!request) {
+        request = getDoc(doc(db, "advertisers", advertiserId));
+        advertiserCache.set(advertiserId, request);
+      }
+
+      const advertiserSnap = await request;
+
+      if (!advertiserSnap.exists()) return campaign;
+
+      const advertiser = advertiserSnap.data();
+
+      return {
+        ...campaign,
+        advertiserName:
+          advertiser.businessName || advertiser.name || "Business",
+        advertiserLogo: advertiser.logo || ""
+      };
+
+    } catch (error) {
+      console.warn("Advertiser profile unavailable:", advertiserId, error);
+      return campaign;
+    }
+  })
+);
+
+
     // Apply location targeting for signed-in members
     if (user) {
       campaigns = campaigns.filter(campaign => {
@@ -1107,11 +1146,20 @@ const safeExternalUrl = externalUrl.startsWith("https://")
   style="text-decoration:none;color:inherit;"
 >
   <span class="advertiser-logo">
-    ${escapeHTML(
-      (campaign.advertiserName || campaign.businessName || "B")
-        .charAt(0).toUpperCase()
-    )}
-  </span>
+  ${
+    campaign.advertiserLogo
+      ? `<img
+          src="${escapeHTML(campaign.advertiserLogo)}"
+          alt="${escapeHTML(campaign.advertiserName || "Advertiser")}"
+          loading="lazy"
+          style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"
+        >`
+      : escapeHTML(
+          (campaign.advertiserName || campaign.businessName || "B")
+            .charAt(0).toUpperCase()
+        )
+  }
+</span>
 
   <span class="advertiser-info">
     <strong>${escapeHTML(
