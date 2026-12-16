@@ -1145,7 +1145,9 @@ import {
   setDoc,
   onSnapshot,
   serverTimestamp,
-  runTransaction
+  runTransaction,
+  deleteDoc,
+  Timestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
   
 function escapeHTML(value) {
@@ -1623,26 +1625,32 @@ ${renderCampaignGallery(campaign)}
 
   <button type="button" class="reaction-item" data-reaction="love" aria-label="Love it">
     <span>❤️</span>
+    <small class="reaction-count">0</small>
   </button>
 
   <button type="button" class="reaction-item" data-reaction="funny" aria-label="Funny">
     <span>😂</span>
+    <small class="reaction-count">0</small>
   </button>
 
   <button type="button" class="reaction-item" data-reaction="surprised" aria-label="Surprised">
     <span>😮</span>
+    <small class="reaction-count">0</small>
   </button>
 
   <button type="button" class="reaction-item" data-reaction="exciting" aria-label="Exciting">
     <span>🔥</span>
+    <small class="reaction-count">0</small>
   </button>
 
   <button type="button" class="reaction-item" data-reaction="moving" aria-label="Moving">
     <span>😢</span>
+    <small class="reaction-count">0</small>
   </button>
 
   <button type="button" class="reaction-item" data-reaction="thoughtful" aria-label="Thoughtful">
     <span>🤔</span>
+    <small class="reaction-count">0</small>
   </button>
 
 </div>
@@ -1744,6 +1752,240 @@ ${renderCampaignGallery(campaign)}
             </article>
     `;
 }).join("");
+
+    
+// VIEWER QUESTION COMPLETION AND ONE-HOUR LOCK
+for (const campaign of campaigns) {
+  const card = feed.querySelector(
+    `[data-campaign-id="${campaign.id}"]`
+  );
+
+  if (!card) continue;
+
+  const submitButton = card.querySelector(".answer-button");
+  const feedback = card.querySelector(".feedback");
+
+  if (!submitButton || !feedback) continue;
+
+  const completionRef = user
+    ? doc(
+        db,
+        "campaignQuestionCompletions",
+        `${user.uid}_${campaign.id}_question`
+      )
+    : null;
+
+  const lockRef = user
+    ? doc(
+        db,
+        "campaignQuestionLocks",
+        `${user.uid}_${campaign.id}`
+      )
+    : null;
+
+  const answerInputs = card.querySelectorAll(
+    'input[type="radio"]'
+  );
+
+  function setQuestionDisabled(disabled) {
+    answerInputs.forEach(input => {
+      input.disabled = disabled;
+    });
+
+    submitButton.disabled = disabled;
+  }
+
+  function showLock(lockUntil) {
+    setQuestionDisabled(true);
+
+    feedback.textContent =
+      `Incorrect answer. Try again after ${lockUntil.toLocaleString()}.`;
+  }
+
+  // Restore previously completed or locked questions
+  if (user) {
+    try {
+      const completionSnap = await getDoc(completionRef);
+
+      if (completionSnap.exists()) {
+        setQuestionDisabled(true);
+        feedback.textContent = "You have already completed this question.";
+        continue;
+      }
+
+      const lockSnap = await getDoc(lockRef);
+
+      if (lockSnap.exists()) {
+        const lockData = lockSnap.data();
+        const lockedUntil = lockData.lockedUntil.toDate();
+
+        if (lockedUntil.getTime() > Date.now()) {
+          showLock(lockedUntil);
+          continue;
+        }
+
+        // Remove expired lock
+        await deleteDoc(lockRef);
+      }
+
+    } catch (error) {
+      console.error("Question status check failed:", error);
+      feedback.textContent =
+        "Could not check your answer status. Please refresh and try again.";
+      setQuestionDisabled(true);
+      continue;
+    }
+  }
+
+  // Submit answer
+  submitButton.addEventListener("click", async () => {
+    if (!user) {
+      feedback.textContent = "Please sign in to answer this question.";
+      return;
+    }
+
+    if (submitButton.disabled) return;
+
+    const selected = card.querySelector(
+      'input[type="radio"]:checked'
+    );
+
+    if (!selected) {
+      feedback.textContent = "Please select an answer first.";
+      return;
+    }
+
+    const submittedAnswer = selected.value;
+
+    setQuestionDisabled(true);
+    feedback.textContent = "Checking your answer...";
+
+    try {
+      // Check whether a previous attempt created a lock
+      const existingLock = await getDoc(lockRef);
+
+      if (existingLock.exists()) {
+        const lockedUntil =
+          existingLock.data().lockedUntil.toDate();
+
+        if (lockedUntil.getTime() > Date.now()) {
+          showLock(lockedUntil);
+          return;
+        }
+
+        await deleteDoc(lockRef);
+      }
+
+      // Check permanent completion
+      const existingCompletion = await getDoc(completionRef);
+
+      if (existingCompletion.exists()) {
+        feedback.textContent =
+          "You have already completed this question.";
+        return;
+      }
+
+      // Firestore rules privately verify the correct answer
+      try {
+        await setDoc(completionRef, {
+          userId: user.uid,
+          campaignId: campaign.id,
+          submittedAnswer,
+          status: "completed",
+          completedAt: serverTimestamp()
+        });
+
+        feedback.textContent =
+          "Correct answer! Your completion has been recorded.";
+
+        return;
+
+      } catch (completionError) {
+        // If incorrect, Firestore permits creation of a one-hour lock
+        const lockedUntil = Timestamp.fromMillis(
+          Date.now() + 60 * 60 * 1000
+        );
+
+        try {
+          await setDoc(lockRef, {
+            userId: user.uid,
+            campaignId: campaign.id,
+            submittedAnswer,
+            lockedUntil,
+            createdAt: serverTimestamp()
+          });
+
+          showLock(lockedUntil.toDate());
+
+        } catch (lockError) {
+          console.error("Answer submission failed:", completionError);
+          console.error("Lock creation failed:", lockError);
+
+          feedback.textContent =
+            "We could not verify your answer. Please try again later.";
+
+          setQuestionDisabled(false);
+        }
+      }
+
+    } catch (error) {
+      console.error("Question submission error:", error);
+
+      feedback.textContent =
+        "Something went wrong. Please try again.";
+
+      setQuestionDisabled(false);
+    }
+  });
+}
+
+  
+// LOAD PUBLIC REACTION COUNTS FOR EVERYONE
+for (const campaign of campaigns) {
+  try {
+    const countsRef = doc(
+      db,
+      "campaigns",
+      campaign.id,
+      "reactionCounts",
+      "public"
+    );
+
+    const countsSnap = await getDoc(countsRef);
+
+    const card = feed.querySelector(
+      `[data-campaign-id="${campaign.id}"]`
+    );
+
+    if (!card) continue;
+
+    const counts = countsSnap.exists()
+      ? countsSnap.data().counts || {}
+      : {};
+
+    card.querySelectorAll(".reaction-item").forEach(button => {
+      const reaction = button.dataset.reaction;
+      const countElement = button.querySelector(".reaction-count");
+
+      if (!countElement) return;
+
+      const count = Math.max(
+        0,
+        Number(counts[reaction]) || 0
+      );
+
+      countElement.textContent = count.toLocaleString();
+    });
+
+  } catch (error) {
+    console.warn(
+      "Could not load public reaction counts:",
+      campaign.id,
+      error
+    );
+  }
+}
+
 
  // LOAD ONLY THE CURRENT VIEWER'S REACTIONS
 if (user) {
@@ -1918,167 +2160,26 @@ try {
   shuffleCampaigns();
 
 
-  // SHOW OR HIDE OPTIONAL QUESTIONS
-  document.querySelectorAll(".campaign-card").forEach(card => {
-    if (card.dataset.hasQuestion !== "true") {
-      const question = card.querySelector(".question-section");
-      if (question) question.remove();
-    }
-  });
 
 
-  // EXPAND AND COLLAPSE QUESTIONS
-  document.querySelectorAll(".question-toggle").forEach(button => {
-    button.addEventListener("click", function () {
-      const content = this.nextElementSibling;
-      const isOpen = content.classList.toggle("open");
+  // ENGAGE BUTTON — DYNAMIC CAMPAIGN SUPPORT
+document.addEventListener("click", function(event) {
 
-      this.querySelector("span:last-child").textContent =
-        isOpen ? "− CLOSE" : "+ OPEN";
-    });
-  });
+  const button = event.target.closest(".question-toggle");
 
+  if (!button) return;
 
-  // DEMO CORRECT ANSWERS
-  const demoCorrectAnswers = {
-    "showcase-handbag": "leather-handbag",
-    "social-youtube": "youtube",
-    "spotlight-video": "business-offer"
-  };
+  const content = button.nextElementSibling;
 
-
-  // QUESTION SUBMISSION
-  document.querySelectorAll(".answer-button").forEach(button => {
-
-    const campaign = button.closest(".campaign-card");
-    const campaignId = campaign.dataset.campaignId;
-    const questionContent = button.closest(".question-content");
-    const feedback = questionContent.querySelector(".feedback");
-
-    const completedKey =
-      "viewza_completed_" + campaignId + "_question";
-
-    const lockKey =
-      "viewza_question_lock_" + campaignId;
-
-    button.addEventListener("click", function () {
-
-      const selected = questionContent.querySelector(
-        'input[type="radio"]:checked'
-      );
-
-      const lockUntil = Number(localStorage.getItem(lockKey));
-
-      if (lockUntil && Date.now() < lockUntil) {
-        const remaining = Math.ceil(
-          (lockUntil - Date.now()) / 60000
-        );
-
-        feedback.textContent =
-          "Question locked. Try again in approximately " +
-          remaining + " minutes.";
-
-        feedback.classList.add("show");
-        button.disabled = true;
-        button.textContent = "QUESTION LOCKED";
-        return;
-      }
-
-      if (lockUntil) {
-        localStorage.removeItem(lockKey);
-      }
-
-      if (localStorage.getItem(completedKey)) {
-        feedback.textContent =
-          "You have already completed this question.";
-
-        feedback.classList.add("show");
-        button.disabled = true;
-        button.textContent = "ANSWER SUBMITTED";
-        return;
-      }
-
-      if (!selected) {
-        feedback.textContent = "Please select an answer first.";
-        feedback.classList.add("show");
-        return;
-      }
-
-      const correctAnswer = demoCorrectAnswers[campaignId];
-
-      if (!correctAnswer) {
-        feedback.textContent =
-          "This campaign has no demo answer configured.";
-
-        feedback.classList.add("show");
-        return;
+  if (!content || !content.classList.contains("question-content")) {
+    return;
   }
-  if (selected.value !== correctAnswer) {
 
-        const newLockUntil = Date.now() + (60 * 60 * 1000);
+  const isOpen = content.classList.toggle("open");
 
-        localStorage.setItem(lockKey, newLockUntil);
+  button.setAttribute("aria-expanded", String(isOpen));
 
-        feedback.textContent =
-          "Incorrect answer. This question is locked for 1 hour.";
-
-        feedback.classList.add("show");
-        button.textContent = "LOCKED · 1 HOUR";
-        button.disabled = true;
-
-        return;
-      }
-
-      feedback.textContent =
-        "Demo preview: your answer has been selected. " +
-        "Live Viewza will verify answers and reward eligibility.";
-
-      feedback.classList.add("show");
-
-      localStorage.setItem(completedKey, "true");
-
-      button.textContent = "ANSWER SUBMITTED";
-      button.disabled = true;
-
-    });
-
-
-    // RESTORE COMPLETED QUESTIONS
-    if (localStorage.getItem(completedKey)) {
-      button.disabled = true;
-      button.textContent = "ANSWER SUBMITTED";
-      button.style.opacity = "0.6";
-    }
-
-
-    // RESTORE QUESTION LOCKS
-    const lockUntil = Number(localStorage.getItem(lockKey));
-
-    if (lockUntil && Date.now() < lockUntil) {
-
-      const remaining = Math.ceil(
-        (lockUntil - Date.now()) / 60000
-      );
-
-      button.disabled = true;
-      button.textContent = "QUESTION LOCKED";
-
-      questionContent
-        .querySelectorAll('input[type="radio"]')
-        .forEach(input => input.disabled = true);
-
-      feedback.textContent =
-        "Question locked. Try again in approximately " +
-        remaining + " minutes.";
-
-      feedback.classList.add("show");
-
-    } else if (lockUntil) {
-      localStorage.removeItem(lockKey);
-    }
-
-  });
-
+});
 
   // IMAGE AND VIDEO TASKS
   const taskSelector =
