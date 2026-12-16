@@ -489,16 +489,22 @@ body {
 
 .question-toggle {
   width: 100%;
-  border: 0;
-  background: #1a2a39;
+  border: none;
+  background: transparent;
   color: var(--ivory);
-  padding: 13px;
+  padding: 10px 0;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   text-align: left;
-  font-weight: bold;
-  font-size: 12px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
 }
+
+.question-toggle:hover {
+  background: transparent;
+  }
 
 .question-toggle span:last-child {
   color: var(--lime);
@@ -1063,6 +1069,50 @@ transform: translateY(2px);
   white-space: nowrap;
   font-size: 12px;
   }
+
+  .campaign-reactions {
+  margin: 12px 0;
+}
+
+.reaction-heading {
+  font-size: 12px;
+  color: var(--ivory);
+  margin-bottom: 9px;
+  font-weight: 600;
+}
+
+.reaction-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+}
+
+.reaction-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 5px 2px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: inherit;
+}
+
+.reaction-item:hover {
+  background: rgba(200, 241, 105, 0.08);
+}
+
+.reaction-item.selected {
+  background: rgba(200, 241, 105, 0.14);
+  outline: 1px solid #c8f169;
+  }
 </style>
 
 
@@ -1091,9 +1141,13 @@ import {
   query,
   where,
   doc,
-  getDoc
+  getDoc,
+  setDoc,
+  onSnapshot,
+  serverTimestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+  
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -1103,6 +1157,112 @@ function escapeHTML(value) {
     "'": "&#039;"
   })[char]);
   }
+
+  // VIEWZA CAMPAIGN REACTIONS
+
+const reactionTypes = [
+  "love",
+  "funny",
+  "surprised",
+  "exciting",
+  "moving",
+  "thoughtful"
+];
+
+
+
+async function saveCampaignReaction(campaignId, reaction, user) {
+  if (!user) {
+    alert("Please sign in to react.");
+    return false;
+  }
+
+  if (!reactionTypes.includes(reaction)) return false;
+
+  const reactionRef = doc(
+    db,
+    "campaigns",
+    campaignId,
+    "reactions",
+    user.uid
+  );
+
+  const countsRef = doc(
+    db,
+    "campaigns",
+    campaignId,
+    "reactionCounts",
+    "public"
+  );
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const reactionSnap = await transaction.get(reactionRef);
+      const countsSnap = await transaction.get(countsRef);
+
+      const oldData = reactionSnap.exists()
+        ? reactionSnap.data()
+        : null;
+
+      const oldReaction = oldData?.reaction || "";
+      const wasCounted = oldData?.counted === true;
+
+      // Avoid counting the same reaction twice.
+      if (oldReaction === reaction && wasCounted) return;
+
+      const counts = countsSnap.exists()
+        ? countsSnap.data().counts || {}
+        : {};
+
+      const updatedCounts = {};
+
+      reactionTypes.forEach(type => {
+        updatedCounts[type] = Math.max(
+          0,
+          Number(counts[type]) || 0
+        );
+      });
+
+      // Remove the previous reaction only if it was
+      // already included in the public totals.
+      if (
+        wasCounted &&
+        oldReaction &&
+        reactionTypes.includes(oldReaction)
+      ) {
+        updatedCounts[oldReaction] = Math.max(
+          0,
+          updatedCounts[oldReaction] - 1
+        );
+      }
+
+      // Add the newly selected reaction.
+      updatedCounts[reaction] =
+        updatedCounts[reaction] + 1;
+
+      transaction.set(reactionRef, {
+        uid: user.uid,
+        reaction: reaction,
+        counted: true,
+        updatedAt: serverTimestamp()
+      });
+
+      transaction.set(countsRef, {
+        counts: updatedCounts,
+        updatedAt: serverTimestamp()
+      });
+    });
+
+    console.log("Reaction and counter updated.");
+    return true;
+
+  } catch (error) {
+    console.error("Could not update reaction:", error);
+    alert("Could not save your reaction. Please try again.");
+    return false;
+  }
+}
+
 
   
 
@@ -1455,43 +1615,98 @@ ${renderCampaignGallery(campaign)}
     campaign.title || campaign.name || "Untitled campaign"
   )}</h3>
           <p>${escapeHTML(campaign.description || "")}</p>
+          <div class="campaign-reactions">
+
+  <div class="reaction-heading">What's your vibe?</div>
+
+  <div class="reaction-options">
+
+  <button type="button" class="reaction-item" data-reaction="love" aria-label="Love it">
+    <span>❤️</span>
+  </button>
+
+  <button type="button" class="reaction-item" data-reaction="funny" aria-label="Funny">
+    <span>😂</span>
+  </button>
+
+  <button type="button" class="reaction-item" data-reaction="surprised" aria-label="Surprised">
+    <span>😮</span>
+  </button>
+
+  <button type="button" class="reaction-item" data-reaction="exciting" aria-label="Exciting">
+    <span>🔥</span>
+  </button>
+
+  <button type="button" class="reaction-item" data-reaction="moving" aria-label="Moving">
+    <span>😢</span>
+  </button>
+
+  <button type="button" class="reaction-item" data-reaction="thoughtful" aria-label="Thoughtful">
+    <span>🤔</span>
+  </button>
+
+</div>
+
+  </div>
+</div>
           ${
   campaign.question
     ? `
-      <div class="campaign-task-heading">
-  <h4>Answer this question</h4>
-  <span class="task-reward-amount">+${escapeHTML(rewardLabel)}</span>
-</div>
-        <p>${escapeHTML(campaign.question)}</p>
+      <button type="button" class="question-toggle">
+  <span style="display:inline-flex;align-items:center;gap:8px;">
+    <svg width="17" height="17" viewBox="0 0 24 24"
+         fill="none" stroke="#c8f169" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+      <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+        8.5 8.5 0 0 1-7.6 4.7
+        8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+        a8.4 8.4 0 0 1-.9-3.8
+        8.5 8.5 0 0 1 4.7-7.6
+        8.4 8.4 0 0 1 3.8-.9h.5
+        a8.5 8.5 0 0 1 8 8v.5z"/>
+    </svg>
+    Engage
+  </span>
 
-        <div class="campaign-answer-options">
-  ${
-    (Array.isArray(campaign.answers) ? campaign.answers : []).map((answer, index) => `
-      <label class="campaign-answer-option">
-        <input
-          type="radio"
-          name="answer-${escapeHTML(campaign.id)}"
-          value="${String.fromCharCode(65 + index)}"
-        >
-        <strong>${String.fromCharCode(65 + index)}.</strong>
-        <span>${escapeHTML(answer)}</span>
-      </label>
-    `).join("")
-  }
-</div>
+  <span class="task-reward-amount">
+    +${escapeHTML(rewardLabel)}
+  </span>
+</button>
 
 <div class="question-content">
+
+  
+
+  <p>${escapeHTML(campaign.question)}</p>
+
+  <div class="campaign-answer-options">
+    ${
+      ["A", "B", "C", "D"].map(letter => `
+        <label class="campaign-answer-option">
+          <input
+            type="radio"
+            name="answer-${escapeHTML(campaign.id)}"
+            value="${letter}"
+          >
+          <strong>${letter}.</strong>
+          <span>${escapeHTML(campaign.answers?.[letter] || "")}</span>
+        </label>
+      `).join("")
+    }
+  </div>
+
   <button type="button" class="answer-button">
     Submit Answer
   </button>
-  <div class="feedback"></div>
-</div>
 
-      </div>
+  <div class="feedback"></div>
+
+</div>
     `
     : ""
   }
-        </div>
+</div>
 
         <div class="campaign-actions">
   ${
@@ -1530,7 +1745,46 @@ ${renderCampaignGallery(campaign)}
     `;
 }).join("");
 
-  
+ // LOAD ONLY THE CURRENT VIEWER'S REACTIONS
+if (user) {
+  for (const campaign of campaigns) {
+    try {
+      const myReactionRef = doc(
+        db,
+        "campaigns",
+        campaign.id,
+        "reactions",
+        user.uid
+      );
+
+      const myReactionSnap = await getDoc(myReactionRef);
+
+      const myReaction = myReactionSnap.exists()
+        ? myReactionSnap.data().reaction
+        : "";
+
+      const card = feed.querySelector(
+        `[data-campaign-id="${campaign.id}"]`
+      );
+
+      if (!card) continue;
+
+      card.querySelectorAll(".reaction-item").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.reaction === myReaction
+        );
+      });
+
+    } catch (error) {
+      console.warn(
+        "Could not load your reaction:",
+        campaign.id,
+        error
+      );
+    }
+  }
+  }
 feed.querySelectorAll("[data-gallery-track]").forEach(track => {
   const gallery = track.closest("[data-gallery]");
   const counter = gallery.querySelector("[data-gallery-count]");
@@ -1595,7 +1849,11 @@ feed.querySelectorAll("[data-gallery-track]").forEach(track => {
 document.addEventListener("DOMContentLoaded", function () {
     const guestHeaderActions = document.getElementById("guestHeaderActions");
 
-  onAuthStateChanged(auth, (user) => {
+  let currentViewer = null;
+
+onAuthStateChanged(auth, (user) => {
+  currentViewer = user;
+
   if (guestHeaderActions) {
     guestHeaderActions.style.display = user ? "none" : "flex";
   }
@@ -1606,6 +1864,45 @@ document.addEventListener("DOMContentLoaded", function () {
   const feed = document.getElementById("campaignFeed");
 
   if (!feed) return;
+
+  // HANDLE CAMPAIGN REACTIONS
+feed.addEventListener("click", async function(event) {
+  const button = event.target.closest(".reaction-item");
+
+  if (!button || !feed.contains(button)) return;
+
+  const card = button.closest(".campaign-card");
+  if (!card) return;
+
+  if (!currentViewer) {
+    alert("Please sign in to react.");
+    return;
+  }
+
+  const campaignId = card.dataset.campaignId;
+  const reaction = button.dataset.reaction;
+
+  button.disabled = true;
+
+try {
+  const saved = await saveCampaignReaction(
+    campaignId,
+    reaction,
+    currentViewer
+  );
+
+  if (saved) {
+    card.querySelectorAll(".reaction-item").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+  }
+
+} finally {
+  button.disabled = false;
+  }
+});
 
   // RANDOMIZE CAMPAIGN ORDER
   function shuffleCampaigns() {
