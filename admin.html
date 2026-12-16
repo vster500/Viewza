@@ -860,7 +860,7 @@ function toggleMenu(){
 window.showPage = showPage;
 window.toggleMenu = toggleMenu;
 
-async function getCollectionRecords(name){
+async function (name){
   try{
     const snapshot = await getDocs(
       collection(db,name)
@@ -1018,17 +1018,17 @@ const [
   locations,
   activityLogs
 ] = await Promise.all([
-  getCollectionRecords(adminCollections.users),
-  getCollectionRecords(adminCollections.campaigns),
-  getCollectionRecords(adminCollections.advertisers),
-  getCollectionRecords(adminCollections.withdrawals),
-  getCollectionRecords(adminCollections.wallets),
-  getCollectionRecords(adminCollections.campaignRewards),
-  getCollectionRecords(adminCollections.pointTransactions),
-  getCollectionRecords(adminCollections.referrals),
-  getCollectionRecords(adminCollections.fraud),
-  getCollectionRecords(adminCollections.locations),
-  getCollectionRecords(adminCollections.logs)
+  (adminCollections.users),
+  (adminCollections.campaigns),
+  (adminCollections.advertisers),
+  (adminCollections.withdrawals),
+  (adminCollections.wallets),
+  (adminCollections.campaignRewards),
+  (adminCollections.pointTransactions),
+  (adminCollections.referrals),
+  (adminCollections.fraud),
+  (adminCollections.locations),
+  (adminCollections.logs)
 ]);
 
   const activeCampaigns = campaigns.filter(c=>
@@ -1694,9 +1694,15 @@ function openCampaignForm() {
 
         <br><br>
 
-        <label>Daily Completion Limit</label>
-        <input class="input" id="cDailyLimit"
-          type="number" min="0" step="1" value="50">
+        <label>Daily Reward Allocation (KES / DP) *</label>
+<input class="input" id="cDailyLimit"
+  type="number" min="0.1" step="0.1" value="50">
+
+<small style="color:#aab5bf">
+  Amount available for rewards in each allocation period.
+  The next allocation is released 24 hours after the current
+  allocation is completely exhausted.
+</small>
 
         <br><br>
 
@@ -2019,15 +2025,14 @@ const rewardAmount = rewardType === "points"
     }
 
     if (
-      !Number.isInteger(dailyLimit) ||
-      dailyLimit < 0 ||
-      !Number.isInteger(completionCap) ||
-      completionCap < 0
-    ) {
-      alert("Daily limit and completion cap must be whole numbers.");
-      return;
-    }
-
+  !Number.isFinite(dailyLimit) ||
+  dailyLimit <= 0 ||
+  !Number.isInteger(completionCap) ||
+  completionCap < 0
+) {
+  alert("Daily allocation must be greater than zero, and completion cap must be a whole number.");
+  return;
+  }
     if (
       rewardType === "points" &&
       Math.abs(rewardAmount * 10 - Math.round(rewardAmount * 10)) > 0.000001
@@ -2126,11 +2131,20 @@ locationLabel: getValue("cCustomLocation"),
       gender: getValue("cGender"),
 
       rewardType,
-      rewardAmount,
-      budget,
-      spent: 0,
-      dailyLimit,
-      completionCap,
+rewardAmount,
+
+// Lifetime campaign budget
+budget,
+spent: 0,
+
+// Daily reward allocation
+dailyLimit,
+dailySpent: 0,
+dailyPeriodStartedAt: null,
+nextRefillAt: null,
+
+// Lifetime completion limit
+completionCap,
 
       startDate,
       endDate,
@@ -2654,7 +2668,7 @@ async function processWithdrawalAction(requestId, action){
 
   const requestRef = doc(db,"withdrawalRequests",requestId);
 
-  const records = await getCollectionRecords("withdrawalRequests");
+  const records = await ("withdrawalRequests");
   const request = records.find(w=>w.id === requestId);
 
   if(!request){
@@ -3087,7 +3101,7 @@ async function refreshWithdrawalRecords(){
   $("walletContent").innerHTML =
     `<div class="empty-state">Refreshing withdrawal requests...</div>`;
 
-  const records = await getCollectionRecords(
+  const records = await (
     adminCollections.withdrawals
   );
 
@@ -3826,7 +3840,11 @@ function renderRewardPots(records){
         </div>
       `,
       escapeHTML(reward),
-      escapeHTML(String(r.dailyLimit || 0)),
+      escapeHTML(
+  rewardType === 'points'
+    ? `${Number(r.dailyLimit || 0)} DP`
+    : money(Number(r.dailyLimit || 0))
+),
       escapeHTML(String(r.completionCap || 0)),
       statusBadge(String(r.status || 'Unknown').trim())
     ];
@@ -3850,7 +3868,7 @@ function renderRewardPots(records){
         'Allocated Budget',
         'Pot Consumed',
         'Reward / Completion',
-        'Daily Limit',
+        'Daily Allocation',
         'Completion Cap',
         'Status'
       ],
