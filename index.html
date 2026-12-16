@@ -1113,6 +1113,23 @@ transform: translateY(2px);
   background: rgba(200, 241, 105, 0.14);
   outline: 1px solid #c8f169;
   }
+
+.question-topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.question-collapse {
+  background: transparent;
+  border: none;
+  color: #c8f169;
+  padding: 2px 5px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+  }
 </style>
 
 
@@ -1684,7 +1701,14 @@ ${renderCampaignGallery(campaign)}
 
 <div class="question-content">
 
-  
+  <div class="question-topbar">
+  <button type="button"
+          class="question-collapse"
+          aria-label="Close question"
+          title="Close question">
+    ☰
+  </button>
+</div>
 
   <p>${escapeHTML(campaign.question)}</p>
 
@@ -1754,6 +1778,116 @@ ${renderCampaignGallery(campaign)}
 }).join("");
 
     
+// SHOWCASE VIEWING CHECKPOINT
+feed.querySelectorAll(".campaign-card").forEach(card => {
+  const toggle = card.querySelector(".question-toggle");
+  const questionContent = card.querySelector(".question-content");
+  const track = card.querySelector("[data-gallery-track]");
+
+  if (!toggle || !questionContent) return;
+
+  // Keep the question closed until viewing is complete
+  toggle.disabled = false;
+toggle.dataset.viewingComplete = "false";
+toggle.setAttribute("aria-disabled", "true");
+
+  questionContent.classList.remove("open");
+  toggle.setAttribute("aria-expanded", "false");
+
+  // Display viewing progress before the Engage button.
+  const status = document.createElement("div");
+
+  status.style.display = "none";
+
+  status.textContent = "View all campaign images to unlock Engage.";
+
+  // Insert BEFORE the toggle so its next sibling remains
+  // question-content, as required by your existing handler.
+  toggle.parentNode.insertBefore(status, toggle);
+
+  if (!track) {
+    status.textContent =
+      "Content viewing checkpoint is not available yet.";
+    return;
+  }
+
+  const slides = Array.from(track.children);
+  track.style.scrollSnapType = "x mandatory";
+track.style.scrollBehavior = "smooth";
+
+  if (!slides.length) return;
+
+  const viewed = new Set();
+
+  let currentIndex = 0;
+  let viewTimer = null;
+  let scrollTimer = null;
+
+  function unlockEngage() {
+  toggle.dataset.viewingComplete = "true";
+  toggle.setAttribute("aria-disabled", "false");
+  }
+
+  function checkCurrentSlide() {
+    clearTimeout(viewTimer);
+
+    const trackCenter =
+  track.getBoundingClientRect().left +
+  track.clientWidth / 2;
+
+currentIndex = 0;
+let closestDistance = Infinity;
+
+slides.forEach((slide, index) => {
+  const rect = slide.getBoundingClientRect();
+  const slideCenter = rect.left + rect.width / 2;
+  const distance = Math.abs(trackCenter - slideCenter);
+
+  if (distance < closestDistance) {
+    closestDistance = distance;
+    currentIndex = index;
+  }
+});
+
+    status.textContent =
+      `Images viewed: ${viewed.size}/${slides.length}`;
+
+    viewTimer = setTimeout(() => {
+      const slide = slides[currentIndex];
+      const img = slide?.querySelector("img");
+
+      // Only count an image that loaded successfully.
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        status.textContent =
+          "Image not loaded. Please try viewing it again.";
+        return;
+      }
+
+      viewed.add(currentIndex);
+
+      if (viewed.size === slides.length) {
+        unlockEngage();
+      } else {
+        status.textContent =
+          `Images viewed: ${viewed.size}/${slides.length}. Continue browsing.`;
+      }
+    }, 3000);
+  }
+
+  // Start with the first image.
+  checkCurrentSlide();
+
+  // Track horizontal gallery movement.
+  track.addEventListener("scroll", () => {
+    clearTimeout(scrollTimer);
+
+    scrollTimer = setTimeout(() => {
+      checkCurrentSlide();
+    }, 180);
+  }, { passive: true });
+});
+
+    
 // VIEWER QUESTION COMPLETION AND ONE-HOUR LOCK
 for (const campaign of campaigns) {
   const card = feed.querySelector(
@@ -1796,11 +1930,12 @@ for (const campaign of campaigns) {
   }
 
   function showLock(lockUntil) {
-    setQuestionDisabled(true);
+  setQuestionDisabled(true);
+  feedback.classList.add("show");
 
-    feedback.textContent =
-      `Incorrect answer. Try again after ${lockUntil.toLocaleString()}.`;
-  }
+  feedback.textContent =
+    `Incorrect answer. Try again after ${lockUntil.toLocaleString()}.`;
+}
 
   // Restore previously completed or locked questions
   if (user) {
@@ -1809,7 +1944,9 @@ for (const campaign of campaigns) {
 
       if (completionSnap.exists()) {
         setQuestionDisabled(true);
-        feedback.textContent = "You have already completed this question.";
+        feedback.textContent =
+  "Already completed! 🎉 Great job. Thanks for engaging with Viewza!";
+feedback.classList.add("show");
         continue;
       }
 
@@ -1858,6 +1995,7 @@ for (const campaign of campaigns) {
     const submittedAnswer = selected.value;
 
     setQuestionDisabled(true);
+    feedback.classList.add("show");
     feedback.textContent = "Checking your answer...";
 
     try {
@@ -1896,7 +2034,18 @@ for (const campaign of campaigns) {
         });
 
         feedback.textContent =
-          "Correct answer! Your completion has been recorded.";
+  "Congratulations! 🎉 You got it right! Keep discovering and earning with Viewza!";
+
+        const questionContent = card.querySelector(".question-content");
+const toggleButton = card.querySelector(".question-toggle");
+
+if (questionContent) {
+  questionContent.classList.remove("open");
+}
+
+if (toggleButton) {
+  toggleButton.setAttribute("aria-expanded", "false");
+  }
 
         return;
 
@@ -1916,6 +2065,17 @@ for (const campaign of campaigns) {
           });
 
           showLock(lockedUntil.toDate());
+
+          const questionContent = card.querySelector(".question-content");
+const toggleButton = card.querySelector(".question-toggle");
+
+if (questionContent) {
+  questionContent.classList.remove("open");
+}
+
+if (toggleButton) {
+  toggleButton.setAttribute("aria-expanded", "false");
+  }
 
         } catch (lockError) {
           console.error("Answer submission failed:", completionError);
@@ -2164,21 +2324,42 @@ try {
 
   // ENGAGE BUTTON — DYNAMIC CAMPAIGN SUPPORT
 document.addEventListener("click", function(event) {
-
   const button = event.target.closest(".question-toggle");
-
   if (!button) return;
+
+  if (button.dataset.viewingComplete !== "true") {
+    event.preventDefault();
+
+    alert("View or watch the content to unlock Engage.");
+
+    return;
+  }
 
   const content = button.nextElementSibling;
 
-  if (!content || !content.classList.contains("question-content")) {
-    return;
-  }
+  if (!content || !content.classList.contains("question-content")) return;
 
   const isOpen = content.classList.toggle("open");
 
   button.setAttribute("aria-expanded", String(isOpen));
+});
 
+  // COLLAPSE QUESTION BUTTON
+document.addEventListener("click", function(event) {
+  const button = event.target.closest(".question-collapse");
+  if (!button) return;
+
+  const card = button.closest(".campaign-card");
+  if (!card) return;
+
+  const content = card.querySelector(".question-content");
+  const toggle = card.querySelector(".question-toggle");
+
+  if (content) content.classList.remove("open");
+
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", "false");
+  }
 });
 
   // IMAGE AND VIDEO TASKS
