@@ -860,7 +860,7 @@ function toggleMenu(){
 window.showPage = showPage;
 window.toggleMenu = toggleMenu;
 
-async function (name){
+async function loadCollection(name){
   try{
     const snapshot = await getDocs(
       collection(db,name)
@@ -1017,19 +1017,21 @@ const [
   fraudRecords,
   locations,
   activityLogs
+
 ] = await Promise.all([
-  (adminCollections.users),
-  (adminCollections.campaigns),
-  (adminCollections.advertisers),
-  (adminCollections.withdrawals),
-  (adminCollections.wallets),
-  (adminCollections.campaignRewards),
-  (adminCollections.pointTransactions),
-  (adminCollections.referrals),
-  (adminCollections.fraud),
-  (adminCollections.locations),
-  (adminCollections.logs)
+  loadCollection(adminCollections.users),
+  loadCollection(adminCollections.campaigns),
+  loadCollection(adminCollections.advertisers),
+  loadCollection(adminCollections.withdrawals),
+  loadCollection(adminCollections.wallets),
+  loadCollection(adminCollections.campaignRewards),
+  loadCollection(adminCollections.pointTransactions),
+  loadCollection(adminCollections.referrals),
+  loadCollection(adminCollections.fraud),
+  loadCollection(adminCollections.locations),
+  loadCollection(adminCollections.logs)
 ]);
+
 
   const activeCampaigns = campaigns.filter(c=>
     ["active","live","published"].includes(
