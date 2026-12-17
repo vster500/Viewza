@@ -2090,6 +2090,12 @@ const rewardAmount = rewardType === "points"
 
     const question = getValue("cQuestion");
     const correctAnswer = getValue("cCorrectAnswer");
+    const answers = {
+  A: getValue("cAnswerA"),
+  B: getValue("cAnswerB"),
+  C: getValue("cAnswerC"),
+  D: getValue("cAnswerD")
+};
 
     if (question) {
       if (Object.values(answers).some(answer => !answer) || !correctAnswer) {
@@ -2212,10 +2218,13 @@ await batch.commit();
   }
 
   document.getElementById("campaignCreateForm")
-    .addEventListener("submit", event => {
-      event.preventDefault();
-      saveCampaign("Active");
-    });
+  .addEventListener("submit", event => {
+    event.preventDefault();
+
+    alert("Publish button reached the campaign save function.");
+
+    saveCampaign("Active");
+  });
 
   document.getElementById("saveCampaignDraft").onclick = () => {
     saveCampaign("Draft");
