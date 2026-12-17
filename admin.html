@@ -669,17 +669,21 @@ td{color:#e0e6ef}
 </div>
 </main>
 </div>
-
 <script>
-import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js")
-  .then(() => {
-    document.getElementById("connectionStatus").textContent =
-      "Firebase module import OK";
-  })
-  .catch(error => {
-    document.getElementById("connectionStatus").textContent =
-      "Firebase import failed: " + error.message;
-  });
+window.addEventListener("error", function(event) {
+  document.getElementById("connectionStatus").textContent =
+    "JavaScript error: " + event.message +
+    " (line " + event.lineno + ")";
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+  document.getElementById("connectionStatus").textContent =
+    "Module error: " +
+    (event.reason?.message || String(event.reason));
+});
+
+document.getElementById("connectionStatus").textContent =
+  "Error detector ready";
 </script>
 <script type="module">
   console.log("VIEWZA ADMIN MODULE STARTED");
