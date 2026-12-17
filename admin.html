@@ -2091,22 +2091,6 @@ const rewardAmount = rewardType === "points"
     const question = getValue("cQuestion");
     const correctAnswer = getValue("cCorrectAnswer");
 
-    <div class="campaign-answer-options">
-  ${
-    ["A", "B", "C", "D"].map(letter => `
-      <label class="campaign-answer-option">
-        <input
-          type="radio"
-          name="answer-${escapeHTML(campaign.id)}"
-          value="${letter}"
-        >
-        <strong>${letter}.</strong>
-        <span>${escapeHTML(campaign.answers?.[letter] || "")}</span>
-      </label>
-    `).join("")
-  }
-</div>
-
     if (question) {
       if (Object.values(answers).some(answer => !answer) || !correctAnswer) {
         alert("Complete all four answers and select the correct answer.");
