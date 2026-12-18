@@ -2864,8 +2864,119 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let currentViewer = null;
 
-onAuthStateChanged(auth, (user) => {
+
+// =====================================
+// VIEWZA LIVE HEADER WALLET
+// =====================================
+
+let headerWalletUnsubscribers = [];
+
+function loadHeaderWallet(user) {
+  const walletDisplay = document.getElementById("headerWallet");
+
+  // Stop previous wallet listeners
+  headerWalletUnsubscribers.forEach(unsubscribe => unsubscribe());
+  headerWalletUnsubscribers = [];
+
+  if (!user) {
+    walletDisplay.style.display = "none";
+    return;
+  }
+
+  const uid = user.uid;
+
+  let walletData = null;
+  let profileData = null;
+  let transactions = [];
+  let withdrawals = [];
+
+  function renderHeaderWallet() {
+    if (!walletData ||
+        String(walletData.walletStatus || "").trim().toLowerCase() !== "active") {
+      walletDisplay.style.display = "none";
+      return;
+    }
+
+    const approvedCash = transactions
+      .filter(t =>
+        t.type === "cash_earning" &&
+        t.status === "approved" &&
+        Number(t.amount) > 0
+      )
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const reservedStatuses = [
+      "pending", "approved", "processing",
+      "sent", "paid", "completed"
+    ];
+
+    const reserved = withdrawals
+      .filter(w =>
+        reservedStatuses.includes(
+          String(w.status || "").toLowerCase()
+        )
+      )
+      .reduce((sum, w) => sum + Number(w.amount || 0), 0);
+
+    const availableCash = Math.max(0, approvedCash - reserved);
+
+    const points = Number(
+      walletData.discoveryPoints ??
+      profileData?.totalDiscoveryPoints ??
+      0
+    );
+
+    document.getElementById("headerCashBalance").textContent =
+      "KES " + availableCash.toFixed(2);
+
+    document.getElementById("headerPointsBalance").textContent =
+      points.toLocaleString("en-KE") + " DP";
+
+    walletDisplay.style.display = "flex";
+  }
+
+  const listeners = [
+    onSnapshot(doc(db, "wallets", uid), snap => {
+      walletData = snap.exists() ? snap.data() : null;
+      renderHeaderWallet();
+    }),
+
+    onSnapshot(doc(db, "users", uid), snap => {
+      profileData = snap.exists() ? snap.data() : null;
+      renderHeaderWallet();
+    }),
+
+    onSnapshot(
+      query(
+        collection(db, "walletTransactions"),
+        where("userId", "==", uid)
+      ),
+      snap => {
+        transactions = snap.docs.map(d => d.data());
+        renderHeaderWallet();
+      }
+    ),
+
+    onSnapshot(
+      query(
+        collection(db, "withdrawalRequests"),
+        where("userId", "==", uid)
+      ),
+      snap => {
+        withdrawals = snap.docs.map(d => d.data());
+        renderHeaderWallet();
+      }
+    )
+  ];
+
+  headerWalletUnsubscribers = listeners;
+}
+
+  
+  onAuthStateChanged(auth, (user) => {
   currentViewer = user;
+
+  loadHeaderWallet(user);
 
   if (guestHeaderActions) {
     guestHeaderActions.style.display = user ? "none" : "flex";
