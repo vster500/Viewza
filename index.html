@@ -405,6 +405,42 @@ body {
   margin: 0 0 12px;
 }
 
+  .campaign-heading-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.campaign-heading-text {
+  min-width: 0;
+}
+
+.campaign-heading-text h3 {
+  overflow-wrap: anywhere;
+}
+
+.campaign-heading-text p {
+  overflow-wrap: anywhere;
+}
+
+.video-lock-indicator {
+  width: 27px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(214, 166, 75, 0.12);
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.video-lock-indicator.unlocked {
+  background: rgba(53, 184, 120, 0.13);
+  }
+
 .category-label {
   display: inline-block;
   color: var(--gold);
@@ -626,6 +662,7 @@ body {
 }
 
 .spotlight-video {
+  position: relative;
   display: block;
   width: 100%;
   max-height: 280px;
@@ -802,6 +839,43 @@ body {
   flex: 1;
   min-width: 0;
   }
+
+  /* VIEWZA HEADER WALLET */
+.header-wallet {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1px solid rgba(200,241,105,.25);
+  border-radius: 12px;
+  background: #192838;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.header-wallet-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.header-wallet-item small {
+  color: #aab5bf;
+  font-size: 8px;
+  letter-spacing: .5px;
+}
+
+.header-wallet-item strong {
+  color: #c8f169;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.header-wallet-divider {
+  width: 1px;
+  height: 25px;
+  background: rgba(255,255,255,.15);
+  }
 </style>
 </head>
 
@@ -821,6 +895,19 @@ body {
   </span>
 </a>
 
+    <a href="wallet.html" class="header-wallet" id="headerWallet" style="display:none">
+  <span class="header-wallet-item">
+    <small>CASH</small>
+    <strong id="headerCashBalance">KES 0.00</strong>
+  </span>
+
+  <span class="header-wallet-divider"></span>
+
+  <span class="header-wallet-item">
+    <small>POINTS</small>
+    <strong id="headerPointsBalance">0 DP</strong>
+  </span>
+    </a>
 
     <nav class="header-actions" id="guestHeaderActions">
 
@@ -1130,6 +1217,121 @@ transform: translateY(2px);
   cursor: pointer;
   opacity: 0.75;
   }
+
+  
+/* Social Discovery embedded video */
+.social-video-embed {
+  position: relative;
+  width: 100%;
+  margin: 14px 0;
+  overflow: hidden;
+  background: #000;
+  border-radius: 14px;
+}
+
+.social-video-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.youtube-embed {
+  aspect-ratio: 16 / 9;
+}
+
+.tiktok-embed {
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 9 / 16;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* VIEWZA VIDEO SPOTLIGHT PLAYER */
+.spotlight-video {
+  width: 100%;
+  max-height: 70vh;
+  overflow: hidden;
+  background: #000;
+  border-radius: 14px;
+}
+
+.spotlight-player {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  background: #000;
+  }
+
+/* VIEWZA MEDIA REVIEW CURVE */
+.media-review-curve {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 48px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 5;
+  overflow: hidden;
+  background: transparent;
+border: 0;
+padding: 0;
+cursor: pointer;
+font-family: inherit;
+pointer-events: auto;
+}
+
+.media-review-unlocked .media-review-curve {
+  opacity: 1;
+}
+
+.media-review-curve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.media-review-curve path {
+  fill: rgba(0, 0, 0, 0.48);
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+}
+
+.media-review-label {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 5px #000;
+  white-space: nowrap;
+}
+
+/* VIEWZA ONE-WAY MEDIA BARRIER */
+.campaign-gallery.review-locked-down {
+  position: relative;
+}
+
+.campaign-gallery.review-locked-down::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 65%,
+    rgba(0, 0, 0, 0.10) 100%
+  );
+  }
+  
 </style>
 
 
@@ -1304,12 +1506,15 @@ function renderCampaignGallery(campaign) {
     ">
       <div data-gallery-track style="
         display:flex;
+        flex-direction:column;
         width:100%;
         height:100%;
-        overflow-x:auto;
-        scroll-snap-type:x mandatory;
+        overflow-y:auto;
+        overflow-x:hidden;
+        scroll-snap-type:y mandatory;
         scrollbar-width:none;
         -webkit-overflow-scrolling:touch;
+        touch-action:pan-y;
       ">
         ${images.map((url, index) => `
           <div style="
@@ -1317,10 +1522,11 @@ function renderCampaignGallery(campaign) {
             flex:0 0 100%;
             width:100%;
             height:100%;
-            aspect-ratio:4/5;
+            min-height:100%;
             background:#17232c;
             overflow:hidden;
             scroll-snap-align:start;
+            scroll-snap-stop:always;
           ">
             <div style="
               position:absolute;
@@ -1352,7 +1558,7 @@ function renderCampaignGallery(campaign) {
         `).join("")}
       </div>
 
-      ${images.length > 1 ? `
+            ${images.length > 1 ? `
         <span data-gallery-count style="
           position:absolute;
           right:12px;
@@ -1365,6 +1571,19 @@ function renderCampaignGallery(campaign) {
           font-size:12px;
         ">1 / ${images.length}</span>
       ` : ""}
+
+      <button
+  type="button"
+  class="media-review-curve"
+  aria-label="Tap to review images"
+>
+  <svg viewBox="0 0 400 48" preserveAspectRatio="none">
+    <path d="M0 46 Q200 -12 400 46 L400 48 L0 48 Z" />
+    <path d="M0 46 Q200 -12 400 46" fill="none" />
+  </svg>
+
+  <span class="media-review-label">↑ Tap to review</span>
+</button>
     </div>
   `;
 }
@@ -1559,9 +1778,77 @@ const safeOrderUrl = orderUrl.startsWith("https://")
   ? orderUrl
   : "";
 
+
 const safeExternalUrl = externalUrl.startsWith("https://")
   ? externalUrl
   : "";
+
+let socialEmbedHtml = "";
+
+if (campaign.format === "Social Discovery" && safeExternalUrl) {
+  try {
+    const socialUrl = new URL(safeExternalUrl);
+    const host = socialUrl.hostname.replace(/^www\./, "");
+    let embedUrl = "";
+
+    // YouTube
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtu.be"
+    ) {
+      let videoId = "";
+
+      if (host === "youtu.be") {
+        videoId = socialUrl.pathname.split("/")[1] || "";
+      } else {
+        videoId =
+          socialUrl.searchParams.get("v") ||
+          socialUrl.pathname.match(
+            /^\/(?:embed|shorts|live)\/([^/?]+)/
+          )?.[1] ||
+          "";
+      }
+
+      if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        embedUrl =
+          `https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&rel=0`;
+      }
+    }
+
+    // TikTok
+    if (
+      host === "tiktok.com" ||
+      host === "m.tiktok.com"
+    ) {
+      const videoId =
+        socialUrl.pathname.match(/\/video\/(\d+)/)?.[1];
+
+      if (videoId) {
+        embedUrl =
+          `https://www.tiktok.com/player/v1/${videoId}?controls=1&description=1`;
+      }
+    }
+
+    if (embedUrl) {
+      socialEmbedHtml = `
+        <div class="social-video-embed ${host.includes("tiktok") ? "tiktok-embed" : "youtube-embed"}">
+          <iframe
+            src="${embedUrl}"
+            title="Social Discovery video"
+            loading="lazy"
+            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin">
+          </iframe>
+        </div>
+      `;
+    }
+  } catch (error) {
+    console.warn("Social video URL could not be embedded:", error);
+  }
+}
+
 
   return `
       <article
@@ -1619,6 +1906,42 @@ const safeExternalUrl = externalUrl.startsWith("https://")
 
 ${renderCampaignGallery(campaign)}
 
+${
+  campaign.format === "Video Spotlight" && safeExternalUrl
+    ? `
+      <div class="spotlight-video" data-spotlight-video>
+        <video
+          class="spotlight-player"
+          controls
+          playsinline
+          preload="auto"
+          poster="${escapeHTML(
+            safeExternalUrl
+              .replace("/video/upload/", "/video/upload/so_30,f_jpg/")
+              .replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg")
+          )}"
+          src="${escapeHTML(safeExternalUrl)}">
+          Your browser does not support video playback.
+        </video>
+
+        <div class="media-review-curve" aria-hidden="true">
+          <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+            <path
+              d="M0 32 Q200 -12 400 32"
+              fill="none"
+              stroke="white"
+              stroke-width="2"
+              stroke-opacity="0.65"
+            />
+          </svg>
+        </div>
+      </div>
+    `
+    : ""
+}
+
+${socialEmbedHtml}
+
   ${campaign.format === "Showcase" ? `
   <div class="task-reward-row">
     <span class="task-reward-name">View this image</span>
@@ -1630,10 +1953,22 @@ ${renderCampaignGallery(campaign)}
 
 <div class="campaign-content">
 
-  <h3>${escapeHTML(
-    campaign.title || campaign.name || "Untitled campaign"
-  )}</h3>
-          <p>${escapeHTML(campaign.description || "")}</p>
+<div class="campaign-heading-row">
+  <div class="campaign-heading-text">
+    <h3>${escapeHTML(
+      campaign.title || campaign.name || "Untitled campaign"
+    )}</h3>
+    <p>${escapeHTML(campaign.description || "")}</p>
+  </div>
+
+  ${
+    campaign.format === "Social Discovery" ||
+    campaign.format === "Video Spotlight" ||
+    campaign.format === "Showcase"
+      ? `<span class="video-lock-indicator locked" aria-label="Video locked">🔒</span>`
+      : ""
+  }
+</div>
           <div class="campaign-reactions">
 
   <div class="reaction-heading">What's your vibe?</div>
@@ -1741,15 +2076,17 @@ ${renderCampaignGallery(campaign)}
 </div>
 
         <div class="campaign-actions">
-  ${
-    safeExternalUrl
-      ? `<a href="${escapeHTML(safeExternalUrl)}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="campaign-action-btn">
-           View Content
-         </a>`
-      : ""
+${
+   safeExternalUrl &&
+campaign.format !== "Social Discovery" &&
+campaign.format !== "Video Spotlight"
+    ? `<a href="${escapeHTML(safeExternalUrl)}"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="campaign-action⅚-btn">
+         View Content
+       </a>`
+    : ""
   }
 
   ${
@@ -1778,24 +2115,214 @@ ${renderCampaignGallery(campaign)}
 }).join("");
 
     
+// YOUTUBE VIDEO COMPLETION API
+if (!window.YT) {
+  const ytScript = document.createElement("script");
+  ytScript.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(ytScript);
+  }
+
+    // TRACK SOCIAL DISCOVERY VIDEO COMPLETION
+window.viewzaYouTubePlayers = window.viewzaYouTubePlayers || [];
+
+function initViewzaYouTubePlayers() {
+  if (!window.YT || !window.YT.Player) return;
+
+  document.querySelectorAll(
+    '.campaign-card .youtube-embed iframe'
+  ).forEach(iframe => {
+    if (iframe.dataset.playerReady === "true") return;
+
+    iframe.dataset.playerReady = "true";
+
+    const player = new YT.Player(iframe, {
+      events: {
+        onStateChange: function(event) {
+          if (event.data === YT.PlayerState.ENDED) {
+  const card = iframe.closest(".campaign-card");
+  if (!card) return;
+
+  const toggle = card.querySelector(".question-toggle");
+
+// Always unlock the visual indicator
+const lockIcon = card.querySelector(".video-lock-indicator");
+
+if (lockIcon) {
+  lockIcon.textContent = "🔓";
+  lockIcon.classList.remove("locked");
+  lockIcon.classList.add("unlocked");
+  lockIcon.setAttribute("aria-label", "Video unlocked");
+}
+
+// Unlock Engage only if a question exists
+if (toggle) {
+  toggle.dataset.viewingComplete = "true";
+  toggle.setAttribute("aria-disabled", "false");
+  toggle.disabled = false;
+  }
+  
+          }
+        }
+      }
+    });
+
+    window.viewzaYouTubePlayers.push(player);
+  });
+}
+
+window.onYouTubeIframeAPIReady = initViewzaYouTubePlayers;
+
+// Also initialize immediately if YouTube API is already loaded.
+initViewzaYouTubePlayers();
+
+  // AUTO-PAUSE VIDEO SPOTLIGHT WHEN SCROLLED OUT OF VIEW
+if ("IntersectionObserver" in window) {
+  const spotlightObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const video = entry.target;
+
+      if (entry.intersectionRatio < 0.5) {
+        video.pause();
+      }
+    });
+  }, {
+    threshold: [0, 0.5]
+  });
+
+  feed.querySelectorAll(
+    ".campaign-card .spotlight-player"
+  ).forEach(video => {
+    spotlightObserver.observe(video);
+  });
+  }
+
+// VIDEO SPOTLIGHT COMPLETION TRACKER
+feed.querySelectorAll(
+  ".campaign-card [data-spotlight-video] video"
+).forEach(video => {
+  if (video.dataset.completionListener === "true") return;
+
+  video.dataset.completionListener = "true";
+
+  video.addEventListener("ended", () => {
+    const card = video.closest(".campaign-card");
+    if (!card) return;
+
+    const lockIcon = card.querySelector(
+      ".video-lock-indicator"
+    );
+
+    if (lockIcon) {
+      lockIcon.textContent = "🔓";
+      lockIcon.classList.remove("locked");
+      lockIcon.classList.add("unlocked");
+      lockIcon.setAttribute("aria-label", "Video unlocked");
+    }
+
+    const toggle = card.querySelector(".question-toggle");
+
+    if (toggle) {
+      toggle.dataset.viewingComplete = "true";
+      toggle.setAttribute("aria-disabled", "false");
+      toggle.disabled = false;
+    }
+
+    // Show review curve only when there are multiple media items
+    const galleryImages = card.querySelectorAll(
+      "[data-gallery-track] img"
+    ).length;
+
+    const hasVideo = !!card.querySelector(
+      "[data-spotlight-video] video"
+    );
+
+    if (galleryImages > 1 || (galleryImages >= 1 && hasVideo)) {
+      card.classList.add("media-review-unlocked");
+    }
+  });
+});
+    
+// TIKTOK VIDEO COMPLETION TRACKER
+if (!window.viewzaTikTokListenerReady) {
+  window.viewzaTikTokListenerReady = true;
+
+  window.addEventListener("message", function(event) {
+    if (event.origin !== "https://www.tiktok.com") return;
+
+    const data = event.data;
+
+    if (
+      !data ||
+      data["x-tiktok-player"] !== true ||
+      data.type !== "onStateChange" ||
+      data.value !== 0
+    ) return;
+
+    const iframe = Array.from(
+      document.querySelectorAll(
+        ".campaign-card .tiktok-embed iframe"
+      )
+    ).find(frame => frame.contentWindow === event.source);
+
+    if (!iframe) return;
+
+    const card = iframe.closest(".campaign-card");
+    if (!card) return;
+
+    // Unlock the icon
+    const lockIcon = card.querySelector(".video-lock-indicator");
+
+    if (lockIcon) {
+      lockIcon.textContent = "🔓";
+      lockIcon.classList.remove("locked");
+      lockIcon.classList.add("unlocked");
+      lockIcon.setAttribute("aria-label", "Video unlocked");
+    }
+
+    // Unlock Engage if a question exists
+    const toggle = card.querySelector(".question-toggle");
+
+    if (toggle) {
+      toggle.dataset.viewingComplete = "true";
+      toggle.setAttribute("aria-disabled", "false");
+      toggle.disabled = false;
+    }
+  });
+  }
+    
 // SHOWCASE VIEWING CHECKPOINT
 feed.querySelectorAll(".campaign-card").forEach(card => {
   const toggle = card.querySelector(".question-toggle");
   const questionContent = card.querySelector(".question-content");
   const track = card.querySelector("[data-gallery-track]");
+  const isSocialDiscovery =
+  card.querySelector(".youtube-embed") !== null ||
+  card.querySelector(".tiktok-embed") !== null;
 
-  if (!toggle || !questionContent) return;
+const isVideoSpotlight =
+  card.querySelector("[data-spotlight-video] video") !== null;
+
+  if (!track) return;
 
   // Keep the question closed until viewing is complete
+  if (toggle) {
   toggle.disabled = false;
-toggle.dataset.viewingComplete = "false";
-toggle.setAttribute("aria-disabled", "true");
+  toggle.dataset.viewingComplete = "false";
+  toggle.setAttribute("aria-disabled", "true");
+}
 
+if (questionContent) {
   questionContent.classList.remove("open");
-  toggle.setAttribute("aria-expanded", "false");
+
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", "false");
+  }
+}
 
   // Display viewing progress before the Engage button.
   const status = document.createElement("div");
+
+  status.className = "viewing-status";
 
   status.style.display = "none";
 
@@ -1803,7 +2330,22 @@ toggle.setAttribute("aria-disabled", "true");
 
   // Insert BEFORE the toggle so its next sibling remains
   // question-content, as required by your existing handler.
+  if (toggle && toggle.parentNode) {
   toggle.parentNode.insertBefore(status, toggle);
+} else {
+  const gallery = card.querySelector("[data-gallery]");
+
+  if (gallery) {
+    gallery.insertAdjacentElement("afterend", status);
+  } else {
+    card.appendChild(status);
+  }
+}
+
+    if (isSocialDiscovery || isVideoSpotlight) {
+  status.remove();
+  return;
+  }
 
   if (!track) {
     status.textContent =
@@ -1811,80 +2353,154 @@ toggle.setAttribute("aria-disabled", "true");
     return;
   }
 
-  const slides = Array.from(track.children);
-  track.style.scrollSnapType = "x mandatory";
+const slides = Array.from(track.children);
+
+track.style.scrollSnapType = "y mandatory";
 track.style.scrollBehavior = "smooth";
 
-  if (!slides.length) return;
+if (!slides.length) return;
 
-  const viewed = new Set();
+const viewed = new Set();
 
-  let currentIndex = 0;
-  let viewTimer = null;
-  let scrollTimer = null;
+let currentIndex = 0;
+let viewTimer = null;
+let scrollTimer = null;
+let viewingUnlocked = false;
 
-  function unlockEngage() {
-  toggle.dataset.viewingComplete = "true";
-  toggle.setAttribute("aria-disabled", "false");
+function unlockEngage() {
+  if (viewingUnlocked) return;
+
+  viewingUnlocked = true;
+
+  clearTimeout(viewTimer);
+  clearTimeout(scrollTimer);
+
+  if (toggle) {
+    toggle.dataset.viewingComplete = "true";
+    toggle.setAttribute("aria-disabled", "false");
   }
 
-  function checkCurrentSlide() {
-    clearTimeout(viewTimer);
+  const lockIcon = card.querySelector(".video-lock-indicator");
 
-    const trackCenter =
-  track.getBoundingClientRect().left +
-  track.clientWidth / 2;
-
-currentIndex = 0;
-let closestDistance = Infinity;
-
-slides.forEach((slide, index) => {
-  const rect = slide.getBoundingClientRect();
-  const slideCenter = rect.left + rect.width / 2;
-  const distance = Math.abs(trackCenter - slideCenter);
-
-  if (distance < closestDistance) {
-    closestDistance = distance;
-    currentIndex = index;
-  }
-});
-
-    status.textContent =
-      `Images viewed: ${viewed.size}/${slides.length}`;
-
-    viewTimer = setTimeout(() => {
-      const slide = slides[currentIndex];
-      const img = slide?.querySelector("img");
-
-      // Only count an image that loaded successfully.
-      if (!img || !img.complete || img.naturalWidth === 0) {
-        status.textContent =
-          "Image not loaded. Please try viewing it again.";
-        return;
-      }
-
-      viewed.add(currentIndex);
-
-      if (viewed.size === slides.length) {
-        unlockEngage();
-      } else {
-        status.textContent =
-          `Images viewed: ${viewed.size}/${slides.length}. Continue browsing.`;
-      }
-    }, 3000);
+  if (lockIcon) {
+    lockIcon.textContent = "🔓";
+    lockIcon.classList.remove("locked");
+    lockIcon.classList.add("unlocked");
+    lockIcon.setAttribute("aria-label", "Content unlocked");
   }
 
-  // Start with the first image.
-  checkCurrentSlide();
+  // Show review curve only when there are more than two images
+  if (slides.length > 2) {
+    card.classList.add("media-review-unlocked");
+  }
 
-  // Track horizontal gallery movement.
-  track.addEventListener("scroll", () => {
-    clearTimeout(scrollTimer);
+// Freeze the gallery after all images are viewed
+if (slides.length > 2) {
+  const gallery = card.querySelector("[data-gallery]");
 
-    scrollTimer = setTimeout(() => {
-      checkCurrentSlide();
-    }, 180);
-  }, { passive: true });
+  if (gallery) {
+    gallery.classList.add("review-locked-down");
+    track.style.overflowY = "hidden";
+  }
+  }
+  
+  // Allow free review after completing the checkpoint
+  
+  track.style.scrollSnapType = "y proximity";
+  track.style.scrollBehavior = "smooth";
+
+  status.textContent = "All images viewed.";
+  // TAP TO REVIEW PREVIOUS IMAGES
+const reviewButton = card.querySelector(".media-review-curve");
+
+if (reviewButton && !reviewButton.dataset.listenerReady) {
+  reviewButton.dataset.listenerReady = "true";
+
+  reviewButton.addEventListener("click", () => {
+    const reviewing = card.classList.toggle("media-review-mode");
+
+    if (reviewing) {
+      track.style.overflowY = "auto";
+      track.style.scrollSnapType = "y proximity";
+
+      reviewButton.querySelector(".media-review-label").textContent =
+        "↓ Finish review";
+    } else {
+      track.style.scrollBehavior = "auto";
+      track.scrollTop = track.scrollHeight - track.clientHeight;
+      track.style.overflowY = "hidden";
+
+      reviewButton.querySelector(".media-review-label").textContent =
+        "↑ Tap to review";
+
+      requestAnimationFrame(() => {
+        track.style.scrollBehavior = "smooth";
+      });
+    }
+  });
+  }
+}
+
+function checkCurrentSlide() {
+  if (viewingUnlocked) return;
+
+  clearTimeout(viewTimer);
+
+  const trackCenter =
+    track.getBoundingClientRect().top +
+    track.clientHeight / 2;
+
+  currentIndex = 0;
+  let closestDistance = Infinity;
+
+  slides.forEach((slide, index) => {
+    const rect = slide.getBoundingClientRect();
+    const slideCenter = rect.top + rect.height / 2;
+    const distance = Math.abs(trackCenter - slideCenter);
+
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      currentIndex = index;
+    }
+  });
+
+  status.textContent =
+    `Images viewed: ${viewed.size}/${slides.length}`;
+
+  viewTimer = setTimeout(() => {
+    const slide = slides[currentIndex];
+    const img = slide?.querySelector("img");
+
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      status.textContent =
+        "Image not loaded. Please try viewing it again.";
+      return;
+    }
+
+    viewed.add(currentIndex);
+
+    if (viewed.size === slides.length) {
+      unlockEngage();
+    } else {
+      status.textContent =
+        `Images viewed: ${viewed.size}/${slides.length}. Continue browsing.`;
+    }
+  }, 3000);
+}
+
+// Start with the first image
+checkCurrentSlide();
+
+// Track vertical gallery movement
+track.addEventListener("scroll", () => {
+  if (viewingUnlocked) return;
+
+  clearTimeout(scrollTimer);
+
+  scrollTimer = setTimeout(() => {
+    checkCurrentSlide();
+  }, 180);
+}, { passive: true });
 });
 
     
@@ -2194,25 +2810,20 @@ feed.querySelectorAll("[data-gallery-track]").forEach(track => {
   if (!counter) return;
 
   const updateCounter = () => {
-    const slideWidth = track.clientWidth;
+  const slideHeight = track.clientHeight;
+  if (!slideHeight) return;
 
-    if (!slideWidth) return;
+  const index = Math.min(
+    track.children.length,
+    Math.max(1, Math.round(track.scrollTop / slideHeight) + 1)
+  );
 
-    const index = Math.min(
-      track.children.length,
-      Math.max(1, Math.round(track.scrollLeft / slideWidth) + 1)
-    );
+  counter.textContent = `${index} / ${track.children.length}`;
+};
 
-    counter.textContent = `${index} / ${track.children.length}`;
-  };
-
-  track.addEventListener("scroll", updateCounter, {
-    passive: true
-  });
-
-  window.addEventListener("resize", updateCounter);
-
-  updateCounter();
+track.addEventListener("scroll", updateCounter, { passive: true });
+window.addEventListener("resize", updateCounter);
+updateCounter();
 });
 
     
