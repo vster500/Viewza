@@ -1891,24 +1891,43 @@ if (selected === "Showcase") {
   `;
 }
 
-     else if (
-      selected === "Social Discovery" ||
-      selected === "Video Spotlight"
-    ) {
-      formatFields.innerHTML = `
-        <h3>${selected} Content</h3>
 
-        <label>Social Media / Video URL *</label>
-        <input class="input" id="cExternalUrl"
-          type="url" placeholder="https://...">
+else if (selected === "Social Discovery") {
+  formatFields.innerHTML = `
+    <h3>Social Discovery Content</h3>
 
-        <br><br>
+    <label>YouTube Video URL *</label>
+    <input class="input" id="cExternalUrl"
+      type="url" placeholder="https://www.youtube.com/watch?v=...">
 
-        <label>Preview Image URL (optional)</label>
-        <input class="input" id="cImageUrl"
-          type="url" placeholder="https://example.com/image.jpg">
-      `;
-    } else {
+    <br><br>
+
+    <label>Preview Image URL (optional)</label>
+    <input class="input" id="cImageUrl"
+      type="url" placeholder="https://example.com/image.jpg">
+  `;
+}
+else if (selected === "Video Spotlight") {
+  formatFields.innerHTML = `
+    <h3>Video Spotlight Content</h3>
+
+    <label>Cloudinary Video URL *</label>
+    <input class="input" id="cExternalUrl"
+      type="url"
+      placeholder="https://res.cloudinary.com/.../video/upload/...mp4">
+
+    <small style="color:#aab6c8">
+      Upload your video to Cloudinary and paste its Secure URL here.
+    </small>
+
+    <br><br>
+
+    <label>Preview Image URL (optional)</label>
+    <input class="input" id="cImageUrl"
+      type="url" placeholder="https://example.com/image.jpg">
+  `;
+}
+ else {
       formatFields.innerHTML = "";
     }
 
