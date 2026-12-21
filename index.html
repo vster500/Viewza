@@ -839,43 +839,6 @@ body {
   flex: 1;
   min-width: 0;
   }
-
-  /* VIEWZA HEADER WALLET */
-.header-wallet {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 10px;
-  border: 1px solid rgba(200,241,105,.25);
-  border-radius: 12px;
-  background: #192838;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.header-wallet-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.header-wallet-item small {
-  color: #aab5bf;
-  font-size: 8px;
-  letter-spacing: .5px;
-}
-
-.header-wallet-item strong {
-  color: #c8f169;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.header-wallet-divider {
-  width: 1px;
-  height: 25px;
-  background: rgba(255,255,255,.15);
-  }
 </style>
 </head>
 
@@ -2590,129 +2553,122 @@ feedback.classList.add("show");
     }
   }
 
-  // Submit answer
-  submitButton.addEventListener("click", async () => {
-    if (!user) {
-      feedback.textContent = "Please sign in to answer this question.";
-      return;
-    }
+// SUBMIT ANSWER THROUGH VIEWZA REWARD ENGINE
+submitButton.addEventListener("click", async () => {
+  if (!user) {
+    feedback.textContent = "Please sign in to answer this question.";
+    return;
+  }
 
-    if (submitButton.disabled) return;
+  if (submitButton.disabled) return;
 
-    const selected = card.querySelector(
-      'input[type="radio"]:checked'
+  const selected = card.querySelector(
+    'input[type="radio"]:checked'
+  );
+
+  if (!selected) {
+    feedback.textContent = "Please select an answer first.";
+    return;
+  }
+
+  const submittedAnswer = selected.value;
+
+  setQuestionDisabled(true);
+  feedback.classList.add("show");
+  feedback.textContent = "Checking your answer...";
+
+  try {
+    const idToken = await user.getIdToken();
+
+    const response = await fetch(
+      "https://viewza-reward-engine.levisbonventure.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${idToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          campaignId: campaign.id,
+          answer: submittedAnswer
+        })
+      }
     );
 
-    if (!selected) {
-      feedback.textContent = "Please select an answer first.";
+    const result = await response.json();
+
+    if (result.success) {
+      const rewardType = result.rewardType;
+      const rewardAmount = Number(result.rewardAmount) || 0;
+
+      const rewardText = rewardType === "cash"
+        ? `KES ${rewardAmount.toFixed(2)}`
+        : `${rewardAmount} Discovery Points`;
+
+      feedback.textContent =
+        `Congratulations! 🎉 Correct answer! You earned ${rewardText}.`;
+
+      const questionContent =
+        card.querySelector(".question-content");
+      const toggleButton =
+        card.querySelector(".question-toggle");
+
+      if (questionContent) {
+        questionContent.classList.remove("open");
+      }
+
+      if (toggleButton) {
+        toggleButton.setAttribute("aria-expanded", "false");
+      }
+
       return;
     }
 
-    const submittedAnswer = selected.value;
+    if (
+      result.code === "INCORRECT_ANSWER" ||
+      result.code === "ANSWER_LOCKED"
+    ) {
+      const lockedUntil = new Date(result.lockedUntil);
 
-    setQuestionDisabled(true);
-    feedback.classList.add("show");
-    feedback.textContent = "Checking your answer...";
-
-    try {
-      // Check whether a previous attempt created a lock
-      const existingLock = await getDoc(lockRef);
-
-      if (existingLock.exists()) {
-        const lockedUntil =
-          existingLock.data().lockedUntil.toDate();
-
-        if (lockedUntil.getTime() > Date.now()) {
-          showLock(lockedUntil);
-          return;
-        }
-
-        await deleteDoc(lockRef);
-      }
-
-      // Check permanent completion
-      const existingCompletion = await getDoc(completionRef);
-
-      if (existingCompletion.exists()) {
+      if (!isNaN(lockedUntil.getTime())) {
+        showLock(lockedUntil);
+      } else {
         feedback.textContent =
-          "You have already completed this question.";
-        return;
+          result.message || "Incorrect answer. Please try again later.";
       }
 
-      // Firestore rules privately verify the correct answer
-      try {
-        await setDoc(completionRef, {
-          userId: user.uid,
-          campaignId: campaign.id,
-          submittedAnswer,
-          status: "completed",
-          completedAt: serverTimestamp()
-        });
+      return;
+    }
 
-        feedback.textContent =
-  "Congratulations! 🎉 You got it right! Keep discovering and earning with Viewza!";
-
-        const questionContent = card.querySelector(".question-content");
-const toggleButton = card.querySelector(".question-toggle");
-
-if (questionContent) {
-  questionContent.classList.remove("open");
-}
-
-if (toggleButton) {
-  toggleButton.setAttribute("aria-expanded", "false");
-  }
-
-        return;
-
-      } catch (completionError) {
-        // If incorrect, Firestore permits creation of a one-hour lock
-        const lockedUntil = Timestamp.fromMillis(
-          Date.now() + 60 * 60 * 1000
-        );
-
-        try {
-          await setDoc(lockRef, {
-            userId: user.uid,
-            campaignId: campaign.id,
-            submittedAnswer,
-            lockedUntil,
-            createdAt: serverTimestamp()
-          });
-
-          showLock(lockedUntil.toDate());
-
-          const questionContent = card.querySelector(".question-content");
-const toggleButton = card.querySelector(".question-toggle");
-
-if (questionContent) {
-  questionContent.classList.remove("open");
-}
-
-if (toggleButton) {
-  toggleButton.setAttribute("aria-expanded", "false");
-  }
-
-        } catch (lockError) {
-          console.error("Answer submission failed:", completionError);
-          console.error("Lock creation failed:", lockError);
-
-          feedback.textContent =
-            "We could not verify your answer. Please try again later.";
-
-          setQuestionDisabled(false);
-        }
-      }
-
-    } catch (error) {
-      console.error("Question submission error:", error);
-
+    if (result.code === "ALREADY_COMPLETED") {
       feedback.textContent =
-        "Something went wrong. Please try again.";
+        "Already completed! 🎉 Thanks for engaging with Viewza!";
+      return;
+    }
+
+    if (result.code === "DAILY_ALLOCATION_EXHAUSTED") {
+      feedback.textContent =
+        result.message ||
+        "The reward allocation is temporarily exhausted. Please try again later.";
 
       setQuestionDisabled(false);
+      return;
     }
-  });
+
+    feedback.textContent =
+      result.message || "We could not process your answer. Please try again.";
+
+    setQuestionDisabled(false);
+
+  } catch (error) {
+    console.error("Reward submission error:", error);
+
+    feedback.textContent =
+      "Could not reach Viewza reward service. Please try again.";
+
+    setQuestionDisabled(false);
+  }
+});
 }
 
   
@@ -2864,120 +2820,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let currentViewer = null;
 
-
-// =====================================
-// VIEWZA LIVE HEADER WALLET
-// =====================================
-
-let headerWalletUnsubscribers = [];
-
-function loadHeaderWallet(user) {
-  const walletDisplay = document.getElementById("headerWallet");
-
-  // Stop previous wallet listeners
-  headerWalletUnsubscribers.forEach(unsubscribe => unsubscribe());
-  headerWalletUnsubscribers = [];
-
-  if (!user) {
-    walletDisplay.style.display = "none";
-    return;
-  }
-
-  const uid = user.uid;
-
-  let walletData = null;
-  let profileData = null;
-  let transactions = [];
-  let withdrawals = [];
-
-  function renderHeaderWallet() {
-    if (!walletData ||
-        String(walletData.walletStatus || "").trim().toLowerCase() !== "active") {
-      walletDisplay.style.display = "none";
-      return;
-    }
-
-    const approvedCash = transactions
-      .filter(t =>
-        t.type === "cash_earning" &&
-        t.status === "approved" &&
-        Number(t.amount) > 0
-      )
-      .reduce((sum, t) => sum + Number(t.amount), 0);
-
-    const reservedStatuses = [
-      "pending", "approved", "processing",
-      "sent", "paid", "completed"
-    ];
-
-    const reserved = withdrawals
-      .filter(w =>
-        reservedStatuses.includes(
-          String(w.status || "").toLowerCase()
-        )
-      )
-      .reduce((sum, w) => sum + Number(w.amount || 0), 0);
-
-    const availableCash = Math.max(0, approvedCash - reserved);
-
-    const points = Number(
-      walletData.discoveryPoints ??
-      profileData?.totalDiscoveryPoints ??
-      0
-    );
-
-    document.getElementById("headerCashBalance").textContent =
-      "KES " + availableCash.toFixed(2);
-
-    document.getElementById("headerPointsBalance").textContent =
-      points.toLocaleString("en-KE") + " DP";
-
-    walletDisplay.style.display = "flex";
-  }
-
-  const listeners = [
-    onSnapshot(doc(db, "wallets", uid), snap => {
-      walletData = snap.exists() ? snap.data() : null;
-      renderHeaderWallet();
-    }),
-
-    onSnapshot(doc(db, "users", uid), snap => {
-      profileData = snap.exists() ? snap.data() : null;
-      renderHeaderWallet();
-    }),
-
-    onSnapshot(
-      query(
-        collection(db, "walletTransactions"),
-        where("userId", "==", uid)
-      ),
-      snap => {
-        transactions = snap.docs.map(d => d.data());
-        renderHeaderWallet();
-      }
-    ),
-
-    onSnapshot(
-      query(
-        collection(db, "withdrawalRequests"),
-        where("userId", "==", uid)
-      ),
-      snap => {
-        withdrawals = snap.docs.map(d => d.data());
-        renderHeaderWallet();
-      }
-    )
-  ];
-
-  headerWalletUnsubscribers = listeners;
-}
-
-  
-  onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, (user) => {
   currentViewer = user;
 
-  loadHeaderWallet(user);
-
+  
   if (guestHeaderActions) {
     guestHeaderActions.style.display = user ? "none" : "flex";
   }
