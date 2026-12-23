@@ -1446,19 +1446,6 @@ async function saveCampaignReaction(campaignId, reaction, user) {
     return false;
   }
 }
-
-
-  
-
-function renderCampaignGallery(campaign) {
-  const images = (
-    Array.isArray(campaign.imageUrls)
-      ? campaign.imageUrls
-      : [campaign.imageUrl]
-  ).filter(url => typeof url === "string" && url.trim());
-
-  if (images.length === 0) return "";
-
   
 function renderCampaignGallery(campaign) {
   const images = Array.isArray(campaign.imageUrls)
@@ -1579,6 +1566,7 @@ async function loadCampaigns(user) {
   feed.innerHTML = `
     <div class="feed-loading">Loading campaigns...</div>
   `;
+  console.log("VIEWZA: loadCampaigns started", !!user);
 
   try {
     let memberCounty = "";
@@ -1612,6 +1600,7 @@ async function loadCampaigns(user) {
     );
 
     const snapshot = await getDocs(campaignsQuery);
+    console.log("VIEWZA: campaigns received", snapshot.size);
 
     let campaigns = snapshot.docs.map(item => ({
       id: item.id,
@@ -2377,19 +2366,19 @@ function unlockEngage() {
     card.classList.add("media-review-unlocked");
   }
 
-// Freeze the gallery after all images are viewed
-if (slides.length > 2) {
-  const gallery = card.querySelector("[data-gallery]");
+  // Keep the gallery horizontal after all images are viewed
+  if (slides.length > 2) {
+    const gallery = card.querySelector("[data-gallery]");
 
-  if (gallery) {
-    gallery.classList.add("review-locked-down");
-    track.style.overflowY = "hidden";
+    if (gallery) {
+      gallery.classList.add("review-locked-down");
+    }
   }
-  }
-  
-  // Allow free review after completing the checkpoint
-  
-  track.style.scrollSnapType = "y proximity";
+
+  // Allow horizontal review after completing the checkpoint
+  track.style.overflowX = "auto";
+  track.style.overflowY = "hidden";
+  track.style.scrollSnapType = "x proximity";
   track.style.scrollBehavior = "smooth";
 
   status.textContent = "All images viewed.";
@@ -2424,8 +2413,10 @@ if (reviewButton && !reviewButton.dataset.listenerReady) {
         track.style.scrollBehavior = "smooth";
       });
     }
-  });
+    });
 }
+
+} // End of unlockEngage()
 
 function checkCurrentSlide() {
   if (viewingUnlocked) return;
@@ -2944,7 +2935,10 @@ document.addEventListener("click", function(event) {
   document.querySelectorAll(taskSelector).forEach(button => {
 
     const campaign = button.closest(".campaign-card");
-    const campaignId = campaign.dataset.campaignId;
+if (!campaign) return;
+
+const campaignId = campaign.dataset.campaignId;
+if (!campaignId) return;
     const task = button.dataset.task;
 
     const completedKey =
