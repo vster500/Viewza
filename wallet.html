@@ -655,10 +655,10 @@ import {
   where,
   getDocs,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  onSnapshot
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
 
 /* FIREBASE CONFIGURATION */
 
@@ -688,6 +688,72 @@ let transactions = [];
 let withdrawals = [];
 
 let submitting = false;
+let walletUnsubscribe = null;
+
+function listenToWallet(){
+
+  if(!currentUser) return;
+
+  if(walletUnsubscribe){
+    walletUnsubscribe();
+    walletUnsubscribe = null;
+  }
+
+  const walletRef = doc(
+    db,
+    "wallets",
+    currentUser.uid
+  );
+
+  walletUnsubscribe = onSnapshot(
+    walletRef,
+    snapshot => {
+
+      walletData = snapshot.exists()
+        ? snapshot.data()
+        : null;
+
+      if(!walletData){
+        $("walletContent").classList.add("hidden");
+        pageMessage(
+          "Your wallet has not been created yet. Please contact Viewza support.",
+          "bad"
+        );
+        return;
+      }
+
+      if(
+        String(walletData.walletStatus || "")
+          .trim()
+          .toLowerCase() !== "active"
+      ){
+        $("walletContent").classList.add("hidden");
+        pageMessage(
+          "Your wallet is currently unavailable. Please contact Viewza support.",
+          "bad"
+        );
+        return;
+      }
+
+      $("walletContent").classList.remove("hidden");
+      $("pageMessage").classList.add("hidden");
+
+      renderWallet();
+
+    },
+    error => {
+
+      console.error("Live wallet listener error:", error);
+
+      pageMessage(
+        "Unable to receive live wallet updates. Please refresh your wallet.",
+        "bad"
+      );
+
+    }
+  );
+
+  }
 
 
 /* FORMATTING */
@@ -1277,6 +1343,11 @@ $("refreshBtn").addEventListener(
 
 onAuthStateChanged(auth,async user=>{
 
+  if(walletUnsubscribe){
+    walletUnsubscribe();
+    walletUnsubscribe = null;
+  }
+
   currentUser = user;
 
   if(!user){
@@ -1300,6 +1371,8 @@ onAuthStateChanged(auth,async user=>{
 
 
   await loadWallet();
+
+  listenToWallet();
 
 });
 
