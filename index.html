@@ -1495,24 +1495,28 @@ function renderCampaignGallery(campaign) {
             scroll-snap-stop:always;
           ">
 
-            <div style="
-              position:absolute;
-              inset:0;
-              display:flex;
-              align-items:center;
-              justify-content:center;
-              color:#c8a75b;
-              font-size:13px;
-            " data-image-placeholder>
-              Loading image...
-            </div>
+            <div
+  data-image-placeholder
+  aria-hidden="true"
+  style="
+    position:absolute;
+    inset:0;
+    background:#17232c;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+">
+</div>
 
             <img
               src="${escapeHTML(url)}"
-              alt="${escapeHTML(campaign.title || "Campaign image")}"
+              alt="Campaign image ${index + 1}"
               loading="lazy"
               onload="this.previousElementSibling.style.display='none'"
-              onerror="this.style.display='none';this.previousElementSibling.textContent='Image unavailable'"
+              onerror="
+  this.style.display='none';
+  this.previousElementSibling.style.background='#17232c';
+"
               style="
                 position:relative;
                 width:100%;
@@ -2488,7 +2492,6 @@ async function unlockEngage() {
   track.style.scrollSnapType = "x proximity";
   track.style.scrollBehavior = "smooth";
 
-  status.textContent = "All images viewed.";
   // TAP TO REVIEW PREVIOUS IMAGES
 const reviewButton = card.querySelector(".media-review-curve");
 
@@ -2626,11 +2629,11 @@ viewTimer = setTimeout(async () => {
         `Verified images: ${viewed.size}/${slides.length}. Continue browsing.`;
     }
 
-  } catch (error) {
-    console.error("Showcase image heartbeat failed:", error);
+} catch (error) {
+  console.error("Showcase image heartbeat failed:", error);
 
-    status.textContent =
-      error.message || "Could not verify this image. Please try again.";
+  status.textContent =
+    "We couldn't verify this image. Please try again.";
 
   } finally {
     heartbeatInProgress.delete(imageIndex);
