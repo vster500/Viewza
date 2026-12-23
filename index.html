@@ -1459,6 +1459,18 @@ function renderCampaignGallery(campaign) {
 
   if (images.length === 0) return "";
 
+  
+function renderCampaignGallery(campaign) {
+  const images = Array.isArray(campaign.imageUrls)
+    ? campaign.imageUrls.filter(url =>
+        typeof url === "string" && url.trim() !== ""
+      )
+    : campaign.imageUrl
+      ? [campaign.imageUrl]
+      : [];
+
+  if (!images.length) return "";
+
   return `
     <div class="campaign-gallery" data-gallery style="
       position:relative;
@@ -1467,30 +1479,35 @@ function renderCampaignGallery(campaign) {
       background:#101820;
       aspect-ratio:4/5;
     ">
+
       <div data-gallery-track style="
-        display:flex;
-        flex-direction:column;
-        width:100%;
-        height:100%;
-        overflow-y:auto;
-        overflow-x:hidden;
-        scroll-snap-type:y mandatory;
-        scrollbar-width:none;
-        -webkit-overflow-scrolling:touch;
-        touch-action:pan-y;
-      ">
+  display:flex;
+  flex-direction:row;
+  width:100%;
+  height:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x;
+">
+
         ${images.map((url, index) => `
           <div style="
             position:relative;
             flex:0 0 100%;
             width:100%;
             height:100%;
+            min-width:100%;
             min-height:100%;
             background:#17232c;
             overflow:hidden;
             scroll-snap-align:start;
             scroll-snap-stop:always;
           ">
+
             <div style="
               position:absolute;
               inset:0;
@@ -1517,11 +1534,13 @@ function renderCampaignGallery(campaign) {
                 display:block;
               "
             >
+
           </div>
         `).join("")}
+
       </div>
 
-            ${images.length > 1 ? `
+      ${images.length > 1 ? `
         <span data-gallery-count style="
           position:absolute;
           right:12px;
@@ -1536,23 +1555,24 @@ function renderCampaignGallery(campaign) {
       ` : ""}
 
       <button
-  type="button"
-  class="media-review-curve"
-  aria-label="Tap to review images"
->
-  <svg viewBox="0 0 400 48" preserveAspectRatio="none">
-    <path d="M0 46 Q200 -12 400 46 L400 48 L0 48 Z" />
-    <path d="M0 46 Q200 -12 400 46" fill="none" />
-  </svg>
+        type="button"
+        class="media-review-curve"
+        aria-label="Tap to review images"
+      >
+        <svg viewBox="0 0 400 48" preserveAspectRatio="none">
+          <path d="M0 46 Q200 -12 400 46 L400 48 L0 48 Z" />
+          <path d="M0 46 Q200 -12 400 46" fill="none" />
+        </svg>
 
-  <span class="media-review-label">↑ Tap to review</span>
-</button>
+        <span class="media-review-label">↑ Tap to review</span>
+      </button>
+
     </div>
   `;
 }
 
 
-  async function loadCampaigns(user) {
+async function loadCampaigns(user) {
   const feed = document.getElementById("campaignFeed");
   if (!feed) return;
 
@@ -2318,7 +2338,7 @@ if (questionContent) {
 
 const slides = Array.from(track.children);
 
-track.style.scrollSnapType = "y mandatory";
+track.style.scrollSnapType = "x mandatory";
 track.style.scrollBehavior = "smooth";
 
 if (!slides.length) return;
@@ -2383,15 +2403,19 @@ if (reviewButton && !reviewButton.dataset.listenerReady) {
     const reviewing = card.classList.toggle("media-review-mode");
 
     if (reviewing) {
-      track.style.overflowY = "auto";
-      track.style.scrollSnapType = "y proximity";
+      track.style.overflowX = "auto";
+      track.style.overflowY = "hidden";
+      track.style.scrollSnapType = "x proximity";
 
       reviewButton.querySelector(".media-review-label").textContent =
-        "↓ Finish review";
+        "← Finish review";
     } else {
       track.style.scrollBehavior = "auto";
-      track.scrollTop = track.scrollHeight - track.clientHeight;
+      track.scrollLeft = track.scrollWidth - track.clientWidth;
+
+      track.style.overflowX = "auto";
       track.style.overflowY = "hidden";
+      track.style.scrollSnapType = "x mandatory";
 
       reviewButton.querySelector(".media-review-label").textContent =
         "↑ Tap to review";
@@ -2401,7 +2425,6 @@ if (reviewButton && !reviewButton.dataset.listenerReady) {
       });
     }
   });
-  }
 }
 
 function checkCurrentSlide() {
@@ -2409,16 +2432,15 @@ function checkCurrentSlide() {
 
   clearTimeout(viewTimer);
 
-  const trackCenter =
-    track.getBoundingClientRect().top +
-    track.clientHeight / 2;
+  const trackRect = track.getBoundingClientRect();
+  const trackCenter = trackRect.left + track.clientWidth / 2;
 
   currentIndex = 0;
   let closestDistance = Infinity;
 
   slides.forEach((slide, index) => {
     const rect = slide.getBoundingClientRect();
-    const slideCenter = rect.top + rect.height / 2;
+    const slideCenter = rect.left + rect.width / 2;
     const distance = Math.abs(trackCenter - slideCenter);
 
     if (distance < closestDistance) {
@@ -2426,6 +2448,13 @@ function checkCurrentSlide() {
       currentIndex = index;
     }
   });
+
+  const gallery = track.closest("[data-gallery]");
+  const counter = gallery?.querySelector("[data-gallery-count]");
+
+  if (counter) {
+    counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+  }
 
   status.textContent =
     `Images viewed: ${viewed.size}/${slides.length}`;
@@ -2448,13 +2477,13 @@ function checkCurrentSlide() {
       status.textContent =
         `Images viewed: ${viewed.size}/${slides.length}. Continue browsing.`;
     }
-  }, 3000);
-}
+  }, 2000);
+  }
 
 // Start with the first image
 checkCurrentSlide();
 
-// Track vertical gallery movement
+// Track horizontal gallery movement
 track.addEventListener("scroll", () => {
   if (viewingUnlocked) return;
 
@@ -2759,30 +2788,7 @@ if (user) {
     }
   }
   }
-feed.querySelectorAll("[data-gallery-track]").forEach(track => {
-  const gallery = track.closest("[data-gallery]");
-  const counter = gallery.querySelector("[data-gallery-count]");
-
-  if (!counter) return;
-
-  const updateCounter = () => {
-  const slideHeight = track.clientHeight;
-  if (!slideHeight) return;
-
-  const index = Math.min(
-    track.children.length,
-    Math.max(1, Math.round(track.scrollTop / slideHeight) + 1)
-  );
-
-  counter.textContent = `${index} / ${track.children.length}`;
-};
-
-track.addEventListener("scroll", updateCounter, { passive: true });
-window.addEventListener("resize", updateCounter);
-updateCounter();
-});
-
-    
+// CAMPAIGN LOADING ERROR HANDLER
   } catch (error) {
     console.error("Campaign loading error:", error);
 
@@ -2795,9 +2801,8 @@ updateCounter();
   }
 }
 
-
-
-  window.selectCampaignAnswer = function(button, campaignId, answerIndex) {
+// CAMPAIGN ANSWER SELECTION
+window.selectCampaignAnswer = function(button, campaignId, answerIndex) {
   const answerGroup = button.closest(".campaign-answer-options");
 
   if (!answerGroup) return;
