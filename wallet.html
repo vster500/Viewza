@@ -979,9 +979,23 @@ function renderWallet(){
     Number(walletData.baseDailyLimit || 0) +
     Number(walletData.purchasedLimitBonus || 0);
 
-  const dailyEarned = Number(
-    walletData.dailyCashEarned || 0
-  );
+    const todayKenyaDate = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Africa/Nairobi",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }
+  ).format(new Date());
+
+  const storedEarningDate =
+    walletData.dailyCashEarnedDate || "";
+
+  const dailyEarned =
+    storedEarningDate === todayKenyaDate
+      ? Number(walletData.dailyCashEarned || 0)
+      : 0;
 
   const totals = getCashTotals();
 
