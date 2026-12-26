@@ -539,6 +539,29 @@ input:disabled{
 
       </article>
 
+      <article class="card">
+
+  <div class="eyebrow">Increase daily earning limit</div>
+
+  <div class="metric">20 DP</div>
+
+  <div class="metric-note">
+    Redeem 20 Discovery Points to permanently
+    increase your daily cash earning limit by KES 1.
+  </div>
+
+  <button class="btn" id="redeemPointsBtn">
+    Redeem 20 DP
+  </button>
+
+  <div id="redeemPointsMessage" class="status"></div>
+
+  <div class="tiny">
+    Available once per Kenya calendar day.
+  </div>
+
+      </article>
+
     </section>
 
     <!-- WITHDRAWAL SECTION -->
@@ -676,6 +699,8 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const ADMIN_UID = "6vwwSeg3rNMJuMrAejmkaYBYSq92";
+const WORKER_URL =
+  "https://viewza-reward-engine.levisbonventure.workers.dev";
 
 const $ = id => document.getElementById(id);
 
@@ -976,8 +1001,9 @@ function renderWallet(){
   );
 
   const dailyLimit =
-    Number(walletData.baseDailyLimit || 0) +
-    Number(walletData.purchasedLimitBonus || 0);
+  Number(walletData.baseDailyLimit || 0) +
+  Number(walletData.purchasedLimitBonus || 0) +
+  Number(walletData.dpLimitBonus || 0);
 
     const todayKenyaDate = new Intl.DateTimeFormat(
     "en-CA",
@@ -1057,7 +1083,21 @@ function renderWallet(){
   renderTransactions();
 
   renderWithdrawals();
+  
+const today = new Intl.DateTimeFormat(
+  "en-CA",
+  {
+    timeZone: "Africa/Nairobi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }
+).format(new Date());
 
+$("redeemPointsBtn").disabled =
+  redeemingPoints ||
+  walletData.lastDpLimitRedemptionDate === today;
+  
 }
 
 
@@ -1340,11 +1380,107 @@ async function submitWithdrawal(){
 }
 
 
+/* REDEEM DISCOVERY POINTS */
+
+let redeemingPoints = false;
+
+async function redeemDiscoveryPoints(){
+
+  if(redeemingPoints || !currentUser) return;
+
+  const button = $("redeemPointsBtn");
+  const message = $("redeemPointsMessage");
+
+  redeemingPoints = true;
+  button.disabled = true;
+  button.textContent = "Redeeming...";
+
+  showMessage(
+    message,
+    "Processing your redemption...",
+    "info"
+  );
+
+  try{
+
+    const idToken = await currentUser.getIdToken();
+
+    const result = await fetch(
+      WORKER_URL + "/points/redeem",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + idToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      }
+    );
+
+    const data = await result.json();
+
+    if(!result.ok || data.success !== true){
+
+      showMessage(
+        message,
+        data.message || "Unable to redeem your points.",
+        "bad"
+      );
+
+      return;
+    }
+
+    showMessage(
+      message,
+      data.message,
+      "ok"
+    );
+
+    await loadWallet();
+
+  }catch(error){
+
+    console.error("Points redemption error:", error);
+
+    showMessage(
+      message,
+      "Unable to contact Viewza. Please try again.",
+      "bad"
+    );
+
+  }finally{
+
+    redeemingPoints = false;
+    button.textContent = "Redeem 20 DP";
+
+    const today = new Intl.DateTimeFormat(
+      "en-CA",
+      {
+        timeZone: "Africa/Nairobi",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }
+    ).format(new Date());
+
+    button.disabled =
+      walletData?.lastDpLimitRedemptionDate === today;
+
+  }
+
+}
+
+
 /* BUTTONS */
 
 $("withdrawBtn").addEventListener(
   "click",
   submitWithdrawal
+);
+
+  $("redeemPointsBtn").addEventListener(
+  "click",
+  redeemDiscoveryPoints
 );
 
 $("refreshBtn").addEventListener(
