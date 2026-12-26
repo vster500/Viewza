@@ -1,1 +1,528 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Campaign Insights | Viewza</title>
+
+<style>
+:root {
+  --bg: #101827;
+  --panel: #192438;
+  --panel2: #202e45;
+  --gold: #e8c66a;
+  --lime: #c8f169;
+  --text: #f4f6fb;
+  --muted: #9eabc0;
+  --border: rgba(255,255,255,.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: var(--gold);
+}
+
+.header-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.container {
+  width: min(100% - 28px, 1050px);
+  margin: 30px auto;
+}
+
+.intro {
+  margin-bottom: 25px;
+}
+
+.intro h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0 35px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.stat-value {
+  font-size: 23px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  font-size: 19px;
+  margin: 0 0 17px;
+}
+
+.campaign {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.campaign-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.campaign h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.status {
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: rgba(200,241,105,.12);
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.metric {
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 9px;
+  line-height: 1.4;
+}
+
+.metric-value {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.budget {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.budget-item small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 7px;
+  font-size: 11px;
+}
+
+.budget-item strong {
+  font-size: 14px;
+}
+
+.loading, .error, .empty {
+  text-align: center;
+  padding: 45px 20px;
+  background: var(--panel);
+  border-radius: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.error {
+  color: #ff9999;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 35px 15px;
+  line-height: 1.7;
+}
+
+@media(max-width: 600px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .budget {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .intro h1 {
+    font-size: 23px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">VIEW<span>ZA</span></div>
+  <div class="header-label">ADVERTISER INSIGHTS</div>
+</header>
+
+<main class="container">
+
+  <section class="intro">
+    <h1 id="welcome">Campaign performance</h1>
+    <p>
+      Track your campaigns, completed engagements and advertiser
+      rewards in one place.
+    </p>
+  </section>
+
+  <div id="summary" class="summary-grid" hidden></div>
+
+  <h2 class="section-title">Your campaigns</h2>
+
+  <div id="report">
+    <div class="loading">Loading your campaign insights...</div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Viewza Advertiser Insights<br>
+  Private report · Shareable access link
+  <div id="generated"></div>
+</footer>
+
+<script>
+"use strict";
+
+const WORKER_URL =
+  "https://viewza-reward-engine.levisbonventure.workers.dev";
+
+const reportElement = document.getElementById("report");
+const summaryElement = document.getElementById("summary");
+
+function money(value) {
+  return "KES " + Number(value || 0).toLocaleString(
+    "en-KE",
+    { maximumFractionDigits: 2 }
+  );
+}
+
+function number(value) {
+  return Number(value || 0).toLocaleString("en-KE");
+}
+
+function date(value) {
+  if (!value) return "Not specified";
+
+  const parsed = new Date(value);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return "Not specified";
+  }
+
+  return parsed.toLocaleDateString("en-KE", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function createElement(tag, className, value) {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (value !== undefined) {
+    element.textContent = value;
+  }
+
+  return element;
+}
+
+function addStat(parent, label, value, className = "stat") {
+  const card = createElement("div", className);
+
+  card.appendChild(
+    createElement("div", "stat-label", label)
+  );
+
+  card.appendChild(
+    createElement("div", "stat-value", value)
+  );
+
+  parent.appendChild(card);
+}
+
+function renderSummary(campaigns) {
+  const totals = campaigns.reduce((sum, campaign) => {
+    const metrics = campaign.metrics || {};
+
+    sum.spent += Number(campaign.spent || 0);
+    sum.budget += Number(campaign.budget || 0);
+    sum.tasks += Number(metrics.completedTasks || 0);
+    sum.cash += Number(metrics.cashPaid || 0);
+    sum.points += Number(metrics.pointsAwarded || 0);
+
+    return sum;
+  }, {
+    spent: 0,
+    budget: 0,
+    tasks: 0,
+    cash: 0,
+    points: 0
+  });
+
+  addStat(summaryElement, "Total campaigns", number(campaigns.length));
+  addStat(summaryElement, "Completed tasks", number(totals.tasks));
+  addStat(summaryElement, "Total spent", money(totals.spent));
+  addStat(summaryElement, "Total budget", money(totals.budget));
+  addStat(summaryElement, "Cash rewards paid", money(totals.cash));
+  addStat(summaryElement, "Discovery Points awarded", number(totals.points));
+
+  summaryElement.hidden = false;
+}
+
+function renderCampaign(campaign) {
+  const card = createElement("article", "campaign");
+  const metrics = campaign.metrics || {};
+
+  const top = createElement("div", "campaign-top");
+  const details = document.createElement("div");
+
+  details.appendChild(
+    createElement("h3", "", campaign.title || "Campaign")
+  );
+
+  details.appendChild(
+    createElement(
+      "div",
+      "meta",
+      `${campaign.format || "Campaign"} · ${campaign.category || "General"}`
+    )
+  );
+
+  details.appendChild(
+    createElement(
+      "div",
+      "meta",
+      `Start: ${date(campaign.startDate)} · End: ${date(campaign.endDate)}`
+    )
+  );
+
+  top.appendChild(details);
+
+  top.appendChild(
+    createElement("span", "status", campaign.status || "Unknown")
+  );
+
+  card.appendChild(top);
+
+  const metricGrid = createElement("div", "metrics");
+
+  const metricItems = [
+    ["Completed tasks", number(metrics.completedTasks)],
+    ["Successful rewards", number(metrics.successfulRewards)],
+    ["Verified completed viewing sessions", number(metrics.completedViewingSessions)],
+    ["Completed engagement rewards", number(metrics.completedEngagementRewards)],
+    ["Cash rewards paid", money(metrics.cashPaid)],
+    ["Discovery Points awarded", number(metrics.pointsAwarded)]
+  ];
+
+  metricItems.forEach(([label, value]) => {
+    const item = createElement("div", "metric");
+
+    item.appendChild(
+      createElement("div", "metric-label", label)
+    );
+
+    item.appendChild(
+      createElement("div", "metric-value", value)
+    );
+
+    metricGrid.appendChild(item);
+  });
+
+  card.appendChild(metricGrid);
+
+  const budget = createElement("div", "budget");
+
+  const budgetItems = [
+    ["Campaign budget", money(campaign.budget)],
+    ["Amount spent", money(campaign.spent)],
+    ["Recorded completions", number(campaign.completionCount)]
+  ];
+
+  budgetItems.forEach(([label, value]) => {
+    const item = createElement("div", "budget-item");
+
+    item.appendChild(
+      createElement("small", "", label)
+    );
+
+    item.appendChild(
+      createElement("strong", "", value)
+    );
+
+    budget.appendChild(item);
+  });
+
+  card.appendChild(budget);
+
+  return card;
+}
+
+function showError(message) {
+  reportElement.replaceChildren(
+    createElement("div", "error", message)
+  );
+}
+
+async function loadReport() {
+  const token = new URLSearchParams(
+    window.location.search
+  ).get("token");
+
+  if (!token) {
+    showError("No access token was provided. Please use the insights link sent by Viewza.");
+    return;
+  }
+
+  try {
+    const endpoint =
+      WORKER_URL +
+      "/insights/report?token=" +
+      encodeURIComponent(token);
+
+    const result = await fetch(endpoint, {
+      method: "GET"
+    });
+
+    const data = await result.json();
+
+    if (!result.ok || !data.success) {
+      showError(
+        data.message || "Unable to load this insights report."
+      );
+      return;
+    }
+
+    const campaigns = Array.isArray(data.campaigns)
+      ? data.campaigns
+      : [];
+
+    document.getElementById("welcome").textContent =
+      (data.advertiser?.name || "Advertiser") +
+      " — Campaign Insights";
+
+    reportElement.replaceChildren();
+
+    if (campaigns.length === 0) {
+      reportElement.appendChild(
+        createElement(
+          "div",
+          "empty",
+          "No campaigns are currently linked to this advertiser."
+        )
+      );
+    } else {
+      renderSummary(campaigns);
+
+      campaigns.forEach(campaign => {
+        reportElement.appendChild(
+          renderCampaign(campaign)
+        );
+      });
+    }
+
+    document.getElementById("generated").textContent =
+      "Last updated: " + date(data.generatedAt);
+
+  } catch (error) {
+    console.error("Insights loading error:", error);
+
+    showError(
+      "Unable to connect to Viewza. Please try again later."
+    );
+  }
+}
+
+loadReport();
+</script>
+
+</body>
+</html>
+
