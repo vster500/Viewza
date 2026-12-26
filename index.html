@@ -136,6 +136,13 @@ body {
   margin: 5px 0 15px;
 }
 
+.feed-heading-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .feed-heading h2 {
   font-size: 20px;
   margin: 0 0 5px;
@@ -148,11 +155,44 @@ body {
   line-height: 1.5;
 }
 
-.feed {
+.live-balance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  background: rgba(200,241,105,.08);
+  border: 1px solid rgba(200,241,105,.2);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.live-balance div {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 3px;
 }
+
+.live-balance strong {
+  color: var(--lime);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.live-balance span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+@media (max-width: 380px) {
+  .feed-heading-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .live-balance {
+    align-self: flex-end;
+  }
+  }
 
 /* Shared campaign card styling */
 
@@ -839,6 +879,65 @@ body {
   flex: 1;
   min-width: 0;
   }
+
+  /* HEADER LIVE WALLET */
+.header-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  padding: 7px 9px;
+  background: rgba(200,241,105,.08);
+  border: 1px solid rgba(200,241,105,.25);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ivory);
+}
+
+.header-wallet-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.header-wallet-item small {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: .5px;
+}
+
+.header-wallet-item strong {
+  color: var(--lime);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.header-wallet-divider {
+  width: 1px;
+  height: 23px;
+  background: rgba(255,255,255,.2);
+}
+
+.header-inner {
+  gap: 8px;
+}
+
+@media (max-width: 360px) {
+  .brand-circle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-wallet {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .header-wallet-item strong {
+    font-size: 9px;
+  }
+    }
 </style>
 </head>
 
@@ -858,17 +957,17 @@ body {
   </span>
 </a>
 
-    <a href="wallet.html" class="header-wallet" id="headerWallet" style="display:none">
+    <a href="wallet.html" class="header-wallet live-balance" id="discoverBalance" style="display:none">
   <span class="header-wallet-item">
     <small>CASH</small>
-    <strong id="headerCashBalance">KES 0.00</strong>
+    <strong id="discoverCash">KES 0.00</strong>
   </span>
 
   <span class="header-wallet-divider"></span>
 
   <span class="header-wallet-item">
     <small>POINTS</small>
-    <strong id="headerPointsBalance">0 DP</strong>
+    <strong id="discoverPoints">0 DP</strong>
   </span>
     </a>
 
@@ -1229,25 +1328,6 @@ transform: translateY(2px);
   background: #000;
   }
 
-/* VIEWZA MEDIA REVIEW CURVE */
-.media-review-curve {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 48px;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  z-index: 5;
-  overflow: hidden;
-  background: transparent;
-border: 0;
-padding: 0;
-cursor: pointer;
-font-family: inherit;
-pointer-events: auto;
-}
-
 .media-review-unlocked .media-review-curve {
   opacity: 1;
 }
@@ -1276,24 +1356,6 @@ pointer-events: auto;
   text-shadow: 0 1px 5px #000;
   white-space: nowrap;
 }
-
-/* VIEWZA ONE-WAY MEDIA BARRIER */
-.campaign-gallery.review-locked-down {
-  position: relative;
-}
-
-.campaign-gallery.review-locked-down::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 65%,
-    rgba(0, 0, 0, 0.10) 100%
-  );
-  }
   
 </style>
 
@@ -1545,19 +1607,6 @@ function renderCampaignGallery(campaign) {
         ">1 / ${images.length}</span>
       ` : ""}
 
-      <button
-        type="button"
-        class="media-review-curve"
-        aria-label="Tap to review images"
-      >
-        <svg viewBox="0 0 400 48" preserveAspectRatio="none">
-          <path d="M0 46 Q200 -12 400 46 L400 48 L0 48 Z" />
-          <path d="M0 46 Q200 -12 400 46" fill="none" />
-        </svg>
-
-        <span class="media-review-label">↑ Tap to review</span>
-      </button>
-
     </div>
   `;
 }
@@ -1611,6 +1660,21 @@ async function loadCampaigns(user) {
       ...item.data()
     }));
 
+    // EXCLUDE EXPIRED CAMPAIGNS FROM DISCOVER
+const now = Date.now();
+
+campaigns = campaigns.filter(campaign => {
+  if (!campaign.endDate) return true;
+
+  const endDate = campaign.endDate.toDate
+    ? campaign.endDate.toDate()
+    : new Date(campaign.endDate);
+
+  return (
+    !isNaN(endDate.getTime()) &&
+    endDate.getTime() > now
+  );
+});
     
 // LOAD LINKED ADVERTISER PROFILES
 const advertiserCache = new Map();
@@ -1900,17 +1964,6 @@ ${
           Your browser does not support video playback.
         </video>
 
-        <div class="media-review-curve" aria-hidden="true">
-          <svg viewBox="0 0 400 34" preserveAspectRatio="none">
-            <path
-              d="M0 32 Q200 -12 400 32"
-              fill="none"
-              stroke="white"
-              stroke-width="2"
-              stroke-opacity="0.65"
-            />
-          </svg>
-        </div>
       </div>
     `
     : ""
@@ -2059,21 +2112,51 @@ campaign.format !== "Video Spotlight"
     ? `<a href="${escapeHTML(safeExternalUrl)}"
          target="_blank"
          rel="noopener noreferrer"
-         class="campaign-action⅚-btn">
+         class="campaign-action-btn">
          View Content
        </a>`
     : ""
   }
 
   ${
-    safeOrderUrl
-      ? `<a href="${escapeHTML(safeOrderUrl)}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="campaign-action-btn">
-           Order / Enquire
-         </a>`
-      : ""
+  (() => {
+    const label = String(campaign.actionLabel || "").trim();
+    const type = String(campaign.actionType || "").trim();
+
+    let destination = "";
+
+    if (type === "website") {
+      const url = String(campaign.actionUrl || "").trim();
+
+      if (url.startsWith("https://")) {
+        destination = url;
+      }
+    } else if (type === "whatsapp") {
+      const number = String(campaign.actionWhatsApp || "")
+        .replace(/[^\d]/g, "");
+
+      if (number.length >= 10) {
+        destination = `https://wa.me/${number}`;
+      }
+    }
+
+    const finalLabel = label && destination
+  ? label
+  : (!label && safeOrderUrl ? "Order / Enquire" : "");
+
+const finalDestination = label && destination
+  ? destination
+  : (!label ? safeOrderUrl : "");
+
+return finalLabel && finalDestination
+  ? `<a href="${escapeHTML(finalDestination)}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="campaign-action-btn">
+       ${escapeHTML(finalLabel)}
+     </a>`
+  : "";
+  })()
   }
 </div>
         <div class="card-footer">
@@ -2201,19 +2284,6 @@ feed.querySelectorAll(
       toggle.dataset.viewingComplete = "true";
       toggle.setAttribute("aria-disabled", "false");
       toggle.disabled = false;
-    }
-
-    // Show review curve only when there are multiple media items
-    const galleryImages = card.querySelectorAll(
-      "[data-gallery-track] img"
-    ).length;
-
-    const hasVideo = !!card.querySelector(
-      "[data-spotlight-video] video"
-    );
-
-    if (galleryImages > 1 || (galleryImages >= 1 && hasVideo)) {
-      card.classList.add("media-review-unlocked");
     }
   });
 });
@@ -2401,6 +2471,13 @@ let completionInProgress = false;
 async function unlockEngage() {
   if (viewingUnlocked || completionInProgress) return;
 
+  if (viewed.size !== slides.length) {
+  status.style.display = "block";
+  status.textContent =
+    "Please view all images before completing this task.";
+  return;
+  }
+
   completionInProgress = true;
 
   try {
@@ -2472,60 +2549,11 @@ async function unlockEngage() {
     lockIcon.setAttribute("aria-label", "Content unlocked");
   }
 
-  // Show review curve only when there are more than two images
-  if (slides.length > 2) {
-    card.classList.add("media-review-unlocked");
-  }
-
-  // Keep the gallery horizontal after all images are viewed
-  if (slides.length > 2) {
-    const gallery = card.querySelector("[data-gallery]");
-
-    if (gallery) {
-      gallery.classList.add("review-locked-down");
-    }
-  }
-
-  // Allow horizontal review after completing the checkpoint
-  track.style.overflowX = "auto";
-  track.style.overflowY = "hidden";
-  track.style.scrollSnapType = "x proximity";
-  track.style.scrollBehavior = "smooth";
-
-  // TAP TO REVIEW PREVIOUS IMAGES
-const reviewButton = card.querySelector(".media-review-curve");
-
-if (reviewButton && !reviewButton.dataset.listenerReady) {
-  reviewButton.dataset.listenerReady = "true";
-
-  reviewButton.addEventListener("click", () => {
-    const reviewing = card.classList.toggle("media-review-mode");
-
-    if (reviewing) {
-      track.style.overflowX = "auto";
-      track.style.overflowY = "hidden";
-      track.style.scrollSnapType = "x proximity";
-
-      reviewButton.querySelector(".media-review-label").textContent =
-        "← Finish review";
-    } else {
-      track.style.scrollBehavior = "auto";
-      track.scrollLeft = track.scrollWidth - track.clientWidth;
-
-      track.style.overflowX = "auto";
-      track.style.overflowY = "hidden";
-      track.style.scrollSnapType = "x mandatory";
-
-      reviewButton.querySelector(".media-review-label").textContent =
-        "↑ Tap to review";
-
-      requestAnimationFrame(() => {
-        track.style.scrollBehavior = "smooth";
-      });
-    }
-    });
-}
-
+// Allow normal horizontal gallery scrolling after verification.
+track.style.overflowX = "auto";
+track.style.overflowY = "hidden";
+track.style.scrollSnapType = "x mandatory";
+track.style.scrollBehavior = "smooth";
 } // End of unlockEngage()
 
 function checkCurrentSlide() {
@@ -2558,7 +2586,7 @@ function checkCurrentSlide() {
   }
 
   status.textContent =
-    `Images viewed: ${viewed.size}/${slides.length}`;
+  `Verified images: ${viewed.size}/${slides.length}. Continue browsing.`;
 
   
 viewTimer = setTimeout(async () => {
@@ -2570,6 +2598,10 @@ viewTimer = setTimeout(async () => {
   const imageIndex = currentIndex;
   const slide = slides[imageIndex];
   const img = slide?.querySelector("img");
+
+  if (imageIndex !== currentIndex) {
+  return;
+}
 
   if (!img || !img.complete || img.naturalWidth === 0) {
     status.textContent =
@@ -2585,8 +2617,6 @@ viewTimer = setTimeout(async () => {
   }
 
   heartbeatInProgress.add(imageIndex);
-  status.style.display = "block";
-  status.textContent = "Verifying image viewing...";
 
   try {
     const sessionReady = await viewingSessionPromise;
@@ -2595,9 +2625,29 @@ viewTimer = setTimeout(async () => {
       throw new Error("Viewing session is unavailable.");
     }
 
+  const trackRect = track.getBoundingClientRect();
+const slideRect = slide.getBoundingClientRect();
+
+const visibleWidth = Math.max(
+  0,
+  Math.min(slideRect.right, trackRect.right) -
+  Math.max(slideRect.left, trackRect.left)
+);
+
+if (
+  imageIndex !== currentIndex ||
+  visibleWidth < slideRect.width * 0.8
+) {
+  return;
+}
+
     const idToken = await user.getIdToken();
 
-    const response = await fetch(
+if (imageIndex !== currentIndex) {
+  return;
+}
+
+const response = await fetch(
       "https://viewza-reward-engine.levisbonventure.workers.dev/view/heartbeat",
       {
         method: "POST",
@@ -2613,14 +2663,14 @@ viewTimer = setTimeout(async () => {
     );
 
     const result = await response.json();
-
+    
     if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Image verification failed."
-      );
-    }
+  throw new Error(
+    result.message || "Image verification failed."
+  );
+}
 
-    viewed.add(imageIndex);
+viewed.add(imageIndex);
 
     if (viewed.size === slides.length) {
       unlockEngage();
@@ -2649,6 +2699,7 @@ checkCurrentSlide();
 track.addEventListener("scroll", () => {
   if (viewingUnlocked) return;
 
+  clearTimeout(viewTimer);
   clearTimeout(scrollTimer);
 
   scrollTimer = setTimeout(() => {
@@ -2987,13 +3038,153 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let currentViewer = null;
 
+  let discoverWalletUnsub = null;
+let discoverTransactionsUnsub = null;
+let discoverWithdrawalsUnsub = null;
+let discoverProfileUnsub = null;
+
+function stopDiscoverBalanceListeners() {
+  [
+    discoverWalletUnsub,
+    discoverTransactionsUnsub,
+    discoverWithdrawalsUnsub,
+    discoverProfileUnsub
+  ].forEach(unsubscribe => {
+    if (unsubscribe) unsubscribe();
+  });
+
+  discoverWalletUnsub = null;
+  discoverTransactionsUnsub = null;
+  discoverWithdrawalsUnsub = null;
+  discoverProfileUnsub = null;
+}
+
+function startDiscoverBalanceListeners(user) {
+  const balanceBox = document.getElementById("discoverBalance");
+  const cashElement = document.getElementById("discoverCash");
+  const pointsElement = document.getElementById("discoverPoints");
+
+  stopDiscoverBalanceListeners();
+
+  if (!user) {
+    if (balanceBox) balanceBox.style.display = "none";
+    return;
+  }
+
+  if (balanceBox) balanceBox.style.display = "flex";
+
+  let walletData = null;
+  let profilePoints = 0;
+  let transactions = [];
+  let withdrawals = [];
+
+  function updateDiscoverBalance() {
+    if (!walletData) return;
+
+    const approvedCash = transactions.reduce((total, item) => {
+      const data = item.data();
+
+      return total +
+        (data.type === "cash_earning" &&
+         data.status === "approved" &&
+         Number(data.amount) > 0
+          ? Number(data.amount)
+          : 0);
+    }, 0);
+
+    const reservedStatuses = [
+      "pending",
+      "approved",
+      "processing",
+      "sent",
+      "paid",
+      "completed"
+    ];
+
+    const reserved = withdrawals.reduce((total, item) => {
+      const data = item.data();
+
+      return total +
+        (reservedStatuses.includes(data.status)
+          ? Math.max(0, Number(data.amount) || 0)
+          : 0);
+    }, 0);
+
+    const availableCash = Math.max(0, approvedCash - reserved);
+
+    const points = Number(
+      walletData.discoveryPoints ?? profilePoints ?? 0
+    );
+
+    if (cashElement) {
+      cashElement.textContent =
+        "KES " + availableCash.toFixed(2);
+    }
+
+    if (pointsElement) {
+      pointsElement.textContent =
+        points.toLocaleString() + " DP";
+    }
+  }
+
+  discoverWalletUnsub = onSnapshot(
+    doc(db, "wallets", user.uid),
+    snapshot => {
+      walletData = snapshot.exists() ? snapshot.data() : null;
+
+      if (!walletData) {
+        if (balanceBox) balanceBox.style.display = "none";
+        return;
+      }
+
+      if (balanceBox) balanceBox.style.display = "flex";
+
+      updateDiscoverBalance();
+    }
+  );
+
+  discoverProfileUnsub = onSnapshot(
+    doc(db, "users", user.uid),
+    snapshot => {
+      profilePoints = snapshot.exists()
+        ? Number(snapshot.data().totalDiscoveryPoints || 0)
+        : 0;
+
+      updateDiscoverBalance();
+    }
+  );
+
+  discoverTransactionsUnsub = onSnapshot(
+    query(
+      collection(db, "walletTransactions"),
+      where("userId", "==", user.uid)
+    ),
+    snapshot => {
+      transactions = snapshot.docs;
+      updateDiscoverBalance();
+    }
+  );
+
+  discoverWithdrawalsUnsub = onSnapshot(
+    query(
+      collection(db, "withdrawalRequests"),
+      where("userId", "==", user.uid)
+    ),
+    snapshot => {
+      withdrawals = snapshot.docs;
+      updateDiscoverBalance();
+    }
+  );
+}
+
 onAuthStateChanged(auth, (user) => {
   currentViewer = user;
 
-  
   if (guestHeaderActions) {
     guestHeaderActions.style.display = user ? "none" : "flex";
   }
+
+  startDiscoverBalanceListeners(user);
 
   loadCampaigns(user);
 });
