@@ -2457,7 +2457,7 @@ const viewingSessionPromise = (async () => {
   }
 })();
 
-const viewed = new Set();
+const viewed = new Set([0]);
 const heartbeatInProgress = new Set();
 
 
@@ -2612,7 +2612,7 @@ viewTimer = setTimeout(async () => {
   // Worker requires images to be viewed in order
   if (imageIndex !== viewed.size) {
     status.textContent =
-      "Please view the images in order, starting with the first image.";
+      "Please view the remaining images in order.";
     return;
   }
 
@@ -2691,6 +2691,10 @@ viewed.add(imageIndex);
 
 }, 2000);
   }
+
+  if (viewed.size === slides.length) {
+  unlockEngage();
+}
 
 // Start with the first image
 checkCurrentSlide();
