@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101827">
 <title>Campaign Insights | Viewza</title>
 
@@ -456,6 +457,14 @@ async function loadReport() {
     window.location.search
   ).get("token");
 
+  if (token) {
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname
+  );
+  }
+
   if (!token) {
     showError("No access token was provided. Please use the insights link sent by Viewza.");
     return;
@@ -525,4 +534,3 @@ loadReport();
 
 </body>
 </html>
-
