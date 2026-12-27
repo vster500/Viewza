@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Viewza | My Profile</title>
 
+
 <style>
 :root {
   --navy: #101b27;
@@ -14,10 +15,16 @@
   --gold: #d6b66f;
   --lime: #c8f169;
   --muted: #8995a3;
+  --border: #e9e5dc;
+  --success: #287b52;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -25,107 +32,188 @@ body {
   background: var(--ivory);
   color: var(--navy);
   font-family: Arial, sans-serif;
+  font-size: 14px;
 }
 
 .header {
-  background: var(--navy);
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
   color: white;
-  padding: 22px 18px;
+  padding: 25px 18px 28px;
+  border-bottom: 3px solid var(--gold);
 }
 
 .header h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
 }
 
 .header p {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: #b7c1cc;
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .page {
   max-width: 650px;
   margin: auto;
-  padding: 20px 16px 100px;
+  padding: 19px 15px 105px;
 }
 
 .section-title {
-  font-size: 17px;
-  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 13px;
+  color: var(--navy);
 }
 
 .profile-card {
-  background: white;
-  border-radius: 15px;
+  background: #fff;
+  border: 1px solid rgba(16,27,39,0.045);
+  border-radius: 16px;
   padding: 18px;
-  box-shadow: 0 3px 14px rgba(16,27,39,0.06);
+  margin-bottom: 16px;
+  box-shadow: 0 4px 15px rgba(16,27,39,0.055);
 }
 
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  background: var(--navy);
-  padding: 13px 5px;
-}
-
-.bottom-nav a {
-  color: #b7c1cc;
-  text-decoration: none;
-  font-size: 12px;
-  text-align: center;
-}
-
-.bottom-nav a.active {
-  color: var(--lime);
-  font-weight: bold;
-}
-  
 .form-group {
   margin-bottom: 17px;
 }
 
 .form-group label {
   display: block;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
   margin-bottom: 7px;
   color: var(--navy);
 }
 
 .form-group input,
 .form-group select {
+  display: block;
   width: 100%;
-  padding: 13px;
-  border: 1px solid #dedbd3;
-  border-radius: 9px;
-  background: #fff;
+  min-height: 46px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fcfcfa;
   color: var(--navy);
+  font-family: inherit;
   font-size: 14px;
   outline: none;
+  transition: border-color .2s, box-shadow .2s;
 }
 
 .form-group input:focus,
 .form-group select:focus {
   border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(214,182,111,.15);
+  background: #fff;
+}
+
+.form-group input:disabled,
+.form-group input[readonly] {
+  background: #f1f1ed;
+  color: #68717b;
+  cursor: not-allowed;
+}
+
+#townSuggestionStatus {
+  display: block;
+  margin: 7px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 #saveProfile {
+  display: block;
   width: 100%;
-  padding: 14px;
+  min-height: 47px;
+  padding: 13px;
   border: none;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--navy);
   color: white;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 800;
   cursor: pointer;
+  transition: background .2s, transform .2s;
 }
 
+#saveProfile:active {
+  transform: scale(.98);
+}
+
+button {
+  font-family: inherit;
+}
+
+.profile-card button {
+  border-radius: 9px;
+}
+
+.profile-card a {
+  color: var(--success);
+  overflow-wrap: anywhere;
+}
+
+.profile-card input,
+.profile-card select {
+  max-width: 100%;
+}
+
+.profile-card hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 17px 0;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 100;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--navy);
+  padding: 13px 5px calc(13px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(214,182,111,.25);
+  box-shadow: 0 -4px 15px rgba(16,27,39,.12);
+}
+
+.bottom-nav a {
+  color: #b7c1cc;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 8px;
+}
+
+.bottom-nav a.active {
+  color: var(--lime);
+  font-weight: 800;
+}
+
+@media (max-width: 420px) {
+  .header {
+    padding: 21px 16px 24px;
+  }
+
+  .page {
+    padding: 15px 12px 100px;
+  }
+
+  .profile-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+}
 </style>
 </head>
 
@@ -156,10 +244,14 @@ body {
 </div>
 
     <div class="form-group">
-  <label for="email">Email Address (Account Recovery)</label>
-  <input type="email" id="email"
-       placeholder="Enter your email address"
-       required maxlength="100">
+  <label for="email">Registered Email (Account Recovery)</label>
+<input type="email" id="email"
+       placeholder="Registered account email"
+       required maxlength="100"
+       readonly>
+<p class="muted">
+  Your registered email is used for account recovery and cannot be changed here.
+</p>
     </div>
 
 
@@ -172,13 +264,21 @@ body {
 
       <div class="form-group">
   <label for="townArea">Town / Area</label>
-  <input type="text" id="townArea"
-         list="townAreaOptions"
-         placeholder="Search your town or area"
-         autocomplete="off">
-  <datalist id="townAreaOptions"></datalist>
-  <small>Type at least 2 letters to find your area.</small>
-  <p id="locationStatus" style="font-size:12px;color:#8995a3;margin-top:8px;"></p>
+  <input
+  type="text"
+  id="townArea"
+  list="townAreaOptions"
+  placeholder="Type your town or area"
+  autocomplete="off"
+  required
+/>
+
+<datalist id="townAreaOptions"></datalist>
+
+<p id="townSuggestionStatus" class="muted">
+  Select your county to see town suggestions. If your town or area is not listed, type it manually and save your profile.
+</p>
+    <p id="locationStatus" class="muted"></p>
       </div>
 
 <div class="form-group">
@@ -250,23 +350,130 @@ body {
   <h2 id="redeemablePoints" style="font-size:26px;margin:6px 0;">
     0
   </h2>
+
+<div style="
+  position:relative;
+  overflow:hidden;
+  margin-top:16px;
+  padding:19px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#211447 0%,#49246f 55%,#8050a1 100%);
+  color:white;
+  box-shadow:0 7px 22px rgba(57,30,91,.20);
+">
+
+  <div style="
+    position:absolute;
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    background:rgba(255,255,255,.07);
+    right:-45px;
+    top:-55px;
+  "></div>
+
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    position:relative;
+  ">
+
+    <div>
+      <div style="
+        display:inline-block;
+        padding:6px 10px;
+        border-radius:20px;
+        background:rgba(200,241,105,.17);
+        color:#d8ff8a;
+        font-size:10px;
+        font-weight:800;
+        letter-spacing:1px;
+      ">
+        COMING SOON
+      </div>
+
+      <h3 style="
+        margin:13px 0 5px;
+        font-size:19px;
+        color:white;
+      ">
+        Redeem Vouchers
+      </h3>
+
+      <p style="
+        margin:0;
+        color:#e2d8f0;
+        font-size:12px;
+        line-height:1.6;
+      ">
+        Turn your Discovery Points into exciting rewards.
+      </p>
+    </div>
+
+    <div style="
+      flex-shrink:0;
+      width:76px;
+      height:76px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:22px;
+      background:linear-gradient(145deg,#ffe6a1,#d6b66f);
+      box-shadow:0 5px 15px rgba(0,0,0,.2);
+    ">
+      <svg width="53" height="53" viewBox="0 0 64 64"
+           fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 25H54V53H10V25Z"
+              fill="#63358B" stroke="#40205F" stroke-width="2"/>
+        <path d="M7 18H57V29H7V18Z"
+              fill="#C8F169" stroke="#40205F" stroke-width="2"/>
+        <path d="M27 18H37V53H27V18Z"
+              fill="#FFE8A8" stroke="#40205F" stroke-width="2"/>
+        <path d="M32 18C17 18 13 11 19 7C25 3 32 18 32 18Z"
+              fill="#F5C95E" stroke="#40205F" stroke-width="2"/>
+        <path d="M32 18C47 18 51 11 45 7C39 3 32 18 32 18Z"
+              fill="#F5C95E" stroke="#40205F" stroke-width="2"/>
+        <path d="M15 36H23M41 36H49"
+              stroke="#FFE8A8" stroke-width="2.5"
+              stroke-linecap="round"/>
+      </svg>
+    </div>
   </div>
 
-  <p style="font-size:13px;color:#8995a3;line-height:1.6;">
-    Redeem your Discovery Points for eligible goods, vouchers and special offers, or use them toward increasing your daily cash earning limit.
-  </p>
+  <div style="
+    margin-top:19px;
+    padding-top:13px;
+    border-top:1px solid rgba(255,255,255,.18);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  ">
+    <span style="font-size:11px;color:#e2d8f0;">
+      Products · Shopping vouchers · Special offers
+    </span>
 
-  <div style="background:#f5f0e7;padding:13px;border-radius:9px;margin-top:12px;">
-    <strong style="font-size:13px;">Goods & Vouchers</strong>
-    <p style="font-size:12px;color:#8995a3;line-height:1.6;margin:6px 0 0;">
-      Exchange points for available products, shopping vouchers and business offers. Redemption values will be displayed before confirmation.
-    </p>
+    <span style="
+      flex-shrink:0;
+      background:#c8f169;
+      color:#26351c;
+      padding:7px 11px;
+      border-radius:20px;
+      font-size:10px;
+      font-weight:800;
+    ">
+      SOON
+    </span>
   </div>
+</div>
+
 
   <div style="background:#f5f0e7;padding:13px;border-radius:9px;margin-top:10px;">
     <strong style="font-size:13px;">Increase Daily Earning Limit</strong>
     <p style="font-size:12px;color:#8995a3;line-height:1.6;margin:6px 0 0;">
-      Every 10 Discovery Points makes you eligible for a KES 1 daily limit increase. Only one increase can unlock per day. These points are not deducted.
+      Redeem 20 Discovery Points to increase your daily earning limit by KES 1. Points are deducted when redeemed. Only one increase can be redeemed per day.
     </p>
   </div>
 
@@ -418,6 +625,7 @@ import {
   query,
   where,
   getDocs,
+  addDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 // FIREBASE LOGOUT
@@ -460,6 +668,160 @@ onAuthStateChanged(auth, async (user) => {
     }
     
     firebaseProfile = profileSnap.data();
+
+  // LOAD TRUSTED LOCATION DATA FROM FIRESTORE
+savedCounty = firebaseProfile.county || "";
+savedTownArea = firebaseProfile.townArea || "";
+
+lastLocationChange = firebaseProfile.lastLocationChange
+  ? Date.parse(firebaseProfile.lastLocationChange)
+  : null;
+
+if (!Number.isFinite(lastLocationChange)) {
+  lastLocationChange = null;
+}
+
+countySelect.value = savedCounty;
+countySelect.dispatchEvent(new Event("change"));
+
+townAreaInput.value = savedTownArea;
+
+updateLocationStatus();
+updateProfileSummary();
+
+// =====================================
+// PROGRESS DISPLAY — FIRESTORE DATA
+// =====================================
+
+if (!user || !firebaseProfile) {
+  console.warn("Profile or authenticated user unavailable.");
+} else {
+  try {
+    const currentUid = user.uid;
+
+    const walletSnap = await getDoc(
+      doc(db, "wallets", currentUid)
+    );
+
+    const walletData = walletSnap.exists()
+      ? walletSnap.data()
+      : {};
+
+    const walletIsActive =
+      walletSnap.exists() &&
+      String(walletData.walletStatus || "")
+        .trim()
+        .toLowerCase() === "active";
+
+    if (!walletIsActive) {
+      document.getElementById("discoveryPoints").textContent =
+        "Unavailable";
+
+      document.getElementById("redeemablePoints").textContent =
+        "Unavailable";
+
+      document.getElementById("dailyLimit").textContent =
+        "Unavailable";
+
+      document.getElementById("todayEarnings").textContent =
+        "Unavailable";
+
+      document.getElementById("pointsProgress").style.width =
+        "0%";
+
+      console.warn(
+        "Profile reward summary unavailable: wallet missing or inactive."
+      );
+
+    } else {
+
+      // DISCOVERY POINTS
+      const totalPoints = Number(
+        walletData.discoveryPoints ??
+        firebaseProfile.totalDiscoveryPoints ??
+        0
+      );
+
+      // DAILY EARNING LIMIT
+      const baseDailyLimit = Number(
+        walletData.baseDailyLimit ?? 10
+      );
+
+      const purchasedLimitBonus = Number(
+        walletData.purchasedLimitBonus ?? 0
+      );
+
+      const dpLimitBonus = Number(
+        walletData.dpLimitBonus ?? 0
+      );
+
+      const dailyLimit =
+        baseDailyLimit +
+        purchasedLimitBonus +
+        dpLimitBonus;
+
+      // KENYA DATE
+      const todayKenyaDate = new Intl.DateTimeFormat(
+        "en-CA",
+        {
+          timeZone: "Africa/Nairobi",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }
+      ).format(new Date());
+
+      // TODAY'S CASH EARNINGS
+      const todayEarnings =
+        walletData.dailyCashEarnedDate === todayKenyaDate
+          ? Number(walletData.dailyCashEarned ?? 0)
+          : 0;
+
+      // NEXT DAILY LIMIT PROGRESS
+      const progressPercent = Math.min(
+  (totalPoints / 20) * 100,
+  100
+);
+
+      // DISPLAY VALUES
+      document.getElementById("discoveryPoints").textContent =
+        totalPoints;
+
+      document.getElementById("redeemablePoints").textContent =
+        totalPoints;
+
+      document.getElementById("dailyLimit").textContent =
+        "KES " + dailyLimit;
+
+      document.getElementById("todayEarnings").textContent =
+        "KES " + todayEarnings;
+
+      document.getElementById("pointsProgress").style.width =
+        progressPercent + "%";
+
+    }
+
+  } catch (error) {
+    console.error("Profile wallet loading error:", error);
+
+    document.getElementById("discoveryPoints").textContent =
+      "Unavailable";
+
+    document.getElementById("redeemablePoints").textContent =
+      "Unavailable";
+
+    document.getElementById("dailyLimit").textContent =
+      "Unavailable";
+
+    document.getElementById("todayEarnings").textContent =
+      "Unavailable";
+
+    document.getElementById("pointsProgress").style.width =
+      "0%";
+  }
+}
+
+  
     // CREATE OR LOAD PERMANENT FIREBASE REFERRAL CODE
 let permanentReferralCode = firebaseProfile.referralCode || "";
 
@@ -550,16 +912,9 @@ document.getElementById("email").value =
 document.getElementById("phone").value =
   firebaseProfile.phone || "";
 
-// LOAD REGISTERED LOCATION
-savedCounty = firebaseProfile.county || "";
-savedTownArea = firebaseProfile.townArea || "";
-
-countySelect.value = savedCounty;
-countySelect.dispatchEvent(new Event("change"));
-
-townAreaInput.value = savedTownArea;
-
+// UPDATE PROFILE SUMMARY
 updateProfileSummary();
+    
   // LOAD REGISTERED REFERRALS FROM FIRESTORE
 const referralsQuery = query(
   collection(db, "referrals"),
@@ -639,26 +994,6 @@ let savedCounty = "";
 let savedTownArea = "";
 let lastLocationChange = null;
 
-const savedLocationData = JSON.parse(
-  localStorage.getItem("viewza_location") || "null"
-);
-
-if (savedLocationData) {
-  savedCounty = savedLocationData.county || "";
-  savedTownArea = savedLocationData.townArea || "";
-  lastLocationChange = savedLocationData.lastChange || null;
-
-  countySelect.value = savedCounty;
-  countySelect.dispatchEvent(new Event("change"));
-
-  townAreaInput.value = savedTownArea;
-
-  updateProfileSummary();
-
-  document.getElementById("personalInfoSection").open =
-    !savedPersonalInfo;
-}
-
 const LOCATION_CHANGE_DAYS = 30;
 const LOCATION_CHANGE_MS =
   LOCATION_CHANGE_DAYS * 24 * 60 * 60 * 1000;
@@ -668,22 +1003,29 @@ const locationStatus = document.getElementById("locationStatus");
 function updateLocationStatus() {
   if (lastLocationChange === null) {
     locationStatus.textContent =
-      "Your location has not been saved yet.";
+      "Your location has not been changed yet.";
     return;
   }
 
-  const nextChangeDate = new Date(
-    lastLocationChange + LOCATION_CHANGE_MS
-  );
+  const nextChangeDate =
+    lastLocationChange + LOCATION_CHANGE_MS;
 
-  if (new Date() >= nextChangeDate) {
+  const remaining =
+    nextChangeDate - Date.now();
+
+  if (remaining <= 0) {
     locationStatus.textContent =
       "You can change your location now.";
-  } else {
-    locationStatus.textContent =
-      "Next location change available: " +
-      nextChangeDate.toLocaleDateString();
+    return;
   }
+
+  const daysRemaining = Math.ceil(
+    remaining / (24 * 60 * 60 * 1000)
+  );
+
+  locationStatus.textContent =
+    "You can change your location again in " +
+    daysRemaining + " day(s).";
 }
 
 updateLocationStatus();
@@ -698,6 +1040,83 @@ countySelect.addEventListener("change", function () {
     option.value = area;
     townAreaOptions.appendChild(option);
   });
+});
+
+  // =====================================
+// SHARED COUNTY TOWN SUGGESTIONS
+// =====================================
+
+let approvedTownCache = [];
+
+async function loadApprovedTowns(county) {
+  approvedTownCache = [...(townAreas[county] || [])];
+
+  const options = document.getElementById("townAreaOptions");
+  const status = document.getElementById("townSuggestionStatus");
+
+  options.innerHTML = "";
+
+  if (!county) {
+    status.textContent = "Select your county first.";
+    return;
+  }
+
+  status.textContent = "Loading available towns...";
+
+  try {
+    const townsQuery = query(
+      collection(db, "townSuggestions"),
+      where("county", "==", county),
+      where("approved", "==", true)
+    );
+
+    const snapshot = await getDocs(townsQuery);
+
+    const sharedTowns = snapshot.docs
+  .map(docSnap => docSnap.data().townArea)
+  .filter(Boolean);
+
+approvedTownCache = [
+  ...new Map(
+    [...approvedTownCache, ...sharedTowns].map(town => [
+      town.trim().toLowerCase(),
+      town.trim()
+    ])
+  ).values()
+];
+
+    status.textContent = "Type at least two letters to find towns, or enter a new town.";
+  } catch (error) {
+    console.error("Town suggestions error:", error);
+    status.textContent = "Could not load town suggestions. You can still enter your town.";
+  }
+}
+
+
+// Filter suggestions while typing.
+townAreaInput.addEventListener("input", () => {
+  const typed = townAreaInput.value.trim().toLowerCase();
+  const options = document.getElementById("townAreaOptions");
+
+  options.innerHTML = "";
+
+  if (typed.length < 2) return;
+
+  const matches = approvedTownCache.filter(town =>
+    town.toLowerCase().startsWith(typed)
+  );
+
+  matches.forEach(town => {
+    const option = document.createElement("option");
+    option.value = town;
+    options.appendChild(option);
+  });
+});
+
+
+// Load towns whenever the county changes.
+countySelect.addEventListener("change", async () => {
+  await loadApprovedTowns(countySelect.value);
 });
 
   function updateProfileSummary() {
@@ -745,63 +1164,101 @@ localStorage.setItem("viewza_personal_info", JSON.stringify({
     return;
   }
 
-  const now = Date.now();
-
-  const locationHasChanged =
-    savedCounty !== "" &&
-    (newCounty !== savedCounty || newTown !== savedTownArea);
-
-  if (locationHasChanged && lastLocationChange !== null) {
-    const timeRemaining =
-      LOCATION_CHANGE_MS - (now - lastLocationChange);
-
-    if (timeRemaining > 0) {
-      const daysRemaining =
-        Math.ceil(timeRemaining / (24 * 60 * 60 * 1000));
-
-      alert(
-        "Your personal information was saved. You can change your location again in " +
-daysRemaining + " days."
-      );
-      return;
-    }
-  }
-
   // SAVE PROFILE CHANGES TO FIREBASE
 if (!currentUser) {
   alert("Your account is not ready. Please try again.");
   return;
 }
-
+  
 try {
+  
+  // Save first name through Firebase.
   await updateDoc(doc(db, "users", currentUser.uid), {
-    firstName: firstNameInput.value.trim(),
-    county: newCounty,
-    townArea: newTown
+    firstName: firstNameInput.value.trim()
   });
 
+  // Ask the Cloudflare Worker to authorize and save location.
+  const idToken = await currentUser.getIdToken();
+
+  const locationResponse = await fetch(
+    "https://viewza-reward-engine.levisbonventure.workers.dev/profile/location",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({
+        county: newCounty,
+        townArea: newTown
+      })
+    }
+  );
+
+  const locationResult = await locationResponse.json();
+
+  if (!locationResponse.ok || !locationResult.success) {
+    alert(
+      locationResult.message ||
+      "Unable to update your location."
+    );
+
+    return;
+  }
+
   firebaseProfile.firstName = firstNameInput.value.trim();
-  firebaseProfile.county = newCounty;
-  firebaseProfile.townArea = newTown;
+
+  if (!locationResult.unchanged) {
+    firebaseProfile.county = locationResult.county;
+    firebaseProfile.townArea = locationResult.townArea;
+
+    lastLocationChange = Date.parse(
+      locationResult.lastLocationChange
+    );
+  }
+
+  savedCounty = firebaseProfile.county;
+  savedTownArea = firebaseProfile.townArea;
+
+  // SUBMIT A NEW TOWN SUGGESTION AFTER LOCATION SAVE
+const normalizedTown = newTown.toLowerCase();
+
+const townAlreadyExists = approvedTownCache.some(
+  town => town.trim().toLowerCase() === normalizedTown
+);
+
+if (!townAlreadyExists) {
+  const duplicateQuery = query(
+    collection(db, "townSuggestions"),
+    where("county", "==", newCounty),
+    where("approved", "==", false),
+    where("createdBy", "==", currentUser.uid)
+  );
+
+  const duplicateSnapshot = await getDocs(duplicateQuery);
+
+  const pendingDuplicate = duplicateSnapshot.docs.some(
+    item =>
+      (item.data().townArea || "").trim().toLowerCase() === normalizedTown
+  );
+
+  if (!pendingDuplicate) {
+    await addDoc(collection(db, "townSuggestions"), {
+      county: newCounty,
+      townArea: newTown,
+      approved: false,
+      createdBy: currentUser.uid,
+      createdAt: serverTimestamp()
+    });
+  }
+}
 
 } catch (error) {
   console.error("Profile update error:", error);
-  alert("Unable to save your profile to Viewza. Please try again.");
+
+  alert("Unable to save your profile. Please try again.");
   return;
-  }
-  
-  if (lastLocationChange === null || locationHasChanged) {
-  lastLocationChange = now;
-  }
-
-  savedCounty = newCounty;
-savedTownArea = newTown;
-
-localStorage.setItem("viewza_location", JSON.stringify({
-  county: savedCounty,
-  townArea: savedTownArea,
-  lastChange: lastLocationChange
-}));
+}
   
 updateLocationStatus();
   updateProfileSummary();
@@ -852,46 +1309,7 @@ if (navigator.share && navigator.canShare) {
   }
 });
 
-  // VIEWZA PROGRESS DISPLAY
-const totalPoints = Number(
-  localStorage.getItem("viewza_discovery_points") || 0
-);
-
-const unlockedStages = Number(
-  localStorage.getItem("viewza_unlocked_stages") || 0
-);
-
-const dailyLimit = 10 + unlockedStages;
-const progressPoints = totalPoints % 10;
-const progressPercent = (progressPoints / 10) * 100;
-
-document.getElementById("discoveryPoints").textContent =
-  totalPoints;
-
- document.getElementById("redeemablePoints").textContent =
-  totalPoints; 
-
-document.getElementById("dailyLimit").textContent =
-  "KES " + dailyLimit;
-
-document.getElementById("pointsProgress").style.width =
-  progressPercent + "%";
-
-const progressText = document.getElementById("pointsProgressText");
-
-if (progressText) {
-  progressText.textContent = progressPoints + " / 10 points";
-  }
-  
-  const todayEarnings = Number(
-  localStorage.getItem("viewza_today_earnings") || 0
-);
-
-document.getElementById("todayEarnings").textContent =
-  "KES " + todayEarnings;
-
-
-</script>
+  </script> 
 
 </body>
 </html>
