@@ -1,0 +1,1147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b27">
+<title>Advertise with Viewza | Reach More People</title>
+<meta name="description" content="Promote your business, products and services with Viewza. Start advertising from KES 100 and receive private campaign performance insights.">
+
+<style>
+:root {
+  --navy: #101b27;
+  --navy2: #192838;
+  --navy3: #22384b;
+  --gold: #d6b66f;
+  --lime: #c8f169;
+  --ivory: #f5f0e7;
+  --muted: #aab5bf;
+  --line: rgba(255,255,255,.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #0b121b;
+  color: var(--ivory);
+  font-family: Arial, sans-serif;
+}
+
+.page {
+  max-width: 560px;
+  margin: auto;
+  padding: 0 17px 105px;
+}
+
+.header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.logo span {
+  color: var(--gold);
+}
+
+.back {
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(214,182,111,.28);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(200,241,105,.12), transparent 35%),
+    linear-gradient(145deg,#233b4d,#101b27 75%);
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-size: 34px;
+  line-height: 1.17;
+  margin: 16px 0;
+}
+
+.hero h1 span {
+  color: var(--lime);
+}
+
+.hero p {
+  color: #c3cdd5;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.button {
+  display: inline-block;
+  padding: 15px 19px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--lime);
+  color: #142216;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.button.full {
+  width: 100%;
+}
+
+.button:active {
+  transform: scale(.98);
+}
+
+.hero-note {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.section {
+  margin-top: 34px;
+}
+
+.section h2 {
+  font-size: 21px;
+  margin: 9px 0;
+}
+
+.section-intro {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.packages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.package {
+  position: relative;
+  padding: 15px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--navy);
+  cursor: pointer;
+  transition: transform .2s, border-color .2s;
+}
+
+  .package:hover,
+.package:focus-visible {
+  border-color: var(--lime);
+  transform: translateY(-3px);
+  outline: none;
+}
+
+.package.featured {
+  border-color: rgba(200,241,105,.6);
+  background: linear-gradient(145deg,#263b39,#101b27);
+}
+
+.package-name {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.package-price {
+  margin: 9px 0 4px;
+  color: var(--lime);
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.package-duration {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.package-desc {
+  margin-top: 10px;
+  color: #c3cbd2;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.package-note {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+.insight-card {
+  margin-top: 18px;
+  padding: 17px;
+  border-radius: 16px;
+  border: 1px solid rgba(214,182,111,.3);
+  background: linear-gradient(145deg,#1c3041,#101b27);
+}
+
+.insight-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.insight-title {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .5px;
+}
+
+.sample-label {
+  padding: 5px 7px;
+  border-radius: 20px;
+  color: var(--lime);
+  background: rgba(200,241,105,.12);
+  font-size: 9px;
+}
+
+.campaign-name {
+  color: var(--muted);
+  font-size: 10px;
+  margin: 13px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.metric {
+  padding: 13px 11px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.metric-value {
+  margin-top: 7px;
+  color: var(--lime);
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.insight-foot {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+  margin-top: 13px;
+}
+
+.benefits {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.benefit {
+  display: flex;
+  gap: 13px;
+  padding: 15px;
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.benefit-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--navy3);
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.benefit h3 {
+  margin: 2px 0 6px;
+  font-size: 13px;
+}
+
+.benefit p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.form-card {
+  margin-top: 18px;
+  padding: 19px 15px;
+  background: linear-gradient(155deg,#192c3c,#101b27);
+  border: 1px solid rgba(214,182,111,.28);
+  border-radius: 16px;
+}
+
+.form-heading {
+  margin-bottom: 18px;
+}
+
+.form-heading h2 {
+  font-size: 22px;
+  margin: 9px 0;
+}
+
+.form-heading p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #e9e5dc;
+}
+
+.optional {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  min-height: 45px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  outline: none;
+  background: #0c1721;
+  color: var(--ivory);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+}
+
+select option {
+  background: var(--navy);
+}
+
+textarea {
+  min-height: 85px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-help {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+.form-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 20px 0;
+}
+
+.form-subtitle {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.4px;
+  margin-bottom: 15px;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 17px 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.consent input {
+  width: 16px;
+  min-height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--lime);
+}
+
+.notice {
+  margin-top: 17px;
+  padding: 13px;
+  border-left: 3px solid var(--gold);
+  background: rgba(214,182,111,.08);
+  color: #c5cdd3;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.steps {
+  margin-top: 17px;
+  padding: 17px;
+  background: var(--navy);
+  border-radius: 13px;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.step-number {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(200,241,105,.13);
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.step strong {
+  font-size: 12px;
+}
+
+.step p {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 560px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--navy);
+  border-top: 1px solid var(--line);
+  z-index: 99;
+}
+
+.nav-item {
+  flex: 1;
+  text-align: center;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 10px;
+}
+
+.nav-icon {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+
+.nav-item.active {
+  color: var(--gold);
+  font-weight: bold;
+}
+
+.footer-note {
+  margin-top: 25px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+@media(max-width:360px) {
+  .hero h1 {
+    font-size: 29px;
+  }
+
+  .package-price {
+    font-size: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<header class="header">
+  <div class="logo">VIEW<span>ZA</span></div>
+  <a href="viewer-feed.html" class="back">← Discover</a>
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+  <div class="eyebrow">Advertising on Viewza</div>
+
+  <h1>Make your business <span>worth noticing.</span></h1>
+
+  <p>
+    Introduce your products, promote your services and
+    connect with people through meaningful engagement.
+    Start your advertising journey with Viewza.
+  </p>
+
+  <a href="#advertiserForm" class="button">
+    START ADVERTISING ↗
+  </a>
+
+  <div class="hero-note">
+    Advertising packages start from KES 100.
+  </div>
+</section>
+
+<!-- PACKAGES -->
+
+<section class="section" id="packages">
+  <div class="eyebrow">Simple advertising options</div>
+  <h2>Choose your advertising bouquet</h2>
+
+  <p class="section-intro">
+    Start small or choose a longer campaign.
+    Select a budget that works for your business.
+  </p>
+
+  <div class="packages">
+
+    <div class="package featured" data-budget="100" role="button" tabindex="0">
+      <div class="package-name">STARTER</div>
+      <div class="package-price">KES 100</div>
+      <div class="package-duration">3 days</div>
+      <div class="package-desc">A simple introduction to Viewza advertising.</div>
+    </>
+
+    <div class="package" data-budget="200" role="button" tabindex="0">
+      <div class="package-name">BASIC</div>
+      <div class="package-price">KES 200</div>
+      <div class="package-duration">5 days</div>
+      <div class="package-desc">Give your promotion more time to reach viewers.</div>
+    </div>
+
+    <div class="package" data-budget="500" role="button" tabindex="0">
+      <div class="package-name">GROWTH</div>
+      <div class="package-price">KES 500</div>
+      <div class="package-duration">10 days</div>
+      <div class="package-desc">For businesses seeking extended promotion.</div>
+    </div>
+
+    <div class="package" data-budget="1000" role="button" tabindex="0">
+      <div class="package-name">BUSINESS</div>
+      <div class="package-price">KES 1,000</div>
+      <div class="package-duration">15 days</div>
+      <div class="package-desc">More time to introduce your business and offers.</div>
+    </div>
+
+    <div class="package" data-budget="2000" role="button" tabindex="0">
+      <div class="package-name">PREMIUM</div>
+      <div class="package-price">KES 2,000</div>
+      <div class="package-duration">25 days</div>
+      <div class="package-desc">Extended campaign promotion.</div>
+    </div>
+
+    <div class="package" data-budget="3000" role="button" tabindex="0">
+      <div class="package-name">MAXIMUM REACH</div>
+      <div class="package-price">KES 3,000</div>
+      <div class="package-duration">35 days</div>
+      <div class="package-desc">Our longest standard advertising package.</div>
+    </div>
+
+  </div>
+
+  <p class="package-note">
+    Duration begins when an approved campaign goes live.
+    Final campaign format, targeting and viewer reward allocation
+    are agreed with the Viewza team. Advertising duration does
+    not guarantee a specific number of views or clicks.
+  </p>
+</section>
+
+<!-- INSIGHTS PREVIEW -->
+
+<section class="section">
+  <div class="eyebrow">Know how your campaign performs</div>
+  <h2>Your campaign. Your insights.</h2>
+
+  <p class="section-intro">
+    Every advertiser receives a private campaign-insights
+    link after their campaign goes live. See how people
+    interact with your promotion without repeatedly asking
+    for a performance report.
+  </p>
+
+  <div class="insight-card">
+
+    <div class="insight-top">
+      <div class="insight-title">VIEWZA CAMPAIGN INSIGHTS</div>
+      <div class="sample-label">SAMPLE REPORT</div>
+    </div>
+
+    <div class="campaign-name">
+      Example campaign · Business promotion
+    </div>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <div class="metric-label">Eligible impressions</div>
+        <div class="metric-value">2,450</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">Completed tasks</div>
+        <div class="metric-value">186</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">Question responses</div>
+        <div class="metric-value">124</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">Outbound clicks</div>
+        <div class="metric-value">73</div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:22px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <strong style="font-size:13px;color:var(--ivory);">
+      Engagement trend
+    </strong>
+    <span style="font-size:10px;color:var(--muted);">
+      SAMPLE DATA · 7 DAYS
+    </span>
+  </div>
+
+  <svg viewBox="0 0 320 145"
+       width="100%"
+       role="img"
+       aria-label="Illustrative seven-day engagement trend graph">
+
+    <g stroke="rgba(255,255,255,.10)" stroke-width="1">
+      <line x1="30" y1="20" x2="310" y2="20"/>
+      <line x1="30" y1="50" x2="310" y2="50"/>
+      <line x1="30" y1="80" x2="310" y2="80"/>
+      <line x1="30" y1="110" x2="310" y2="110"/>
+    </g>
+
+    <path d="M30 100 L76 85 L122 91 L168 60 L214 69 L260 38 L306 25 L306 110 L30 110 Z"
+          fill="rgba(200,241,105,.12)"/>
+
+    <path d="M30 100 L76 85 L122 91 L168 60 L214 69 L260 38 L306 25"
+          fill="none"
+          stroke="var(--lime)"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <g fill="var(--lime)">
+      <circle cx="30" cy="100" r="3"/>
+      <circle cx="76" cy="85" r="3"/>
+      <circle cx="122" cy="91" r="3"/>
+      <circle cx="168" cy="60" r="3"/>
+      <circle cx="214" cy="69" r="3"/>
+      <circle cx="260" cy="38" r="3"/>
+      <circle cx="306" cy="25" r="3"/>
+    </g>
+
+    <g fill="var(--muted)" font-size="9" text-anchor="middle">
+      <text x="30" y="130">Mon</text>
+      <text x="76" y="130">Tue</text>
+      <text x="122" y="130">Wed</text>
+      <text x="168" y="130">Thu</text>
+      <text x="214" y="130">Fri</text>
+      <text x="260" y="130">Sat</text>
+      <text x="306" y="130">Sun</text>
+    </g>
+  </svg>
+</div>
+
+    <div class="insight-foot">
+      Illustrative figures only. Actual reporting depends on
+      the campaign type and recorded activity.
+    </div>
+
+  </div>
+
+  <div class="notice">
+    <strong>Your private insights link:</strong>
+    Once your campaign is published, Viewza provides a private
+    link to your campaign report. You can open it to monitor
+    eligible impressions, completed tasks, audience responses
+    and outbound clicks where applicable.
+  </div>
+</section>
+
+<!-- BENEFITS -->
+
+<section class="section">
+  <div class="eyebrow">Why advertise with Viewza?</div>
+  <h2>More than just displaying an advert</h2>
+
+  <div class="benefits">
+
+    <div class="benefit">
+      <div class="benefit-icon">◎</div>
+      <div>
+        <h3>Measurable engagement</h3>
+        <p>Understand how viewers interact with your campaign through recorded activities.</p>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="benefit-icon">?</div>
+      <div>
+        <h3>Measure understanding</h3>
+        <p>Campaign questions can help you understand whether viewers understood your offer.</p>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="benefit-icon">◈</div>
+      <div>
+        <h3>Showcase your business</h3>
+        <p>Introduce products, services, promotional offers and business information.</p>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="benefit-icon">⌖</div>
+      <div>
+        <h3>Audience targeting</h3>
+        <p>Request county, town and gender targeting for your campaign, subject to availability.</p>
+      </div>
+    </div>
+
+    <div class="benefit">
+      <div class="benefit-icon">↗</div>
+      <div>
+        <h3>Encourage customer action</h3>
+        <p>Give interested viewers a way to contact your business or visit your chosen destination.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ADVERTISER FORM -->
+
+<section class="section" id="advertiserForm">
+
+  <div class="eyebrow">Let's get your business noticed</div>
+  <h2>Start your advertising enquiry</h2>
+
+  <p class="section-intro">
+    Tell us a little about your business and what you want
+    to promote. Our team will help you plan the campaign.
+    Images and videos can be shared later on WhatsApp.
+  </p>
+
+  <div class="form-card">
+
+    <div class="form-heading">
+      <h2>Advertiser details</h2>
+      <p>Complete the short form below. Required fields are marked with *.</p>
+    </div>
+
+    <form id="advertiserFormData">
+
+      <div class="form-subtitle">YOUR CONTACT</div>
+
+      <div class="form-group">
+        <label for="contactName">Your name *</label>
+        <input id="contactName" name="contactName"
+          type="text" placeholder="Your full name"
+          maxlength="80" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">WhatsApp number *</label>
+        <input id="phone" name="phone" type="tel"
+          placeholder="e.g. 07XXXXXXXX"
+          maxlength="20" required>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-subtitle">YOUR BUSINESS</div>
+
+      <div class="form-group">
+        <label for="businessName">Business or brand name *</label>
+        <input id="businessName" name="businessName"
+          type="text" placeholder="Enter business name"
+          maxlength="100" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Business category *</label>
+        <select id="category" name="category" required>
+          <option value="">Select category</option>
+          <option value="Business">Business</option>
+          <option value="Education">Education</option>
+          <option value="Music">Music</option>
+          <option value="Content">Content</option>
+          <option value="Announcement-Public notice">Announcement / Public notice</option>
+        </select>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-subtitle">YOUR ADVERT</div>
+
+      <div class="form-group">
+        <label for="mediaType">What would you like to use? *</label>
+        <select id="mediaType" name="mediaType" required>
+          <option value="">Choose media format</option>
+          <option value="Image">Image</option>
+          <option value="Video">Video</option>
+          <option value="Both image and video">Both image and video</option>
+          <option value="Not sure">Not sure — advise me</option>
+        </select>
+        <div class="form-help">
+          You can send your images, videos or links to our team on WhatsApp later.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">What do you want to promote? *</label>
+        <textarea id="description" name="description"
+          placeholder="Briefly describe your product, service, event or content..."
+          maxlength="600" required></textarea>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-subtitle">YOUR TARGET AUDIENCE</div>
+
+      <div class="form-group">
+        <label for="targetCounty">
+          Target county <span class="optional">(Optional)</span>
+        </label>
+        <input id="targetCounty" name="targetCounty"
+          type="text" placeholder="e.g. Kilifi"
+          maxlength="60">
+      </div>
+
+      <div class="form-group">
+        <label for="targetTown">
+          Target town or area <span class="optional">(Optional)</span>
+        </label>
+        <input id="targetTown" name="targetTown"
+          type="text" placeholder="e.g. Vipingo"
+          maxlength="80">
+      </div>
+
+      <div class="form-group">
+        <label for="targetGender">
+          Preferred gender <span class="optional">(Optional)</span>
+        </label>
+        <select id="targetGender" name="targetGender">
+          <option value="Everyone">Everyone</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+
+      <div class="form-help">
+        Leave the location fields blank if you want to reach
+        audiences across available locations. Targeting requests
+        are subject to Viewza's available audience and campaign settings.
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-subtitle">YOUR BUDGET</div>
+
+      <div class="form-group">
+        <label for="budget">Preferred advertising package *</label>
+        <select id="budget" name="budget" required>
+          <option value="">Choose your budget</option>
+          <option value="100">KES 100 — 3 days</option>
+          <option value="200">KES 200 — 5 days</option>
+          <option value="500">KES 500 — 10 days</option>
+          <option value="1000">KES 1,000 — 15 days</option>
+          <option value="2000">KES 2,000 — 25 days</option>
+          <option value="3000">KES 3,000 — 35 days</option>
+          <option value="Custom">Custom budget</option>
+        </select>
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" id="consent" required>
+        <span>
+          I agree that Viewza may contact me about this advertising
+          enquiry using the contact details I have provided.
+        </span>
+      </label>
+
+      <div aria-hidden="true"
+     style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
+  <label for="website">Leave this field empty</label>
+  <input
+    type="text"
+    id="website"
+    name="website"
+    tabindex="-1"
+    autocomplete="off">
+      </div>
+
+      <div class="cf-turnstile"
+     data-sitekey="YOUR_TURNSTILE_SITE_KEY">
+</div>
+
+      <button class="button full" type="submit" id="submitEnquiry">
+        SUBMIT ADVERTISING ENQUIRY →
+      </button>
+
+      <div class="form-help" style="text-align:center;margin-top:12px">
+        Submitting an enquiry does not automatically publish
+        a campaign or require immediate payment.
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+
+<section class="section">
+  <div class="eyebrow">What happens next?</div>
+  <h2>From enquiry to campaign</h2>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-number">1</div>
+      <div>
+        <strong>Submit your enquiry</strong>
+        <p>Tell us about your business, preferred advert and budget.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">2</div>
+      <div>
+        <strong>Continue on WhatsApp</strong>
+        <p>Share your promotional images, videos and additional details with our team.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">3</div>
+      <div>
+        <strong>Plan and approve your campaign</strong>
+        <p>We agree on the format, audience, duration and reward allocation before publication.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">4</div>
+      <div>
+        <strong>Go live and receive insights</strong>
+        <p>Your approved campaign goes live and you receive your private campaign-insights link.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    <strong>Campaign approval:</strong>
+    All campaigns are reviewed and published by the Viewza team.
+    Campaign budgets, targeting and viewer reward allocations
+    are agreed before publication.
+  </div>
+</section>
+
+<div class="footer-note">
+  VIEWZA · Discover. Engage. Grow.<br>
+  Advertising enquiries are subject to review and approval.
+</div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav">
+
+  <a href="viewer-feed.html" class="nav-item">
+    <span class="nav-icon">⌖</span>
+    Discover
+  </a>
+
+  <a href="wallet.html" class="nav-item">
+    <span class="nav-icon">▣</span>
+    Wallet
+  </a>
+
+  <a href="profile.html" class="nav-item">
+    <span class="nav-icon">♙</span>
+    Profile
+  </a>
+
+  <a href="advertise.html" class="nav-item active">
+    <span class="nav-icon">📢</span>
+    Advertise
+  </a>
+
+</nav>
+
+<script>
+// CLICK PACKAGE TO SELECT BUDGET
+document.querySelectorAll(".package[data-budget]")
+  .forEach(function(packageCard) {
+
+    function selectPackage() {
+      const budget = packageCard.dataset.budget;
+
+      document.getElementById("budget").value = budget;
+
+      document.getElementById("advertiserForm")
+        .scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+    }
+
+    packageCard.addEventListener("click", selectPackage);
+
+    packageCard.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectPackage();
+      }
+    });
+
+  });
+  
+document.getElementById("advertiserFormData")
+  .addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const submitButton = document.getElementById("submitEnquiry");
+
+    const originalText = submitButton.textContent;
+
+    const payload = {
+      contactName: form.contactName.value.trim(),
+      phone: form.phone.value.trim(),
+      businessName: form.businessName.value.trim(),
+      category: form.category.value,
+      mediaType: form.mediaType.value,
+      description: form.description.value.trim(),
+      targetCounty: form.targetCounty.value.trim(),
+      targetTown: form.targetTown.value.trim(),
+      targetGender: form.targetGender.value,
+      budget: form.budget.value,
+      website: form.website.value.trim(),
+turnstileToken:
+  document.querySelector('[name="cf-turnstile-response"]')?.value || "",
+consent: document.getElementById("consent").checked
+    };
+
+    submitButton.disabled = true;
+    submitButton.textContent = "SUBMITTING...";
+
+    try {
+      const result = await fetch(
+        "https://viewza-reward-engine.levisbonventure.workers.dev/advertiser/lead",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+
+      const data = await result.json();
+
+      if (!result.ok || !data.success) {
+        throw new Error(
+          data.message || "Unable to submit your enquiry."
+        );
+      }
+
+      alert(
+        "Thank you! Your advertising enquiry has been received. " +
+        "The Viewza team will contact you."
+      );
+
+      form.reset();
+
+    } catch (error) {
+      alert(
+        error.message ||
+        "Submission failed. Please try again."
+      );
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = originalText;
+    }
+  });
+</script>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+</body>
+</html>
