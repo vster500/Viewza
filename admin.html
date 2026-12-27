@@ -493,6 +493,10 @@ td{color:#e0e6ef}
     <span class="nav-icon">▣</span> Advertisers
   </button>
 
+  <button class="nav-btn" data-page="enquiries" onclick="showPage('enquiries',this)">
+  <span class="nav-icon">✉</span> Advertiser Enquiries
+  </button>
+
   <button class="nav-btn" data-page="insights" onclick="showPage('insights',this)">
     <span class="nav-icon">◉</span> Insights
   </button>
@@ -562,6 +566,39 @@ td{color:#e0e6ef}
     <p>Monitor Viewza activity, campaigns, members and rewards.</p>
   </div>
   <div class="grid" id="overviewStats"></div>
+  <div class="card" style="margin-bottom:20px">
+
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  ">
+    <div>
+      <h3 class="section-title" style="margin-bottom:5px">
+        Advertiser Enquiries
+      </h3>
+      <p class="muted" style="margin:0">
+        Track incoming business advertising requests.
+      </p>
+    </div>
+
+    <button class="btn btn-gold"
+      onclick="showPage('enquiries', document.querySelector('.nav-btn[data-page=enquiries]'))">
+      View All Enquiries →
+    </button>
+  </div>
+
+  <div class="grid" id="overviewEnquiryStats">
+    <div id="overviewRecentEnquiries" style="margin-top:18px">
+  <div class="empty-state">Loading recent enquiries...</div>
+    </div>
+    <div class="empty-state">Loading enquiry statistics...</div>
+  </div>
+
+  </div>
   <div class="card">
     <h3 class="section-title">Recent Platform Activity</h3>
     <div id="overviewActivity" class="empty-state">
@@ -584,6 +621,15 @@ td{color:#e0e6ef}
     <p>Review business submissions and manage advertiser accounts.</p>
   </div>
   <div id="advertiserContent"></div>
+</section>
+
+<section class="page" id="page-enquiries">
+  <div class="page-heading">
+    <h1>Advertiser Enquiries</h1>
+    <p>Review advertising requests, contact businesses and prepare campaign drafts.</p>
+  </div>
+
+  <div id="enquiriesContent"></div>
 </section>
 
 <section class="page" id="page-insights">
@@ -823,6 +869,40 @@ function money(value){
   });
 }
 
+  const INSIGHTS_WORKER_URL =
+  "https://viewza-reward-engine.levisbonventure.workers.dev";
+
+async function callInsightsWorker(endpoint, advertiserId){
+
+  if(!currentAdmin || currentAdmin.uid !== ADMIN_UID){
+    throw new Error("Administrator authorization required.");
+  }
+
+  const idToken = await currentAdmin.getIdToken();
+
+  const result = await fetch(
+    INSIGHTS_WORKER_URL + endpoint,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({ advertiserId })
+    }
+  );
+
+  const data = await result.json();
+
+  if(!result.ok || !data.success){
+    throw new Error(
+      data.message || "Insights request failed."
+    );
+  }
+
+  return data;
+             }
+
 function showPage(page,button){
   document.querySelectorAll(".page").forEach(el=>{
     el.classList.remove("active");
@@ -849,6 +929,7 @@ function showPage(page,button){
     overview:"Overview",
     campaigns:"Campaigns",
     advertisers:"Advertisers",
+    enquiries:"Advertiser Enquiries",
     insights:"Insights",
     pots:"Reward Pots",
     members:"Members",
@@ -916,7 +997,107 @@ function renderOverview(stats){
     "Dashboard connected. Activity records will appear here when loaded.";
 }
 
+function renderOverviewEnquiryStats(records){
 
+  const container = $("overviewEnquiryStats");
+
+  if(!container) return;
+
+  const total = records.length;
+
+  const newCount = records.filter(lead =>
+    String(lead.status || "new").toLowerCase() === "new"
+  ).length;
+
+  const contacted = records.filter(lead =>
+    String(lead.status || "").toLowerCase() === "contacted"
+  ).length;
+
+  const stats = [
+    {
+      label: "Total Enquiries",
+      value: total,
+      color: "#e6bd68"
+    },
+    {
+      label: "New Enquiries",
+      value: newCount,
+      color: "#c8f169"
+    },
+    {
+      label: "Contacted",
+      value: contacted,
+      color: "#75d6a0"
+    }
+  ];
+
+  container.innerHTML = stats.map(stat => `
+    <div class="stat-card">
+      <div class="stat-label">${stat.label}</div>
+      <div class="stat-value" style="color:${stat.color}">
+        ${stat.value}
+      </div>
+    </div>
+  `).join("");
+  }
+
+function renderOverviewRecentEnquiries(records){
+
+  const container = $("overviewRecentEnquiries");
+
+  if(!container) return;
+
+  if(!records.length){
+    container.innerHTML = `
+      <div class="empty-state">
+        No advertiser enquiries have been received yet.
+      </div>
+    `;
+    return;
+  }
+
+  const latest = records.slice(0, 3);
+
+  container.innerHTML = `
+    <h3 class="section-title">Latest Enquiries</h3>
+
+    ${latest.map(lead => {
+
+      const date = lead.createdAt
+        ? new Date(lead.createdAt).toLocaleDateString("en-KE")
+        : "—";
+
+      return `
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:12px;
+          padding:13px 0;
+          border-bottom:1px solid rgba(255,255,255,.08);
+          flex-wrap:wrap;
+        ">
+          <div>
+            <strong>${escapeHTML(lead.businessName || "Unnamed business")}</strong>
+            <div class="muted" style="font-size:12px;margin-top:5px">
+              ${escapeHTML(lead.category || "—")}
+              · KES ${escapeHTML(String(lead.budget || "—"))}
+              · ${escapeHTML(date)}
+            </div>
+          </div>
+
+          ${statusBadge(lead.status || "new")}
+        </div>
+      `;
+    }).join("")}
+
+    <button class="btn btn-gold"
+      style="margin-top:15px"
+      onclick="showPage('enquiries')">
+      Manage All Enquiries →
+    </button>
+  `;
+  }
 
 async function migrateCampaignAnswers() {
   if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
@@ -999,7 +1180,70 @@ async function migrateCampaignAnswers() {
 
 window.migrateCampaignAnswers = migrateCampaignAnswers;
 
+async function loadAdvertiserEnquiries(){
 
+  if(!currentAdmin || !adminReady){
+    return [];
+  }
+
+  const idToken = await currentAdmin.getIdToken();
+
+  const result = await fetch(
+    "https://viewza-reward-engine.levisbonventure.workers.dev/admin/advertiser-leads",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${idToken}`
+      }
+    }
+  );
+
+  const data = await result.json();
+
+  if(!result.ok || !data.success){
+    throw new Error(
+      data.message || "Unable to load advertiser enquiries."
+    );
+  }
+
+  return Array.isArray(data.leads) ? data.leads : [];
+  }
+
+async function updateAdvertiserLead(leadId, status){
+
+  if(!currentAdmin || !adminReady){
+    throw new Error("Administrator session required.");
+  }
+
+  const idToken = await currentAdmin.getIdToken();
+
+  const result = await fetch(
+    "https://viewza-reward-engine.levisbonventure.workers.dev/admin/advertiser-lead/update",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${idToken}`
+      },
+      body: JSON.stringify({
+        leadId,
+        status
+      })
+    }
+  );
+
+  const data = await result.json();
+
+  if(!result.ok || !data.success){
+    throw new Error(
+      data.message || "Unable to update enquiry."
+    );
+  }
+
+  return data;
+}
+  
 async function initializeAdminDashboard(){
 
   if(!currentAdmin || !adminReady) return;
@@ -1140,8 +1384,37 @@ const [
 
   renderReferrals(referralRecords);
 
+  // Load advertiser enquiries independently
+try {
+  const advertiserLeads = await loadAdvertiserEnquiries();
+
+  window.viewzaAdminData = window.viewzaAdminData || {};
+  window.viewzaAdminData.advertiserLeads = advertiserLeads;
+
+  renderOverviewEnquiryStats(advertiserLeads);
+
+  renderOverviewRecentEnquiries(advertiserLeads);
+
+  renderAdvertiserEnquiries(advertiserLeads);
+
+} catch(error) {
+  console.error("Advertiser enquiries loading failed:", error);
+
+  const container = document.getElementById("enquiriesContent");
+
+  if(container){
+    container.innerHTML = `
+      <p class="muted">
+        Unable to load advertiser enquiries. Please refresh the dashboard.
+      </p>
+    `;
+  }
+  }
+
   // Keep all records available for dashboard sections
   window.viewzaAdminData = {
+    advertiserLeads:
+      window.viewzaAdminData?.advertiserLeads || [],
     members,
     campaigns,
     advertisers,
@@ -1217,6 +1490,16 @@ function statusBadge(status){
 
 function renderCampaigns(records) {
   window.campaignRecords = records;
+  window.editCampaign = (id) => {
+  const campaign = records.find(item => item.id === id);
+
+  if (!campaign) {
+    alert("Campaign record not found.");
+    return;
+  }
+
+  openCampaignForm(campaign);
+};
   
   function campaignAction(c) {
     return `
@@ -1225,6 +1508,10 @@ function renderCampaigns(records) {
           onclick="window.viewCampaignDetails('${c.id}')">
           View
         </button>
+        <button class="btn btn-lime"
+  onclick="window.editCampaign('${c.id}')">
+  Edit
+</button>
         ${
           c.status === "Draft" || c.status === "Paused"
             ? `<button class="btn btn-lime"
@@ -1497,9 +1784,17 @@ console.log("Matched campaign:", campaign);
 
 window.viewCampaignDetails = viewCampaignDetails;
 
-function openCampaignForm() {
+let campaignBeingEdited = null;
+let closeCampaignForm = () => {};
+  
+async function openCampaignForm(campaign = null, enquiry = null) {
   const existing = document.getElementById("campaignModal");
-  if (existing) existing.remove();
+
+  if (existing) {
+    existing.remove();
+  }
+
+  campaignBeingEdited = campaign;
 
   const modal = document.createElement("div");
   modal.id = "campaignModal";
@@ -1525,7 +1820,13 @@ function openCampaignForm() {
     ">
 
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2 style="color:#d6b66f;margin:0">Create Campaign</h2>
+        <h2 style="color:#d6b66f;margin:0">
+  ${campaign
+  ? "Edit Campaign"
+  : enquiry
+  ? "Prepare Campaign Draft"
+  : "Create Campaign"}
+</h2>
         <button type="button" id="closeCampaignModal"
           class="btn btn-dark">✕</button>
       </div>
@@ -1559,6 +1860,7 @@ function openCampaignForm() {
           <option>Music</option>
           <option>Health</option>
           <option>Public Notice</option>
+          <option>Announcement-Public notice</option>
           <option>Content</option>
           <option>Services &amp; Professionals</option>
         </select>
@@ -1816,10 +2118,70 @@ function openCampaignForm() {
         '<option value="">Could not load advertisers</option>';
     }
   }
+  await loadCampaignAdvertisers();
 
-  loadCampaignAdvertisers();
+  // REQUIRE DRAFT FIRST FOR ENQUIRY-BASED CAMPAIGNS
+if (enquiry) {
+  const publishButton =
+    document.getElementById("publishCampaign");
 
-  const close = () => modal.remove();
+  publishButton.disabled = true;
+  publishButton.textContent = "Publish After Draft Review";
+  publishButton.title =
+    "Save the draft first, then review it before publishing.";
+  }
+
+  // PREFILL CAMPAIGN FROM ADVERTISER ENQUIRY
+if (enquiry) {
+
+  document.getElementById("cTitle").value =
+    enquiry.businessName || "";
+
+  document.getElementById("cDescription").value =
+    enquiry.description || "";
+
+  document.getElementById("cCategory").value =
+  enquiry.category || "";
+
+  document.getElementById("cGender").value =
+    enquiry.gender === "Everyone"
+      ? "All"
+      : enquiry.gender || "All";
+  }
+
+  // PREFILL ENQUIRY TARGET LOCATION
+if (enquiry) {
+
+  const county = (enquiry.county || "").trim();
+  const town = (enquiry.townArea || "").trim();
+
+  const locationMode = document.getElementById("cLocationMode");
+
+  if (county && town) {
+    locationMode.value = "areas";
+    document.getElementById("cAreas").value =
+      `${county}:${town}`;
+  } else if (county) {
+    locationMode.value = "counties";
+
+    const countiesSelect = document.getElementById("cCounties");
+
+    Array.from(countiesSelect.options).forEach(option => {
+      option.selected = option.value === county;
+    });
+  } else {
+    locationMode.value = "country";
+  }
+
+  locationMode.dispatchEvent(new Event("change"));
+}
+
+  const close = () => {
+  modal.remove();
+  campaignBeingEdited = null;
+};
+
+closeCampaignForm = close;
 
   document.getElementById("closeCampaignModal").onclick = close;
   document.getElementById("cancelCampaign").onclick = close;
@@ -1834,6 +2196,9 @@ function openCampaignForm() {
       locationMode.value === "areas" ? "block" : "none";
   });
 
+  if (enquiry) {
+  locationMode.dispatchEvent(new Event("change"));
+  }
   const format = document.getElementById("cFormat");
   const formatFields = document.getElementById("campaignFormatFields");
 
@@ -1846,37 +2211,36 @@ if (selected === "Showcase") {
     <h3>Showcase Gallery</h3>
 
     <p style="color:#aab5bf;font-size:13px">
-      Add at least five image URLs for this Showcase.
-    </p>
+  Add at least one image URL. Additional images are optional.
+</p>
 
     <label>Image 1 URL *</label>
-    <input class="input" id="cImage1" type="url"
-      placeholder="https://example.com/image1.jpg">
+<input class="input" id="cImage1" type="url" required
+  placeholder="https://example.com/image1.jpg">
+    
+    <br><br>
+
+    <label>Image 2 URL </label>
+    <input class="input" id="cImage2" type="url"
+  placeholder="https://example.com/image2.jpg">
 
     <br><br>
 
-    <label>Image 2 URL *</label>
-    <input class="input" id="cImage2" type="url" required
-      placeholder="https://example.com/image2.jpg">
+    <label>Image 3 URL </label>
+    <input class="input" id="cImage3" type="url"
+  placeholder="https://example.com/image3.jpg">
 
     <br><br>
 
-    <label>Image 3 URL *</label>
-    <input class="input" id="cImage3" type="url" required
-      placeholder="https://example.com/image3.jpg">
+    <label>Image 4 URL </label>
+    <input class="input" id="cImage4" type="url"
+  placeholder="https://example.com/image4.jpg">
 
     <br><br>
 
-    <label>Image 4 URL *</label>
-    <input class="input" id="cImage4" type="url" required
-      placeholder="https://example.com/image4.jpg">
-
-    <br><br>
-
-    <label>Image 5 URL *</label>
-    <input class="input" id="cImage5" type="url" required
-      placeholder="https://example.com/image5.jpg">
-
+    <label>Image 5 URL </label>
+   <input class="input" id="cImage5" type="url"
+  placeholder="https://example.com/image5.jpg">
     <br><br>
 
     <label>Product / Service Price</label>
@@ -1885,9 +2249,40 @@ if (selected === "Showcase") {
 
     <br><br>
 
-    <label>WhatsApp / Order Link</label>
-    <input class="input" id="cOrderUrl"
-      type="url" placeholder="https://wa.me/...">
+    <br><br>
+
+<h3>Optional Action Button</h3>
+
+<label>Button Text</label>
+<select class="input" id="cActionLabel">
+  <option value="">No action button</option>
+  <option value="Order Now">Order Now</option>
+  <option value="Learn More">Learn More</option>
+  <option value="Book Now">Book Now</option>
+</select>
+
+<br><br>
+
+<label>Button Destination</label>
+<select class="input" id="cActionType">
+  <option value="">No destination</option>
+  <option value="website">Website</option>
+  <option value="whatsapp">WhatsApp</option>
+</select>
+
+<br><br>
+
+<label>Website / Booking URL (Optional)</label>
+<input class="input" id="cActionUrl"
+  type="url"
+  placeholder="https://example.com">
+
+<br><br>
+
+<label>Advertiser WhatsApp Number (Optional)</label>
+<input class="input" id="cActionWhatsApp"
+  type="tel"
+  placeholder="Example: 254712345678">
   `;
 }
 
@@ -1975,15 +2370,167 @@ else if (selected === "Video Spotlight") {
 
   format.addEventListener("change", renderFormatFields);
 
+  // PREFILL CAMPAIGN FORMAT FROM ENQUIRY
+if (enquiry) {
+
+  if (enquiry.mediaFormat === "Image") {
+    format.value = "Showcase";
+  } else if (enquiry.mediaFormat === "Video") {
+    format.value = "Video Spotlight";
+  } else {
+    format.value = "";
+  }
+
+  renderFormatFields();
+  }
+
+  // RESTORE EXISTING CAMPAIGN DETAILS
+if (campaign) {
+  const setValue = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.value = value ?? "";
+  };
+
+  const toDateTimeLocal = value => {
+    const date = value?.toDate
+      ? value.toDate()
+      : value instanceof Date
+      ? value
+      : new Date(value);
+
+    if (isNaN(date.getTime())) return "";
+
+    const localDate = new Date(
+      date.getTime() - date.getTimezoneOffset() * 60000
+    );
+
+    return localDate.toISOString().slice(0, 16);
+  };
+
+  setValue("cTitle", campaign.title || campaign.name);
+  setValue("cDescription", campaign.description);
+  setValue("cCategory", campaign.category);
+  setValue("cAdvertiser", campaign.advertiserId);
+  setValue("cFormat", campaign.format);
+
+  setValue("cLocationMode", campaign.locationMode);
+  setValue("cCustomLocation", campaign.locationLabel);
+  setValue("cGender", campaign.gender);
+
+  setValue("cRewardType", campaign.rewardType);
+  setValue("cRewardAmount", campaign.rewardAmount);
+  setValue("cBudget", campaign.budget);
+  setValue("cDailyLimit", campaign.dailyLimit);
+  setValue("cCompletionCap", campaign.completionCap);
+
+  setValue("cStartDate", toDateTimeLocal(campaign.startDate));
+  setValue("cEndDate", toDateTimeLocal(campaign.endDate));
+
+  locationMode.dispatchEvent(new Event("change"));
+
+  const countiesSelect = document.getElementById("cCounties");
+
+  if (countiesSelect) {
+    Array.from(countiesSelect.options).forEach(option => {
+      option.selected = (campaign.counties || [])
+        .includes(option.value);
+    });
+  }
+
+  setValue(
+    "cAreas",
+    (campaign.areas || [])
+      .map(area => `${area.county}:${area.name}`)
+      .join(", ")
+  );
+
+  renderFormatFields();
+
+  // RESTORE CAMPAIGN CONTENT
+if (campaign) {
+  if (campaign.format === "Showcase") {
+    (campaign.imageUrls || [campaign.imageUrl])
+      .filter(Boolean)
+      .slice(0, 5)
+      .forEach((url, index) => {
+        const element = document.getElementById(`cImage${index + 1}`);
+        if (element) element.value = url;
+      });
+
+    const actionLabel = document.getElementById("cActionLabel");
+const actionType = document.getElementById("cActionType");
+const actionUrl = document.getElementById("cActionUrl");
+const actionWhatsApp = document.getElementById("cActionWhatsApp");
+
+if (actionLabel) actionLabel.value = campaign.actionLabel || "";
+if (actionType) actionType.value = campaign.actionType || "";
+if (actionUrl) actionUrl.value = campaign.actionUrl || "";
+if (actionWhatsApp) {
+  actionWhatsApp.value = campaign.actionWhatsApp || "";
+}
+
+    const price = document.getElementById("cPrice");
+    if (price) price.value = campaign.price || "";
+  } else {
+    const externalUrl = document.getElementById("cExternalUrl");
+    const imageUrl = document.getElementById("cImageUrl");
+
+    if (externalUrl) externalUrl.value = campaign.externalUrl || "";
+    if (imageUrl) imageUrl.value = campaign.imageUrl || "";
+  }
+
+  const question = document.getElementById("cQuestion");
+  if (question) question.value = campaign.question || "";
+
+  ["A", "B", "C", "D"].forEach(letter => {
+    const element = document.getElementById(`cAnswer${letter}`);
+
+    if (element) {
+      element.value = campaign.answers?.[letter] || "";
+    }
+  });
+}
+
+  // RESTORE PRIVATE CORRECT ANSWER
+if (campaign) {
+  try {
+    const answerRef = doc(
+      db,
+      "campaignAnswers",
+      campaign.id
+    );
+
+    const answerSnap = await getDoc(answerRef);
+
+    if (answerSnap.exists()) {
+      const correctAnswer = document.getElementById("cCorrectAnswer");
+
+      if (correctAnswer) {
+        correctAnswer.value =
+          answerSnap.data().correctAnswer || "";
+      }
+    }
+  } catch (error) {
+    console.error("Could not restore correct answer:", error);
+    alert("Could not load the campaign's correct answer.");
+  }
+  }
+  
+  }
   const getValue = id =>
     document.getElementById(id)?.value.trim() || "";
 
   async function saveCampaign(status) {
+    if (enquiry && status !== "Draft") {
+  alert("Enquiry-based campaigns must be saved as drafts first.");
+  return;
+  }
     if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
       alert("Administrator authorization required.");
       return;
     }
-
+    
+    const campaign = campaignBeingEdited;
     const title = getValue("cTitle");
     const description = getValue("cDescription");
     const category = getValue("cCategory");
@@ -2014,6 +2561,48 @@ else if (selected === "Video Spotlight") {
       return;
     }
 
+  // VALIDATE OPTIONAL SHOWCASE ACTION BUTTON
+const actionLabel = getValue("cActionLabel");
+const actionType = getValue("cActionType");
+const actionUrl = getValue("cActionUrl");
+const actionWhatsApp = getValue("cActionWhatsApp").replace(/[^\d]/g, "");
+
+if (campaignFormat === "Showcase") {
+  const hasAnyActionSetting =
+    actionLabel || actionType || actionUrl || actionWhatsApp;
+
+  if (hasAnyActionSetting) {
+    if (!actionLabel || !actionType) {
+      alert("Choose both a button text and destination type.");
+      return;
+    }
+
+    if (actionType === "website") {
+  try {
+    const websiteUrl = new URL(actionUrl);
+
+    if (
+      websiteUrl.protocol !== "https:" ||
+      !websiteUrl.hostname
+    ) {
+      throw new Error("Invalid URL");
+    }
+  } catch {
+    alert("Enter a valid HTTPS website or booking URL.");
+    return;
+  }
+  }
+
+    if (
+  actionType === "whatsapp" &&
+  (actionWhatsApp.length < 10 || actionWhatsApp.length > 15)
+) {
+  alert("Enter a valid WhatsApp number with country code.");
+  return;
+  }
+  }
+}
+
     const imageUrls = campaignFormat === "Showcase"
   ? [1, 2, 3, 4, 5]
       .map(i => getValue("cImage" + i))
@@ -2041,6 +2630,16 @@ const externalUrl = getValue("cExternalUrl");
 
     const rewardType = getValue("cRewardType");
 
+  // Protect reward history from reward-type changes
+if (
+  campaign &&
+  rewardType !== campaign.rewardType &&
+  Number(campaign.spent || 0) > 0
+) {
+  alert("Reward type cannot be changed after campaign rewards have been issued.");
+  return;
+}
+
 if (rewardType === "points") {
   document.getElementById("cRewardAmount").value = "0.1";
 }
@@ -2049,7 +2648,23 @@ const rewardAmount = rewardType === "points"
   ? 0.1
   : Number(getValue("cRewardAmount"));
     const budget = Number(getValue("cBudget"));
+    
+    // Prevent reducing lifetime budget below existing spending
+if (campaign && budget < Number(campaign.spent || 0)) {
+  alert(
+    `Lifetime budget cannot be less than the amount already spent (KES ${campaign.spent || 0}).`
+  );
+  return;
+  }
     const dailyLimit = Number(getValue("cDailyLimit"));
+
+    // Prevent reducing daily allocation below today's spending
+if (campaign && dailyLimit < Number(campaign.dailySpent || 0)) {
+  alert(
+    `Daily allocation cannot be less than today's spending (KES ${campaign.dailySpent || 0}).`
+  );
+  return;
+}
     const completionCap = Number(getValue("cCompletionCap"));
 
     if (
@@ -2117,11 +2732,25 @@ const rewardAmount = rewardType === "points"
 };
 
     if (question) {
-      if (Object.values(answers).some(answer => !answer) || !correctAnswer) {
-        alert("Complete all four answers and select the correct answer.");
-        return;
-      }
-    }
+  if (
+    Object.values(answers).some(answer => !answer.trim()) ||
+    !["A", "B", "C", "D"].includes(correctAnswer)
+  ) {
+    alert("Complete all four answers and select the correct answer.");
+    return;
+  }
+}
+
+// Protect existing question reward history
+if (
+  campaign &&
+  campaign.question &&
+  !question &&
+  Number(campaign.spent || 0) > 0
+) {
+  alert("You cannot remove the question after campaign rewards have been issued.");
+  return;
+  }
 
     const advertiserId = getValue("cAdvertiser");
 
@@ -2141,7 +2770,10 @@ if (!advertiserId) {
       imageUrls,
       externalUrl,
       price: getValue("cPrice"),
-      orderUrl: getValue("cOrderUrl"),
+      actionLabel,
+      actionType,
+      actionUrl,
+      actionWhatsApp,
 
       question,
        answers,
@@ -2163,69 +2795,108 @@ rewardAmount,
 
 // Lifetime campaign budget
 budget,
-spent: 0,
+spent: campaign ? (campaign.spent || 0) : 0,
 
 // Daily reward allocation
 dailyLimit,
-dailySpent: 0,
-dailyPeriodStartedAt: null,
-nextRefillAt: null,
+dailySpent: campaign ? (campaign.dailySpent || 0) : 0,
+dailyPeriodStartedAt: campaign
+  ? (campaign.dailyPeriodStartedAt || null)
+  : null,
+nextRefillAt: campaign
+  ? (campaign.nextRefillAt || null)
+  : null,
 
 // Lifetime completion limit
 completionCap,
 
-      startDate,
-      endDate,
-      status,
+startDate,
+endDate,
+status: campaign ? campaign.status : status,
 
-      advertiserId,
-      createdBy: currentAdmin.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    };
+advertiserId,
+   sourceEnquiryId: enquiry
+  ? enquiry.id
+  : campaign?.sourceEnquiryId || "",
 
-    const buttons = [
-      document.getElementById("saveCampaignDraft"),
-      document.getElementById("publishCampaign")
-    ];
+sourceEnquiryWhatsApp: enquiry
+  ? enquiry.whatsapp
+  : campaign?.sourceEnquiryWhatsApp || "",   
+createdBy: campaign
+  ? (campaign.createdBy || currentAdmin.uid)
+  : currentAdmin.uid,
+createdAt: campaign
+  ? campaign.createdAt
+  : serverTimestamp(),
+updatedAt: serverTimestamp()
+};
+
+const buttons = [
+  document.getElementById("saveCampaignDraft"),
+  document.getElementById("publishCampaign")
+];
 
     buttons.forEach(button => button.disabled = true);
 
     try {
-      const campaignRef = doc(
-  collection(db, adminCollections.campaigns)
-);
+      const campaignRef = campaign
+  ? doc(db, adminCollections.campaigns, campaign.id)
+  : doc(collection(db, adminCollections.campaigns));
 
 const batch = writeBatch(db);
 
-// Save the public campaign
-batch.set(campaignRef, campaignData);
+// Update existing campaign or create a new one
+if (campaign) {
+  const updateData = { ...campaignData };
 
-// Save the correct answer privately
+  // Never overwrite live reward-allocation state during edits
+  delete updateData.spent;
+  delete updateData.dailySpent;
+  delete updateData.dailyPeriodStartedAt;
+  delete updateData.nextRefillAt;
+
+  // Preserve original campaign metadata
+  delete updateData.createdAt;
+  delete updateData.createdBy;
+
+  batch.update(campaignRef, updateData);
+} else {
+  batch.set(campaignRef, campaignData);
+}
+
+// Save the private correct answer
+const answerRef = doc(
+  db,
+  "campaignAnswers",
+  campaignRef.id
+);
+
 if (question && correctAnswer) {
-  const answerRef = doc(
-    db,
-    "campaignAnswers",
-    campaignRef.id
-  );
-
   batch.set(answerRef, {
     campaignId: campaignRef.id,
     correctAnswer,
     createdBy: currentAdmin.uid,
-    createdAt: serverTimestamp()
-  });
+    updatedAt: serverTimestamp(),
+    ...(!campaign ? { createdAt: serverTimestamp() } : {})
+  }, { merge: true });
+
+} else if (campaign && question === "") {
+  batch.delete(answerRef);
 }
 
 // Save both records together
 await batch.commit();
-      alert(
-        status === "Active"
-          ? "Campaign published successfully."
-          : "Campaign draft saved successfully."
-      );
+      const savedStatus = campaign ? campaign.status : status;
 
-      close();
+alert(
+  savedStatus === "Active"
+    ? "Campaign saved successfully."
+    : savedStatus === "Paused"
+    ? "Campaign changes saved. Campaign remains paused."
+    : "Campaign draft saved successfully."
+);
+
+      closeCampaignForm();
       await initializeAdminDashboard();
 
     } catch (error) {
@@ -2236,11 +2907,10 @@ await batch.commit();
     }
   }
 
+
   document.getElementById("campaignCreateForm")
   .addEventListener("submit", event => {
     event.preventDefault();
-
-    alert("Publish button reached the campaign save function.");
 
     saveCampaign("Active");
   });
@@ -2249,11 +2919,13 @@ await batch.commit();
     saveCampaign("Draft");
   };
 }
+  
 
   
 
 
 function renderAdvertisers(records){
+
   const rows = records.map(a => {
     const name = a.businessName || a.name || a.companyName || "Unnamed business";
 
@@ -2262,6 +2934,31 @@ function renderAdvertisers(records){
           data-approve-advertiser="${escapeHTML(a.id)}">
           Approve
         </button>`
+      : "";
+
+    const insightButtons = a.status === "Approved"
+      ? `
+        <button class="btn btn-gold"
+          data-create-insight="${escapeHTML(a.id)}">
+          Generate / Get link
+        </button>
+
+        <button class="btn btn-dark"
+          data-renew-insight="${escapeHTML(a.id)}">
+          Renew link
+        </button>
+
+        <button class="btn btn-dark"
+  data-revoke-insight="${escapeHTML(a.id)}">
+  Revoke link
+</button>
+
+        <button class="btn btn-dark"
+          data-copy-insight="${escapeHTML(a.id)}"
+          disabled>
+          Copy link
+        </button>
+      `
       : "";
 
     return [
@@ -2283,7 +2980,8 @@ function renderAdvertisers(records){
         target="_blank"
         style="text-decoration:none;display:inline-block">
         View profile
-      </a>`
+      </a>
+      ${insightButtons}`
     ];
   });
 
@@ -2305,6 +3003,8 @@ function renderAdvertisers(records){
       )}
     </div>
   `;
+
+  const insightLinks = {};
 
   $("addAdvertiserBtn").addEventListener("click", () => {
     openAdvertiserForm();
@@ -2337,9 +3037,400 @@ function renderAdvertisers(records){
       }
     });
   });
-}
 
+  document.querySelectorAll("[data-create-insight]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.createInsight;
 
+      try {
+        button.disabled = true;
+        button.textContent = "Generating...";
+
+        const data = await callInsightsWorker(
+          "/insights/create",
+          id
+        );
+
+        insightLinks[id] = data.shareUrl;
+
+        const copyButton = document.querySelector(
+          `[data-copy-insight="${id}"]`
+        );
+
+        if(copyButton) copyButton.disabled = false;
+
+        alert(
+          "Insights link ready.\n\n" +
+          data.shareUrl +
+          "\n\nExpires: " +
+          new Date(data.expiresAt).toLocaleString("en-KE")
+        );
+
+      } catch(error) {
+        alert("Could not generate insights link: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Generate / Get link";
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-renew-insight]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.renewInsight;
+
+      if(!confirm("Renew this advertiser's insights link for another 30 days?")) {
+        return;
+      }
+
+      try {
+        button.disabled = true;
+        button.textContent = "Renewing...";
+
+        const data = await callInsightsWorker(
+          "/insights/renew",
+          id
+        );
+
+        insightLinks[id] = data.shareUrl;
+
+        const copyButton = document.querySelector(
+          `[data-copy-insight="${id}"]`
+        );
+
+        if(copyButton) copyButton.disabled = false;
+
+        alert(
+          "Insights link renewed successfully.\n\n" +
+          data.shareUrl +
+          "\n\nNew expiry: " +
+          new Date(data.expiresAt).toLocaleString("en-KE")
+        );
+
+      } catch(error) {
+        alert("Could not renew insights link: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Renew link";
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-revoke-insight]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const id = button.dataset.revokeInsight;
+
+    if(!confirm(
+      "Permanently revoke this advertiser's insights link? Anyone using the old link will lose access."
+    )) {
+      return;
+    }
+
+    try {
+      button.disabled = true;
+      button.textContent = "Revoking...";
+
+      const data = await callInsightsWorker(
+        "/insights/revoke",
+        id
+      );
+
+      delete insightLinks[id];
+
+      const copyButton = document.querySelector(
+        `[data-copy-insight="${id}"]`
+      );
+
+      if(copyButton) copyButton.disabled = true;
+
+      alert(data.message);
+
+    } catch(error) {
+      alert("Could not revoke insights link: " + error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Revoke link";
+    }
+  });
+});
+
+  document.querySelectorAll("[data-copy-insight]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.copyInsight;
+      const link = insightLinks[id];
+
+      if(!link) {
+        alert("Generate or renew the link first.");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(link);
+        alert("Insights link copied. You can now send it to the advertiser.");
+      } catch(error) {
+        prompt("Copy this advertiser insights link:", link);
+      }
+    });
+  });
+  }
+
+function renderAdvertiserEnquiries(records){
+
+  const container = $("enquiriesContent");
+
+  if(!container) return;
+
+  if(!records.length){
+    container.innerHTML = `
+      <div class="card" style="padding:24px;text-align:center">
+        <h3>No advertiser enquiries yet</h3>
+        <p class="muted">
+          New advertising requests will appear here when submitted.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const rows = records.map(lead => {
+
+    const location = [
+      lead.townArea,
+      lead.county
+    ].filter(Boolean).join(" · ") || "Not specified";
+
+    const date = lead.createdAt
+      ? new Date(lead.createdAt).toLocaleString("en-KE")
+      : "—";
+
+    return [
+      `<strong>${escapeHTML(lead.businessName)}</strong>
+       <br><small>${escapeHTML(lead.contactName)}</small>`,
+
+      escapeHTML(lead.category),
+
+      escapeHTML(lead.mediaFormat),
+
+      "KES " + escapeHTML(String(lead.budget)),
+
+      escapeHTML(location),
+
+      statusBadge(lead.status || "new"),
+
+      `<button class="btn btn-gold"
+        data-view-enquiry="${escapeHTML(lead.id)}">
+        View details
+      </button>
+
+  ${String(lead.status || "new").toLowerCase() !== "contacted" &&
+  String(lead.status || "new").toLowerCase() !== "archived" ? `
+  <button class="btn btn-dark"
+    data-contact-enquiry="${escapeHTML(lead.id)}">
+    Mark Contacted
+  </button>
+` : ""}
+
+${String(lead.status || "new").toLowerCase() !== "archived" ? `
+  <button class="btn btn-dark"
+    data-archive-enquiry="${escapeHTML(lead.id)}">
+    Archive
+  </button>
+` : ""}
+
+      <a class="btn btn-dark"
+        href="https://wa.me/${escapeHTML(
+          String(lead.whatsapp || "").replace(/\D/g, "")
+        )}"
+        target="_blank"
+        rel="noopener"
+        style="text-decoration:none;display:inline-block">
+        WhatsApp
+      </a>`
+    ];
+  });
+
+  container.innerHTML = `
+    <div class="toolbar">
+      <span class="badge badge-purple">
+        ${records.length} enquiries
+      </span>
+    </div>
+
+    <div class="card">
+      ${renderTable(
+        [
+          "Business / Contact",
+          "Category",
+          "Media",
+          "Budget",
+          "Location",
+          "Status",
+          "Actions"
+        ],
+        rows
+      )}
+    </div>
+
+    <div id="enquiryDetails"></div>
+  `;
+
+  // PREPARE CAMPAIGN FROM ENQUIRY
+container.onclick = async event => {
+
+  const button = event.target.closest("[data-prepare-enquiry]");
+
+  if (!button) return;
+
+  const lead = records.find(
+    item => item.id === button.dataset.prepareEnquiry
+  );
+
+  if (!lead) return;
+
+  await openCampaignForm(null, lead);
+};
+
+  document.querySelectorAll("[data-view-enquiry]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      const lead = records.find(
+        item => item.id === button.dataset.viewEnquiry
+      );
+
+      if(!lead) return;
+
+      const details = $("enquiryDetails");
+
+      details.innerHTML = `
+        <div class="card" style="padding:20px;margin-top:18px">
+
+          <h3>${escapeHTML(lead.businessName)}</h3>
+
+          <p><strong>Contact:</strong>
+            ${escapeHTML(lead.contactName)}</p>
+
+          <p><strong>WhatsApp:</strong>
+            ${escapeHTML(lead.whatsapp)}</p>
+
+          <p><strong>Category:</strong>
+            ${escapeHTML(lead.category)}</p>
+
+          <p><strong>Media format:</strong>
+            ${escapeHTML(lead.mediaFormat)}</p>
+
+          <p><strong>Budget:</strong>
+            KES ${escapeHTML(String(lead.budget))}</p>
+
+          <p><strong>Target location:</strong>
+            ${escapeHTML(
+              [lead.townArea, lead.county]
+                .filter(Boolean).join(" · ") || "Not specified"
+            )}</p>
+
+          <p><strong>Target gender:</strong>
+            ${escapeHTML(lead.gender || "Everyone")}</p>
+
+          <p><strong>Description:</strong><br>
+            ${escapeHTML(lead.description)}</p>
+
+          <p><strong>Submitted:</strong>
+            ${escapeHTML(
+              lead.createdAt
+                ? new Date(lead.createdAt).toLocaleString("en-KE")
+                : "—"
+            )}</p>
+
+            <div style="margin-top:20px">
+  <button class="btn btn-gold"
+    data-prepare-enquiry="${escapeHTML(lead.id)}">
+    Prepare Campaign Draft
+  </button>
+</div>
+
+        </div>
+      `;
+
+      details.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    });
+
+  });
+  
+// MARK ENQUIRY AS CONTACTED
+document.querySelectorAll("[data-contact-enquiry]").forEach(button => {
+
+  button.addEventListener("click", async () => {
+
+    const id = button.dataset.contactEnquiry;
+
+    if(!confirm("Mark this enquiry as contacted?")) return;
+
+    try {
+      button.disabled = true;
+      button.textContent = "Updating...";
+
+      await updateAdvertiserLead(id, "contacted");
+
+      const lead = records.find(item => item.id === id);
+
+      if(lead) lead.status = "contacted";
+
+      window.viewzaAdminData.advertiserLeads = records;
+
+      renderAdvertiserEnquiries(records);
+      renderOverviewEnquiryStats(records);
+      renderOverviewRecentEnquiries(records);
+
+    } catch(error) {
+      alert("Update failed: " + error.message);
+      button.disabled = false;
+      button.textContent = "Mark Contacted";
+    }
+
+  });
+
+});
+
+// ARCHIVE ENQUIRY
+document.querySelectorAll("[data-archive-enquiry]").forEach(button => {
+
+  button.addEventListener("click", async () => {
+
+    const id = button.dataset.archiveEnquiry;
+
+    if(!confirm("Archive this advertiser enquiry?")) return;
+
+    try {
+      button.disabled = true;
+      button.textContent = "Archiving...";
+
+      await updateAdvertiserLead(id, "archived");
+
+      const lead = records.find(item => item.id === id);
+
+      if(lead) lead.status = "archived";
+
+      window.viewzaAdminData.advertiserLeads = records;
+
+      renderAdvertiserEnquiries(records);
+      renderOverviewEnquiryStats(records);
+      renderOverviewRecentEnquiries(records);
+
+    } catch(error) {
+      alert("Archive failed: " + error.message);
+      button.disabled = false;
+      button.textContent = "Archive";
+    }
+
+  });
+
+});
+  
+  }
   
 async function openAdvertiserForm(advertiserId = null){
 
@@ -2554,7 +3645,7 @@ async function openAdvertiserForm(advertiserId = null){
         tiktok: cleanUrl(data.tiktok),
         instagram: cleanUrl(data.instagram),
         facebook: cleanUrl(data.facebook),
-        status: "Approved",
+        status: data.status,
         updatedAt: serverTimestamp()
       };
 
